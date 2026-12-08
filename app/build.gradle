@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'com.google.gms.google-services'
 }
 
 def keystoreProperties = new Properties()
@@ -58,4 +59,9 @@ android {
             outputFileName = "ALTOPRO-${variant.versionName}-${variant.buildType.name}.apk"
         }
     }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:35.2.0')
+    implementation 'com.google.firebase:firebase-analytics'
 }

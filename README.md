@@ -33,6 +33,7 @@ app/src/main/
 └── res/                           # Ikon, tema, string
 ALTOMEDIA.jks                      # Keystore penandatangan
 keystore.properties                # Kredensial keystore untuk Gradle
+app/google-services.json           # Konfigurasi Firebase Analytics
 dist/ALTOPRO-1.0.0-release.apk     # APK release bertanda tangan
 ```
 
@@ -71,6 +72,9 @@ keyPassword=<lihat keystore.properties>
   dapat menandatangani update atas nama aplikasi ini.
 - Aplikasi memerlukan koneksi internet (Tailwind CDN, Google Fonts, Gemini/xAI,
   dan Firebase).
+- Firebase Analytics dikonfigurasi dari `app/google-services.json` (project
+  `cineprompt-8a29c`, package `com.altomedia.cineprompt`) melalui plugin
+  `com.google.gms.google-services` 4.6.0 dan Firebase BOM 35.2.0.
 - Login Google memakai `signInWithPopup`, yang tidak didukung di WebView.
   Gunakan API key Gemini/xAI atau mode anonim. Login Google memerlukan alur
   OAuth khusus (Custom Tabs + deep link) bila dibutuhkan.
