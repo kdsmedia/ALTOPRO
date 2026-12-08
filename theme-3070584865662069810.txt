@@ -358,7 +358,7 @@
 
     <!-- Modal Pengaturan API Key (Gemini & Grok) -->
     <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="w-full max-w-lg rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col">
+        <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col">
             <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
@@ -366,7 +366,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-bold text-white">Pengaturan API Key & Engine</h3>
-                        <p class="text-xs text-zinc-400">Opsional: Kosongkan untuk otomatis menggunakan Gemini API bawaan lingkungan ini.</p>
+                        <p class="text-xs text-zinc-400">Isi Gemini dan/atau Grok API Key, lalu pilih mesin untuk naskah, gambar, dan video.</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleApiKeyModal(false)" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
@@ -374,15 +374,43 @@
                 </button>
             </div>
 
-            <div class="p-5 space-y-4">
+            <div class="p-5 space-y-4 overflow-y-auto">
                 <div>
-                    <label for="userApiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key (Opsional)</label>
-                    <input id="userApiKeyInput" type="password" placeholder="Kosongkan untuk pakai Gemini bawaan, atau isi AIzaSy..." class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                    <label for="userApiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key</label>
+                    <input id="userApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
                 </div>
 
                 <div>
-                    <label for="grokApiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Grok (xAI) API Key (Opsional)</label>
+                    <label for="grokApiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Grok (xAI) API Key</label>
                     <input id="grokApiKeyInput" type="password" placeholder="xai-..." class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-purple-500 text-sm text-zinc-100 p-3 outline-none transition">
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Pilih Mesin AI</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="scriptProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Naskah</label>
+                            <select id="scriptProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
+                                <option value="gemini" selected>Gemini</option>
+                                <option value="grok">Grok</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="imageProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Gambar</label>
+                            <select id="imageProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
+                                <option value="gemini" selected>Gemini</option>
+                                <option value="grok">Grok</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="videoProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Video</label>
+                            <select id="videoProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
+                                <option value="gemini" selected>Gemini</option>
+                                <option value="grok">Grok</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-zinc-500">Mesin Naskah memakai key Gemini atau Grok sesuai pilihan. Mesin Gambar dan Video juga bisa memakai Grok bila Grok API Key diisi.</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -452,7 +480,9 @@
         const apiKey = "";
         let customUserApiKey = "";
         let customGrokApiKey = "";
-        let activeAiProvider = "gemini";
+        let scriptProvider = "gemini";
+        let imageProvider = "gemini";
+        let videoProvider = "gemini";
         let selectedGrokModel = "grok-4.7";
         let selectedVeoModel = "gemini-omni-1.1-flash";
 
@@ -503,7 +533,10 @@
 
         function savePreferences() {
             const prefs = {
-                activeAiProvider,
+                scriptProvider,
+                imageProvider,
+                videoProvider,
+                activeAiProvider: scriptProvider,
                 selectedGrokModel,
                 selectedVeoModel,
                 story: document.getElementById('storyInput')?.value || '',
@@ -757,14 +790,15 @@
         function updateApiKeyHeaderUI() {
             const dot = document.getElementById('apiKeyStatusDot');
             const label = document.getElementById('apiKeyBtnLabel');
-            const hasCustomGemini = Boolean(customUserApiKey.trim());
+            const btn = document.getElementById('apiKeyBtn');
+            const hasGemini = Boolean(getActiveApiKey());
             const hasGrok = Boolean(getActiveGrokKey());
 
             if (dot) {
                 const dotBase = 'absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-zinc-950';
-                if (hasCustomGemini && hasGrok) {
+                if (hasGemini && hasGrok) {
                     dot.className = dotBase + ' bg-emerald-400';
-                } else if (hasCustomGemini || hasGrok) {
+                } else if (hasGemini || hasGrok) {
                     dot.className = dotBase + ' bg-sky-400';
                 } else {
                     dot.className = dotBase + ' bg-rose-400';
@@ -772,15 +806,20 @@
             }
 
             if (label) {
-                if (hasCustomGemini && hasGrok) {
+                if (hasGemini && hasGrok) {
                     label.textContent = 'Gemini + Grok';
                 } else if (hasGrok) {
                     label.textContent = 'Grok Aktif';
-                } else if (hasCustomGemini) {
+                } else if (hasGemini) {
                     label.textContent = 'Gemini Key';
                 } else {
-                    label.textContent = 'API Key (Opsional)';
+                    label.textContent = 'API Key';
                 }
+            }
+
+            if (btn) {
+                btn.title = `Naskah: ${scriptProvider.toUpperCase()} • Gambar: ${imageProvider.toUpperCase()} • Video: ${videoProvider.toUpperCase()}`;
+                btn.setAttribute('aria-label', `Atur API Key dan mesin AI. ${btn.title}`);
             }
         }
 
@@ -790,10 +829,16 @@
             if (open) {
                 const inp = document.getElementById('userApiKeyInput');
                 const grokInp = document.getElementById('grokApiKeyInput');
+                const scriptSel = document.getElementById('scriptProviderSelect');
+                const imageSel = document.getElementById('imageProviderSelect');
+                const videoSel = document.getElementById('videoProviderSelect');
                 const grokModSel = document.getElementById('grokModelSelect');
                 const veoModSel = document.getElementById('veoModelSelect');
                 if (inp) inp.value = customUserApiKey;
                 if (grokInp) grokInp.value = customGrokApiKey;
+                if (scriptSel) scriptSel.value = scriptProvider;
+                if (imageSel) imageSel.value = imageProvider;
+                if (videoSel) videoSel.value = videoProvider;
                 if (grokModSel) grokModSel.value = selectedGrokModel;
                 if (veoModSel) veoModSel.value = selectedVeoModel;
                 modal.classList.remove('hidden');
@@ -802,10 +847,6 @@
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }
-        }
-
-        function handleProviderSelectChange() {
-            activeAiProvider = document.getElementById('aiProviderSelect')?.value || 'gemini';
         }
 
         function handleGrokModelChange() {
@@ -819,32 +860,65 @@
         function saveUserApiKey() {
             const inp = document.getElementById('userApiKeyInput');
             const grokInp = document.getElementById('grokApiKeyInput');
+            const scriptSel = document.getElementById('scriptProviderSelect');
+            const imageSel = document.getElementById('imageProviderSelect');
+            const videoSel = document.getElementById('videoProviderSelect');
             const grokModSel = document.getElementById('grokModelSelect');
             const veoModSel = document.getElementById('veoModelSelect');
 
             customUserApiKey = (inp?.value || '').trim();
             customGrokApiKey = (grokInp?.value || '').trim();
+            scriptProvider = ['gemini', 'grok'].includes(scriptSel?.value) ? scriptSel.value : 'gemini';
+            imageProvider = ['gemini', 'grok'].includes(imageSel?.value) ? imageSel.value : 'gemini';
+            videoProvider = ['gemini', 'grok'].includes(videoSel?.value) ? videoSel.value : 'gemini';
             if (grokModSel) selectedGrokModel = grokModSel.value;
             if (veoModSel) selectedVeoModel = veoModSel.value;
-            activeAiProvider = customGrokApiKey && !customUserApiKey ? 'grok' : 'gemini';
 
+            const hasGemini = Boolean(getActiveApiKey());
+            const hasGrok = Boolean(getActiveGrokKey());
             updateApiKeyHeaderUI();
             savePreferences();
+
+            if (!hasGemini && !hasGrok) {
+                showToast('Isi minimal satu API Key: Gemini atau Grok.', 'warning');
+                return;
+            }
+
+            const missing = [];
+            if (scriptProvider === 'gemini' && !hasGemini) missing.push('Naskah Gemini');
+            if (scriptProvider === 'grok' && !hasGrok) missing.push('Naskah Grok');
+            if (imageProvider === 'gemini' && !hasGemini) missing.push('Gambar Gemini');
+            if (imageProvider === 'grok' && !hasGrok) missing.push('Gambar Grok');
+            if (videoProvider === 'gemini' && !hasGemini) missing.push('Video Gemini');
+            if (videoProvider === 'grok' && !hasGrok) missing.push('Video Grok');
+            if (missing.length) {
+                showToast(`API Key belum diisi untuk: ${missing.join(', ')}.`, 'warning');
+                return;
+            }
+
             toggleApiKeyModal(false);
-            showToast('Pengaturan API Key disimpan (opsional — Gemini bawaan tetap siap dipakai).', 'success');
+            showToast('API Key dan pilihan mesin disimpan.', 'success');
         }
 
         function clearUserApiKey() {
             customUserApiKey = "";
             customGrokApiKey = "";
-            activeAiProvider = "gemini";
+            scriptProvider = "gemini";
+            imageProvider = "gemini";
+            videoProvider = "gemini";
             const inp = document.getElementById('userApiKeyInput');
             const grokInp = document.getElementById('grokApiKeyInput');
+            const scriptSel = document.getElementById('scriptProviderSelect');
+            const imageSel = document.getElementById('imageProviderSelect');
+            const videoSel = document.getElementById('videoProviderSelect');
             if (inp) inp.value = "";
             if (grokInp) grokInp.value = "";
+            if (scriptSel) scriptSel.value = "gemini";
+            if (imageSel) imageSel.value = "gemini";
+            if (videoSel) videoSel.value = "gemini";
             updateApiKeyHeaderUI();
             savePreferences();
-            showToast('API Key tambahan dihapus. Menggunakan Gemini bawaan.', 'info');
+            showToast('API Key dihapus. Isi minimal satu key untuk memakai generator.', 'info');
         }
 
         // =========================================================================
@@ -1152,23 +1226,14 @@
             throw new Error('Permintaan API gagal setelah beberapa kali percobaan.');
         }
 
-        function shouldUseGrokForText() {
-            const grokKey = getActiveGrokKey();
-            const geminiKey = getActiveApiKey();
-            if (activeAiProvider === 'grok' || activeAiProvider === 'hybrid_grok_text_veo_video') {
-                return Boolean(grokKey);
-            }
-            return !geminiKey && Boolean(grokKey);
-        }
-
         async function callGeminiStructuredJSON(promptText, schemaObj) {
-            if (shouldUseGrokForText()) {
+            if (scriptProvider === 'grok') {
                 return await callGrokStructuredJSON(promptText, schemaObj);
             }
 
             const key = getActiveApiKey();
             if (!key) {
-                throw new Error('API Key Gemini belum diisi. Buka menu API Key untuk mengisinya.');
+                throw new Error('Mesin naskah Gemini dipilih, tetapi Gemini API Key belum diisi.');
             }
             const modelFallbacks = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
             const payload = {
@@ -1232,7 +1297,7 @@
 
         async function callGrokStructuredJSON(promptText, schemaObj) {
             const grokKey = getActiveGrokKey();
-            if (!grokKey) throw new Error('Grok API Key belum diisi. Silakan buka menu API Key.');
+            if (!grokKey) throw new Error('Mesin naskah Grok dipilih, tetapi Grok API Key belum diisi.');
             const url = 'https://api.x.ai/v1/chat/completions';
             const payload = {
                 model: selectedGrokModel || 'grok-4.7',
@@ -1269,7 +1334,10 @@
             const supportedRatios = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
             const safeAspectRatio = supportedRatios.includes(aspectRatio) ? aspectRatio : '16:9';
 
-            if (activeAiProvider === 'grok' && grokKey && !geminiKey) {
+            if (imageProvider === 'grok') {
+                if (!grokKey) {
+                    throw new Error('Mesin gambar Grok dipilih, tetapi Grok API Key belum diisi.');
+                }
                 const res = await fetchWithRetry('https://api.x.ai/v1/images/generations', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${grokKey}` },
@@ -1300,7 +1368,7 @@
             }
 
             if (!geminiKey) {
-                throw new Error('API Key Gemini belum diisi. Buka menu API Key untuk mengisinya.');
+                throw new Error('Mesin gambar Gemini dipilih, tetapi Gemini API Key belum diisi.');
             }
 
             const genParts = [{ text: `${promptText}\nAspect ratio: ${safeAspectRatio}.` }];
@@ -1380,31 +1448,59 @@
             }
 
             try {
-                const useGrokDirect = activeAiProvider === 'grok' && Boolean(grokKey) && !geminiKey;
+                const useGrokVideo = videoProvider === 'grok';
                 let videoBlobUrl = '';
 
-                if (useGrokDirect) {
-                    const res = await fetchWithRetry('https://api.x.ai/v1/videos/generations', {
+                if (useGrokVideo) {
+                    if (!grokKey) {
+                        throw new Error('Mesin video Grok dipilih, tetapi Grok API Key belum diisi.');
+                    }
+                    const startRes = await fetchWithRetry('https://api.x.ai/v1/videos/generations', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Authorization': `Bearer ${grokKey}`
                         },
                         body: JSON.stringify({
+                            model: 'grok-imagine-video-1.5',
                             prompt: sanitizeForAISafety(scene.videoPrompt),
                             duration: 10,
-                            aspect_ratio: currentGeneratedData.aspectRatio || '16:9'
+                            aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
+                            resolution: '720p'
                         })
-                    });
-                    const vidJson = await res.json();
-                    const videoUrl = vidJson?.url || vidJson?.data?.[0]?.url;
+                    }, 1);
+                    const startJson = await startRes.json();
+                    const requestId = startJson?.request_id || startJson?.id;
+                    if (!requestId) {
+                        throw new Error(startJson?.error?.message || 'Endpoint video Grok tidak mengembalikan request_id.');
+                    }
+                    let videoUrl = '';
+                    for (let attempt = 0; attempt < 72; attempt++) {
+                        await new Promise(resolve => setTimeout(resolve, 5000));
+                        const pollRes = await fetchWithRetry(
+                            `https://api.x.ai/v1/videos/generations/${encodeURIComponent(requestId)}`,
+                            { method: 'GET', headers: { 'Authorization': `Bearer ${grokKey}` } },
+                            1
+                        );
+                        const pollJson = await pollRes.json();
+                        const status = String(pollJson?.status || pollJson?.data?.status || '').toLowerCase();
+                        videoUrl = pollJson?.video_url || pollJson?.url || pollJson?.data?.[0]?.url || pollJson?.data?.video_url || '';
+                        if (videoUrl) break;
+                        if (status === 'failed' || status === 'error') {
+                            throw new Error(pollJson?.error?.message || 'Grok gagal membuat video.');
+                        }
+                    }
                     if (!videoUrl) {
-                        throw new Error('Endpoint video Grok tidak mengembalikan URL video.');
+                        throw new Error('Waktu tunggu video Grok habis (6 menit). Coba lagi nanti.');
                     }
                     const dl = await fetch(videoUrl);
+                    if (!dl.ok) throw new Error(`Gagal mengunduh video Grok (${dl.status}).`);
                     const blob = await dl.blob();
                     videoBlobUrl = URL.createObjectURL(blob);
                 } else {
+                    if (!geminiKey) {
+                        throw new Error('Mesin video Gemini dipilih, tetapi Gemini API Key belum diisi.');
+                    }
                     const modelId = selectedVeoModel || 'gemini-omni-1.1-flash';
                     const inputParts = [];
                     const refImg = sceneImageStore[sceneNumber];
@@ -2646,7 +2742,10 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
         function restorePreferences() {
             const p = safeLocalStorageGet(CINEPROMPT_STORAGE.preferences, {});
             if (!p || typeof p !== 'object') return;
-            activeAiProvider = p.activeAiProvider || activeAiProvider;
+            const legacyProvider = p.activeAiProvider === 'grok' ? 'grok' : 'gemini';
+            scriptProvider = ['gemini', 'grok'].includes(p.scriptProvider) ? p.scriptProvider : legacyProvider;
+            imageProvider = ['gemini', 'grok'].includes(p.imageProvider) ? p.imageProvider : legacyProvider;
+            videoProvider = ['gemini', 'grok'].includes(p.videoProvider) ? p.videoProvider : legacyProvider;
             selectedGrokModel = ['grok-4.7', 'grok-4.6', 'grok-4.5'].includes(p.selectedGrokModel)
                 ? p.selectedGrokModel : 'grok-4.7';
             selectedVeoModel = ['gemini-omni-1.1-flash', 'gemini-omni-1.1-eap'].includes(p.selectedVeoModel)
@@ -2672,11 +2771,20 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             if (visualEl && p.cinematography && [...visualEl.options].some(o => o.value === p.cinematography)) {
                 visualEl.value = p.cinematography;
             }
+            const scriptSel = document.getElementById('scriptProviderSelect');
+            const imageSel = document.getElementById('imageProviderSelect');
+            const videoSel = document.getElementById('videoProviderSelect');
+            const grokSel = document.getElementById('grokModelSelect');
+            const veoSel = document.getElementById('veoModelSelect');
+            if (scriptSel) scriptSel.value = scriptProvider;
+            if (imageSel) imageSel.value = imageProvider;
+            if (videoSel) videoSel.value = videoProvider;
+            if (grokSel) grokSel.value = selectedGrokModel;
+            if (veoSel) veoSel.value = selectedVeoModel;
         }
 
         // Ekspos seluruh handler ke global window agar selalu terbaca oleh event onclick inline
         window.toggleApiKeyModal = toggleApiKeyModal;
-        window.handleProviderSelectChange = handleProviderSelectChange;
         window.handleGrokModelChange = handleGrokModelChange;
         window.handleVeoModelChange = handleVeoModelChange;
         window.saveUserApiKey = saveUserApiKey;
