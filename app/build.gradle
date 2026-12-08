@@ -10,6 +10,14 @@ if (hasReleaseKeystore) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
+def apiKeysProperties = new Properties()
+def apiKeysPropertiesFile = rootProject.file('apikeys.properties')
+if (apiKeysPropertiesFile.exists()) {
+    apiKeysPropertiesFile.withInputStream { apiKeysProperties.load(it) }
+}
+def defaultScriptApiKey = apiKeysProperties.getProperty('defaultScriptApiKey', System.getenv('DEFAULT_SCRIPT_API_KEY') ?: '')
+def escapedDefaultScriptApiKey = defaultScriptApiKey.replace('\\', '\\\\').replace('"', '\\"')
+
 android {
     namespace 'com.altomedia.cineprompt'
     compileSdk 36
@@ -19,8 +27,13 @@ android {
         applicationId 'com.altomedia.cineprompt'
         minSdk 24
         targetSdk 36
-        versionCode 6
-        versionName '1.0.5'
+        versionCode 7
+        versionName '1.0.6'
+        buildConfigField "String", "DEFAULT_SCRIPT_API_KEY", "\"${escapedDefaultScriptApiKey}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     signingConfigs {

@@ -377,7 +377,8 @@
             <div class="p-5 space-y-4 overflow-y-auto">
                 <div>
                     <label for="userApiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key</label>
-                    <input id="userApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                    <input id="userApiKeyInput" type="password" placeholder="Kosongkan untuk memakai key naskah bawaan" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                    <p class="text-[11px] text-zinc-500 mt-1.5">Key naskah Gemini sudah tertanam dan dipakai otomatis. Isi kolom ini hanya jika ingin memakai key Gemini sendiri untuk Gambar/Video atau mengganti key naskah.</p>
                 </div>
 
                 <div>
@@ -410,7 +411,7 @@
                             </select>
                         </div>
                     </div>
-                    <p class="text-[11px] text-zinc-500">Mesin Naskah memakai key Gemini atau Grok sesuai pilihan. Mesin Gambar dan Video juga bisa memakai Grok bila Grok API Key diisi.</p>
+                    <p class="text-[11px] text-zinc-500">Naskah Gemini memakai key bawaan bila kolom Gemini kosong. Gambar dan Video Gemini memerlukan Gemini API Key sendiri. Grok memakai Grok API Key.</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -478,6 +479,12 @@
         // 1. STATE & KONSTANTA PRODUKSI
         // =========================================================================
         const apiKey = "";
+        const defaultScriptApiKey = (() => {
+            const key = String(window.CINEPROMPT_DEFAULT_SCRIPT_API_KEY || '').trim();
+            try { delete window.CINEPROMPT_DEFAULT_SCRIPT_API_KEY; } catch (e) {}
+            document.getElementById('cineprompt-native-config')?.remove();
+            return key;
+        })();
         let customUserApiKey = "";
         let customGrokApiKey = "";
         let scriptProvider = "gemini";
@@ -783,6 +790,10 @@
             return (customUserApiKey || apiKey || '').trim();
         }
 
+        function getScriptApiKey() {
+            return (customUserApiKey || defaultScriptApiKey || apiKey || '').trim();
+        }
+
         function getActiveGrokKey() {
             return (customGrokApiKey || '').trim();
         }
@@ -791,7 +802,9 @@
             const dot = document.getElementById('apiKeyStatusDot');
             const label = document.getElementById('apiKeyBtnLabel');
             const btn = document.getElementById('apiKeyBtn');
-            const hasGemini = Boolean(getActiveApiKey());
+            const hasCustomGemini = Boolean(customUserApiKey.trim());
+            const hasDefaultScriptKey = Boolean(defaultScriptApiKey);
+            const hasGemini = Boolean(getActiveApiKey()) || hasDefaultScriptKey;
             const hasGrok = Boolean(getActiveGrokKey());
 
             if (dot) {
@@ -806,12 +819,14 @@
             }
 
             if (label) {
-                if (hasGemini && hasGrok) {
+                if (hasCustomGemini && hasGrok) {
                     label.textContent = 'Gemini + Grok';
                 } else if (hasGrok) {
                     label.textContent = 'Grok Aktif';
-                } else if (hasGemini) {
+                } else if (hasCustomGemini) {
                     label.textContent = 'Gemini Key';
+                } else if (hasDefaultScriptKey) {
+                    label.textContent = 'Naskah Default';
                 } else {
                     label.textContent = 'API Key';
                 }
@@ -874,30 +889,37 @@
             if (grokModSel) selectedGrokModel = grokModSel.value;
             if (veoModSel) selectedVeoModel = veoModSel.value;
 
-            const hasGemini = Boolean(getActiveApiKey());
+            const hasGeminiScript = Boolean(getScriptApiKey());
+            const hasGeminiMedia = Boolean(getActiveApiKey());
             const hasGrok = Boolean(getActiveGrokKey());
             updateApiKeyHeaderUI();
             savePreferences();
 
-            if (!hasGemini && !hasGrok) {
+            if (!hasGeminiScript && !hasGeminiMedia && !hasGrok) {
                 showToast('Isi minimal satu API Key: Gemini atau Grok.', 'warning');
                 return;
             }
 
-            const missing = [];
-            if (scriptProvider === 'gemini' && !hasGemini) missing.push('Naskah Gemini');
-            if (scriptProvider === 'grok' && !hasGrok) missing.push('Naskah Grok');
-            if (imageProvider === 'gemini' && !hasGemini) missing.push('Gambar Gemini');
-            if (imageProvider === 'grok' && !hasGrok) missing.push('Gambar Grok');
-            if (videoProvider === 'gemini' && !hasGemini) missing.push('Video Gemini');
-            if (videoProvider === 'grok' && !hasGrok) missing.push('Video Grok');
-            if (missing.length) {
-                showToast(`API Key belum diisi untuk: ${missing.join(', ')}.`, 'warning');
+            const missingScript = [];
+            if (scriptProvider === 'gemini' && !hasGeminiScript) missingScript.push('Naskah Gemini');
+            if (scriptProvider === 'grok' && !hasGrok) missingScript.push('Naskah Grok');
+            if (missingScript.length) {
+                showToast(`API Key belum diisi untuk: ${missingScript.join(', ')}.`, 'warning');
                 return;
             }
 
+            const missingMedia = [];
+            if (imageProvider === 'gemini' && !hasGeminiMedia) missingMedia.push('Gambar Gemini');
+            if (imageProvider === 'grok' && !hasGrok) missingMedia.push('Gambar Grok');
+            if (videoProvider === 'gemini' && !hasGeminiMedia) missingMedia.push('Video Gemini');
+            if (videoProvider === 'grok' && !hasGrok) missingMedia.push('Video Grok');
+
             toggleApiKeyModal(false);
-            showToast('API Key dan pilihan mesin disimpan.', 'success');
+            if (missingMedia.length) {
+                showToast(`Tersimpan. API Key belum diisi untuk: ${missingMedia.join(', ')}.`, 'warning');
+            } else {
+                showToast('API Key dan pilihan mesin disimpan.', 'success');
+            }
         }
 
         function clearUserApiKey() {
@@ -918,7 +940,9 @@
             if (videoSel) videoSel.value = "gemini";
             updateApiKeyHeaderUI();
             savePreferences();
-            showToast('API Key dihapus. Isi minimal satu key untuk memakai generator.', 'info');
+            showToast(defaultScriptApiKey
+                ? 'API Key tambahan dihapus. Key naskah bawaan tetap aktif.'
+                : 'API Key dihapus. Isi minimal satu key untuk memakai generator.', 'info');
         }
 
         // =========================================================================
@@ -1231,7 +1255,7 @@
                 return await callGrokStructuredJSON(promptText, schemaObj);
             }
 
-            const key = getActiveApiKey();
+            const key = getScriptApiKey();
             if (!key) {
                 throw new Error('Mesin naskah Gemini dipilih, tetapi Gemini API Key belum diisi.');
             }

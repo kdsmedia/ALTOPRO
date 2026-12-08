@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.5 / 6 |
+| Version name / code | 1.0.6 / 7 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOMEDIA.jks` |
 | Key alias | `kdsmedia` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 | SHA-256 sertifikat | `4E:8B:20:85:8B:3F:35:68:93:1F:E9:8C:68:6F:C4:0E:DA:C4:94:14:AD:15:AE:96:9B:84:30:6B:C1:F7:B5:1D` |
 
-APK release bertanda tangan: `dist/ALTOPRO-1.0.5-release.apk`.
+APK release bertanda tangan: `dist/ALTOPRO-1.0.6-release.apk`.
 
 > **Peringatan keamanan:** repositori ini menyertakan private key
 > (`ALTOMEDIA.jks`) dan password keystore (`keystore.properties`). Siapa pun
@@ -36,10 +36,28 @@ APK release bertanda tangan: `dist/ALTOPRO-1.0.5-release.apk`.
 
 - Isi **Gemini API Key** dan/atau **Grok (xAI) API Key** lewat ikon gembok di header.
 - Pilih mesin secara terpisah untuk **Naskah**, **Gambar**, dan **Video**: Gemini atau Grok.
-- Naskah Gemini memakai `gemini-3.6-flash`; naskah Grok memakai `grok-4.7`.
+- Naskah Gemini memakai `gemini-3.6-flash` dan key naskah bawaan bila kolom Gemini kosong; naskah Grok memakai `grok-4.7`.
 - Gambar Gemini memakai `gemini-3.1-flash-image`; gambar Grok memakai `grok-imagine-image-2.0`.
 - Video Gemini memakai `gemini-omni-1.1-flash`; video Grok memakai `grok-imagine-video-1.5`.
 - API Key disimpan di memori sesi (tidak ditulis ke localStorage). Isi ulang setelah aplikasi ditutup.
+
+## Key Naskah Bawaan
+
+- Key Gemini untuk fitur naskah ditanam saat build dari `apikeys.properties`
+  di root proyek. File itu **tidak di-commit** ke repositori.
+- Key tidak ditampilkan di UI dan tidak ditulis ke `assets/index.html`.
+  `MainActivity` menyuntikkannya ke WebView saat halaman dimuat, lalu elemen
+  script-nya dihapus.
+- Key bawaan hanya dipakai untuk **Naskah Gemini**. Gambar dan Video Gemini
+  memerlukan Gemini API Key yang diisi pengguna.
+- Untuk build ulang, buat `apikeys.properties`:
+
+  ```properties
+  defaultScriptApiKey=<key>
+  ```
+
+- Peringatan: key di dalam APK dapat diekstrak. Gunakan key terbatas, pantau
+  kuota, dan rotasi bila perlu.
 
 ## Struktur proyek
 
@@ -51,8 +69,9 @@ app/src/main/
 └── res/                           # Ikon, tema, string
 ALTOMEDIA.jks                      # Keystore penandatangan
 keystore.properties                # Kredensial keystore untuk Gradle
+apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 app/google-services.json           # Konfigurasi Firebase Analytics
-dist/ALTOPRO-1.0.5-release.apk     # APK release bertanda tangan
+dist/ALTOPRO-1.0.6-release.apk     # Hasil build lokal (tidak di-commit)
 ```
 
 `MainActivity` memuat `assets/index.html` melalui origin virtual
@@ -72,7 +91,11 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.5-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.6-release.apk`
+
+`apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
+tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
+sendiri.
 
 Konfigurasi signing dibaca dari `keystore.properties` yang disertakan:
 
