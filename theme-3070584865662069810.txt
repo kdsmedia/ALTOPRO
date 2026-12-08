@@ -25,6 +25,34 @@
             font-family: 'Inter', sans-serif;
             background-color: #09090b;
             color: #f4f4f5;
+            overflow-wrap: anywhere;
+        }
+        img, video, canvas, svg, select, input, textarea, button {
+            max-width: 100%;
+        }
+        @keyframes altoShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        @keyframes altoSkeletonShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .alto-progress-bar {
+            background-size: 200% 100%;
+            animation: altoShimmer 1.4s linear infinite;
+        }
+        .alto-skeleton {
+            background-image: linear-gradient(90deg, rgba(63, 63, 70, .35) 0%, rgba(161, 161, 170, .65) 50%, rgba(63, 63, 70, .35) 100%);
+            background-size: 250% 100%;
+            animation: altoSkeletonShimmer 1.3s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .alto-progress-bar,
+            .alto-skeleton,
+            .animate-spin {
+                animation: none !important;
+            }
         }
         html, body, * {
             scrollbar-width: none;
@@ -71,18 +99,18 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 sm:py-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
             <!-- Left Column: Form Pengaturan Produksi -->
-            <section class="lg:col-span-5 space-y-5">
+            <section class="lg:col-span-5 space-y-5 min-w-0">
                 <div class="p-5 sm:p-6 rounded-2xl bg-zinc-900/90 border border-zinc-800 shadow-xl space-y-5">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-white">Pengaturan Produksi Film</h2>
-                            <p class="text-xs text-zinc-400 mt-0.5">Standar 10 detik/scene • kunci kontinuitas film</p>
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h2 class="text-base sm:text-lg font-bold text-white break-words">Pengaturan Produksi Film</h2>
+                            <p class="text-xs text-zinc-400 mt-0.5 break-words">Standar 10 detik/scene • kunci kontinuitas film</p>
                         </div>
-                        <button type="button" onclick="fillExampleStory()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-semibold border border-zinc-700 transition">
+                        <button type="button" onclick="fillExampleStory()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-semibold border border-zinc-700 transition shrink-0">
                             Isi Contoh
                         </button>
                     </div>
@@ -110,7 +138,7 @@
                             <option value="60">60 Menit / 1 Jam — 6 Episode (360 Scene)</option>
                             <option value="120">120 Menit / 2 Jam — 8 Episode (720 Scene)</option>
                         </select>
-                        <div id="episodeBlueprintBox" class="mt-2 p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/90 text-xs text-zinc-300 space-y-1"></div>
+                        <div id="episodeBlueprintBox" class="mt-2 p-3 rounded-xl bg-zinc-950/90 border border-zinc-800/90 text-xs text-zinc-300 space-y-1 break-words"></div>
                     </div>
 
                     <!-- Negara Latar & Bahasa Dialog -->
@@ -215,7 +243,7 @@
                                 <option value="31. STICKMAN ANIMATION">31. STICKMAN ANIMATION (Karakter Stickman Ekspresif)</option>
                             </optgroup>
                         </select>
-                        <p id="styleDescriptionPreview" class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 leading-relaxed"></p>
+                        <p id="styleDescriptionPreview" class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 leading-relaxed break-words"></p>
                     </div>
 
                     <!-- Detail Sinematografi & Pencahayaan -->
@@ -226,10 +254,10 @@
 
                     <!-- Upload Foto Pemeran (Opsional hingga 50 foto) -->
                     <div class="p-4 rounded-xl bg-zinc-950/80 border border-zinc-800 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-200">Referensi Wajah Pemeran (Opsional)</h3>
-                                <p class="text-[11px] text-zinc-400">Maksimal 50 foto wajah untuk mengunci identitas karakter</p>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-200 break-words">Referensi Wajah Pemeran (Opsional)</h3>
+                                <p class="text-[11px] text-zinc-400 break-words">Maksimal 50 foto wajah untuk mengunci identitas karakter</p>
                             </div>
                             <button type="button" onclick="triggerCastPhotoInput()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold border border-zinc-700 transition shrink-0">
                                 + Tambah Foto
@@ -241,28 +269,60 @@
                     </div>
 
                     <!-- Tombol Generate Utama -->
-                    <button id="generateBtn" type="button" onclick="window.generateMovieScenes && window.generateMovieScenes()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button id="generateBtn" type="button" onclick="window.generateMovieScenes && window.generateMovieScenes()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-wait">
+                        <svg id="generateBtnIcon" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                         </svg>
-                        <span>Generate Film, Episode & Scene Konsisten</span>
+                        <svg id="generateBtnSpinner" class="hidden w-5 h-5 shrink-0 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                        </svg>
+                        <span id="generateBtnText" class="min-w-0">HASILKAN NASKAH</span>
                     </button>
 
                     <!-- Status Progress -->
-                    <div id="progressBox" class="hidden p-4 rounded-xl bg-zinc-950 border border-amber-500/30 space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span id="progressLabel" class="font-semibold text-amber-300">Menyiapkan produksi...</span>
-                            <span id="progressPercent" class="font-bold text-zinc-300">0%</span>
+                    <div id="progressBox" class="hidden overflow-hidden rounded-2xl border border-amber-500/30 bg-zinc-950 p-4 space-y-3" role="status" aria-live="polite">
+                        <div class="flex items-start gap-3">
+                            <span class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10">
+                                <span class="absolute inset-0 rounded-full border-2 border-amber-400/20 border-t-amber-400 animate-spin"></span>
+                                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.8l-2.1 2.1m-8.6 8.6l-2.1 2.1"></path>
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span id="progressLabel" class="min-w-0 flex-1 text-[11px] sm:text-xs font-semibold leading-snug text-amber-300 break-words">Menyiapkan produksi...</span>
+                                    <span id="progressPercent" class="shrink-0 pt-0.5 text-xs font-bold tabular-nums text-zinc-300">0%</span>
+                                </div>
+                                <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+                                    <div id="progressBar" class="alto-progress-bar h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300 transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
-                            <div id="progressBar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300" style="width: 0%"></div>
+                        <div class="grid grid-cols-3 gap-2" aria-hidden="true">
+                            <div class="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2">
+                                <div class="alto-skeleton h-2.5 w-2/3 rounded-full bg-zinc-700/80"></div>
+                                <div class="alto-skeleton h-2 w-full rounded-full bg-zinc-800" style="animation-delay: .15s"></div>
+                                <div class="alto-skeleton h-2 w-5/6 rounded-full bg-zinc-800" style="animation-delay: .3s"></div>
+                            </div>
+                            <div class="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2">
+                                <div class="alto-skeleton h-2.5 w-1/2 rounded-full bg-zinc-700/80" style="animation-delay: .1s"></div>
+                                <div class="alto-skeleton h-2 w-full rounded-full bg-zinc-800" style="animation-delay: .25s"></div>
+                                <div class="alto-skeleton h-2 w-4/5 rounded-full bg-zinc-800" style="animation-delay: .4s"></div>
+                            </div>
+                            <div class="min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2">
+                                <div class="alto-skeleton h-2.5 w-3/4 rounded-full bg-zinc-700/80" style="animation-delay: .2s"></div>
+                                <div class="alto-skeleton h-2 w-full rounded-full bg-zinc-800" style="animation-delay: .35s"></div>
+                                <div class="alto-skeleton h-2 w-2/3 rounded-full bg-zinc-800" style="animation-delay: .5s"></div>
+                            </div>
                         </div>
+                        <p class="text-[10px] leading-relaxed text-zinc-500">ALTO sedang menulis naskah dan menyusun scene. Jangan tutup aplikasi.</p>
                     </div>
                 </div>
             </section>
 
             <!-- Right Column: Hasil Naskah, Thumbnail, Episode & Gambar/Video Adegan -->
-            <section class="lg:col-span-7 space-y-6">
+            <section class="lg:col-span-7 space-y-6 min-w-0">
                 <!-- Empty State -->
                 <div id="emptyState" class="p-8 sm:p-12 rounded-2xl bg-zinc-900/50 border border-dashed border-zinc-800 text-center space-y-4">
                     <div class="w-16 h-16 mx-auto rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400">
@@ -272,8 +332,8 @@
                     </div>
                     <div class="max-w-md mx-auto space-y-1.5">
                         <h3 class="text-lg font-bold text-white">Siap Memproduksi Film Anda</h3>
-                        <p class="text-sm text-zinc-400 leading-relaxed">
-                            Isi sinopsis, pilih durasi dan gaya visual, lalu klik <strong>Generate</strong>. Naskah Gemini memakai key bawaan; API Key hanya diperlukan untuk Gambar/Video Gemini atau Grok. Naskah dilengkapi kunci karakter, kostum, lokasi, properti, figuran, waktu, hook, dan arahan kamera. Gambar AI dibuat saat Anda merender thumbnail atau scene.
+                        <p class="text-sm text-zinc-400 leading-relaxed break-words">
+                            Isi sinopsis, pilih durasi dan gaya visual, lalu klik <strong>HASILKAN NASKAH</strong>. Naskah Gemini memakai key bawaan; API Key hanya diperlukan untuk Gambar/Video Gemini atau Grok. Naskah dilengkapi kunci karakter, kostum, lokasi, properti, figuran, waktu, hook, dan arahan kamera. Gambar AI dibuat saat Anda merender thumbnail atau scene.
                         </p>
                     </div>
                 </div>
@@ -283,22 +343,22 @@
                     <!-- Ringkasan Film & Thumbnail Resmi -->
                     <div class="p-5 sm:p-6 rounded-2xl bg-zinc-900/90 border border-zinc-800 shadow-xl space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                            <div class="space-y-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span id="metaBadgeDuration" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
-                                    <span id="metaBadgeLanguage" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700"></span>
-                                    <span id="metaBadgeRatio" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700"></span>
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                    <span id="metaBadgeDuration" class="max-w-full px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 break-words"></span>
+                                    <span id="metaBadgeLanguage" class="max-w-full px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700 break-words"></span>
+                                    <span id="metaBadgeRatio" class="max-w-full px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700 break-words"></span>
                                 </div>
-                                <h2 id="movieTitleDisplay" class="text-xl sm:text-2xl font-extrabold text-white pt-1"></h2>
-                                <p id="movieSynopsisDisplay" class="text-sm text-zinc-300 leading-relaxed"></p>
+                                <h2 id="movieTitleDisplay" class="text-xl sm:text-2xl font-extrabold text-white pt-1 break-words"></h2>
+                                <p id="movieSynopsisDisplay" class="text-sm text-zinc-300 leading-relaxed break-words"></p>
                             </div>
                         </div>
 
                         <!-- Thumbnail Poster Resmi -->
                         <div class="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Thumbnail / Poster Resmi Film</span>
-                                <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 break-words">Thumbnail / Poster Resmi Film</span>
+                                <div class="flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="generateMovieThumbnail()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 border border-zinc-700 transition">
                                         Buat Ulang Thumbnail
                                     </button>
@@ -314,13 +374,13 @@
 
                         <!-- Master Production Bible (Kunci Karakter, Kostum, Lokasi & Properti) -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                            <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Kunci Pemeran & Busana Tetap</h4>
-                                <div id="masterCastBible" class="text-xs text-zinc-300 space-y-1.5 leading-relaxed"></div>
+                            <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5 min-w-0">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 break-words">Kunci Pemeran & Busana Tetap</h4>
+                                <div id="masterCastBible" class="text-xs text-zinc-300 space-y-1.5 leading-relaxed break-words"></div>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400">Kunci Arsitektur Lokasi & Properti</h4>
-                                <div id="masterLocationBible" class="text-xs text-zinc-300 space-y-1.5 leading-relaxed"></div>
+                            <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5 min-w-0">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400 break-words">Kunci Arsitektur Lokasi & Properti</h4>
+                                <div id="masterLocationBible" class="text-xs text-zinc-300 space-y-1.5 leading-relaxed break-words"></div>
                             </div>
                         </div>
 
@@ -339,9 +399,9 @@
                     </div>
 
                     <!-- Filter Episode -->
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <h3 class="text-base font-bold text-white">Daftar Episode & Adegan (10 Detik/Scene)</h3>
-                        <select id="episodeFilterSelect" onchange="filterEpisodeView()" class="rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 px-3.5 py-2 outline-none">
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                        <h3 class="text-base font-bold text-white min-w-0 break-words">Daftar Episode & Adegan (10 Detik/Scene)</h3>
+                        <select id="episodeFilterSelect" onchange="filterEpisodeView()" class="w-full sm:w-auto max-w-full rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 px-3.5 py-2 outline-none">
                             <option value="ALL">Tampilkan Semua Episode</option>
                         </select>
                     </div>
@@ -357,16 +417,16 @@
     <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col">
             <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 shrink-0 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
                     </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Pengaturan API Key & Engine</h3>
-                        <p class="text-xs text-zinc-400">Isi Gemini dan/atau Grok API Key, lalu pilih mesin untuk naskah, gambar, dan video.</p>
+                    <div class="min-w-0">
+                        <h3 class="text-lg font-bold text-white break-words">Pengaturan API Key & Engine</h3>
+                        <p class="text-xs text-zinc-400 break-words">Isi Gemini dan/atau Grok API Key, lalu pilih mesin untuk naskah, gambar, dan video.</p>
                     </div>
                 </div>
-                <button type="button" onclick="toggleApiKeyModal(false)" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
+                <button type="button" onclick="toggleApiKeyModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -450,16 +510,16 @@
     <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="w-full max-w-2xl rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 shrink-0 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
                     </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-white">Proyek Tersimpan</h3>
-                        <p id="historyModalSubtitle" class="text-xs text-zinc-400">Login dengan Google untuk menyinkronkan proyek ke akun Anda</p>
+                    <div class="min-w-0">
+                        <h3 class="text-lg font-bold text-white break-words">Proyek Tersimpan</h3>
+                        <p id="historyModalSubtitle" class="text-xs text-zinc-400 break-words">Login dengan Google untuk menyinkronkan proyek ke akun Anda</p>
                     </div>
                 </div>
-                <button type="button" onclick="toggleHistoryModal(false)" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
+                <button type="button" onclick="toggleHistoryModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
@@ -481,10 +541,10 @@
                 <p id="altoChatStatus" class="text-[11px] text-zinc-400 truncate">Asisten CinePrompt • Online</p>
                 <p id="altoChatProject" class="text-[10px] text-amber-300/80 truncate">Proyek: belum ada</p>
             </div>
-            <button type="button" onclick="clearAltoChat()" class="p-2 rounded-lg bg-zinc-800/60 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 transition" title="Hapus percakapan" aria-label="Hapus percakapan">
+            <button type="button" onclick="clearAltoChat()" class="p-2 shrink-0 rounded-lg bg-zinc-800/60 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 transition" title="Hapus percakapan" aria-label="Hapus percakapan">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             </button>
-            <button type="button" onclick="toggleAltoChat(false)" class="p-2 rounded-lg bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-white transition" title="Tutup chat" aria-label="Tutup chat">
+            <button type="button" onclick="toggleAltoChat(false)" class="p-2 shrink-0 rounded-lg bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-white transition" title="Tutup chat" aria-label="Tutup chat">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </header>
@@ -502,12 +562,12 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                 </button>
             </div>
-            <p class="text-[10px] text-zinc-500 mt-1.5">Enter kirim • Shift+Enter baris baru • Maks 3 lampiran, 8 MB/file, total 10 MB.</p>
+            <p class="text-[10px] text-zinc-500 mt-1.5 break-words">Enter kirim • Shift+Enter baris baru • Maks 3 lampiran, 8 MB/file, total 10 MB.</p>
         </div>
     </section>
 
     <!-- Toast Notification -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="toastContainer" class="fixed bottom-5 left-3 right-3 z-50 space-y-2 pointer-events-none sm:left-auto sm:right-5 sm:w-full sm:max-w-sm"></div>
 
     <!-- Main Application Script -->
     <script>
@@ -530,6 +590,7 @@
         let selectedVeoModel = "gemini-omni-1.1-flash";
 
         let currentGeneratedData = null;
+        let progressHideTimer = null;
         let uploadedCastPhotos = [];
         let savedProjects = [];
         let currentThumbnailDataUrl = "";
@@ -995,7 +1056,7 @@
                 info: 'bg-zinc-900/95 border-zinc-700 text-zinc-100'
             };
             const el = document.createElement('div');
-            el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 break-words ${colors[type] || colors.info}`;
             el.textContent = message;
             container.appendChild(el);
             setTimeout(() => {
@@ -1675,6 +1736,10 @@
         }
 
         function setProgress(percent, label) {
+            if (progressHideTimer) {
+                clearTimeout(progressHideTimer);
+                progressHideTimer = null;
+            }
             const box = document.getElementById('progressBox');
             const bar = document.getElementById('progressBar');
             const pct = document.getElementById('progressPercent');
@@ -1686,8 +1751,21 @@
         }
 
         function hideProgress() {
+            if (progressHideTimer) {
+                clearTimeout(progressHideTimer);
+                progressHideTimer = null;
+            }
             const box = document.getElementById('progressBox');
             if (box) box.classList.add('hidden');
+        }
+
+        function setGenerateButtonBusy(busy) {
+            const genBtn = document.getElementById('generateBtn');
+            if (!genBtn) return;
+            genBtn.disabled = busy;
+            genBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+            document.getElementById('generateBtnIcon')?.classList.toggle('hidden', busy);
+            document.getElementById('generateBtnSpinner')?.classList.toggle('hidden', !busy);
         }
 
         function buildFallbackScenesForBatch(bible, startNum, endNum, blueprint, dialogueLanguage, characterStyle, visualStyle) {
@@ -1839,6 +1917,8 @@
         }
 
         async function generateMovieScenes() {
+            const genBtn = document.getElementById('generateBtn');
+            if (genBtn?.disabled) return;
             const rawStory = (document.getElementById('storyInput')?.value || '').trim();
             if (!rawStory) {
                 showToast('Silakan tulis ide cerita atau sinopsis film terlebih dahulu.', 'warning');
@@ -1857,11 +1937,7 @@
             const visualStyle = document.getElementById('visualStyle')?.value || '';
             const styleDesc = (STYLE_DEFINITIONS[characterStyle]?.desc) || '';
 
-            const genBtn = document.getElementById('generateBtn');
-            if (genBtn) {
-                genBtn.disabled = true;
-                genBtn.classList.add('opacity-60', 'cursor-not-allowed');
-            }
+            setGenerateButtonBusy(true);
 
             sceneImageStore = {};
             sceneVideoStore = {};
@@ -2153,16 +2229,13 @@ INSTRUKSI TIAP SCENE:
                 initialScenesToRender.forEach(num => enqueueSceneImage(num));
 
                 setProgress(100, 'Selesai!');
-                setTimeout(hideProgress, 800);
+                progressHideTimer = setTimeout(hideProgress, 800);
                 showToast(`Berhasil membuat "${currentGeneratedData.title}" (${blueprint.episodesCount} Episode, ${allScenes.length} Scene)!`, 'success');
             } catch (err) {
                 hideProgress();
                 showToast(err.message || 'Terjadi kesalahan saat membuat naskah film.', 'error');
             } finally {
-                if (genBtn) {
-                    genBtn.disabled = false;
-                    genBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-                }
+                setGenerateButtonBusy(false);
             }
         }
 
@@ -2253,12 +2326,12 @@ INSTRUKSI TIAP SCENE:
                     return `
                         <article class="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-extrabold text-xs">SCENE ${numStr}</span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 font-semibold text-xs">10 Detik</span>
-                                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold text-xs">${sc.locationName} • ${sc.timeOfDay}</span>
+                                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-extrabold text-xs shrink-0">SCENE ${numStr}</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 font-semibold text-xs shrink-0">10 Detik</span>
+                                    <span class="max-w-full px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold text-xs break-words">${sc.locationName} • ${sc.timeOfDay}</span>
                                 </div>
-                                <span class="text-xs text-zinc-400 font-medium">${sc.cameraShot}</span>
+                                <span class="text-xs text-zinc-400 font-medium text-right break-words">${sc.cameraShot}</span>
                             </div>
 
                             <div class="space-y-2.5">
@@ -2287,51 +2360,51 @@ INSTRUKSI TIAP SCENE:
                             <div class="grid grid-cols-1 gap-2.5 text-xs sm:text-sm">
                                 <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800/90 space-y-1">
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Aksi Adegan (10 Detik)</div>
-                                    <p class="text-zinc-200 leading-relaxed">${sc.actionDescription}</p>
+                                    <p class="text-zinc-200 leading-relaxed break-words">${sc.actionDescription}</p>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div class="p-3 rounded-xl bg-zinc-950 border border-emerald-500/20 space-y-1">
                                         <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Kunci Busana Pemeran</div>
-                                        <p class="text-xs text-zinc-300">${sc.outfitState}</p>
+                                        <p class="text-xs text-zinc-300 break-words">${sc.outfitState}</p>
                                     </div>
                                     <div class="p-3 rounded-xl bg-zinc-950 border border-sky-500/20 space-y-1">
                                         <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Kunci Tempat & Properti</div>
-                                        <p class="text-xs text-zinc-300">${sc.locationPropsState}</p>
+                                        <p class="text-xs text-zinc-300 break-words">${sc.locationPropsState}</p>
                                     </div>
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div class="p-3 rounded-xl bg-zinc-950 border border-purple-500/20 space-y-1">
                                         <div class="text-[11px] font-bold uppercase tracking-wider text-purple-300">Hook & Transisi</div>
-                                        <p class="text-xs text-zinc-300">${sc.hook || 'Hook mengikuti aksi dan emosi adegan.'}</p>
-                                        <p class="text-xs text-zinc-400 mt-1">Transisi: ${sc.transition || 'Cut natural sesuai alur'}</p>
+                                        <p class="text-xs text-zinc-300 break-words">${sc.hook || 'Hook mengikuti aksi dan emosi adegan.'}</p>
+                                        <p class="text-xs text-zinc-400 mt-1 break-words">Transisi: ${sc.transition || 'Cut natural sesuai alur'}</p>
                                     </div>
                                     <div class="p-3 rounded-xl bg-zinc-950 border border-cyan-500/20 space-y-1">
                                         <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Figuran & Lingkungan</div>
-                                        <p class="text-xs text-zinc-300">${sc.extras || 'Figuran sesuai kebutuhan lokasi.'}</p>
-                                        <p class="text-xs text-zinc-400 mt-1">Shot: ${sc.shotCategory || sc.cameraShot}</p>
+                                        <p class="text-xs text-zinc-300 break-words">${sc.extras || 'Figuran sesuai kebutuhan lokasi.'}</p>
+                                        <p class="text-xs text-zinc-400 mt-1 break-words">Shot: ${sc.shotCategory || sc.cameraShot}</p>
                                     </div>
                                 </div>
 
                                 <div class="p-3 rounded-xl bg-zinc-950 border border-orange-500/20 space-y-1">
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-orange-300">Kesinambungan Adegan</div>
-                                    <p class="text-xs text-zinc-300">${sc.continuityNote || 'Jaga posisi, arah gerak, waktu, cuaca, dan barang dari scene sebelumnya.'}</p>
+                                    <p class="text-xs text-zinc-300 break-words">${sc.continuityNote || 'Jaga posisi, arah gerak, waktu, cuaca, dan barang dari scene sebelumnya.'}</p>
                                 </div>
 
                                 <div class="p-3 rounded-xl bg-zinc-950 border border-amber-500/25 space-y-1">
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Dialog (${data.dialogueLanguage})</div>
-                                    <p class="text-zinc-100 font-medium italic">"${sc.dialog}"</p>
+                                    <p class="text-zinc-100 font-medium italic break-words">"${sc.dialog}"</p>
                                 </div>
 
                                 <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Prompt Video AI (Siap Copy ke Gemini Omni / Grok)</span>
-                                        <button type="button" onclick="copySceneBlock(${sc.sceneNumber})" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-[11px] font-semibold transition">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <span class="min-w-0 text-[11px] font-bold uppercase tracking-wider text-zinc-400 break-words">Prompt Video AI (Siap Copy ke Gemini Omni / Grok)</span>
+                                        <button type="button" onclick="copySceneBlock(${sc.sceneNumber})" class="shrink-0 px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-[11px] font-semibold transition">
                                             Salin Scene ${numStr}
                                         </button>
                                     </div>
-                                    <p class="text-xs text-zinc-300 font-mono leading-relaxed select-all">${sc.videoPrompt}</p>
+                                    <p class="text-xs text-zinc-300 font-mono leading-relaxed select-all break-words">${sc.videoPrompt}</p>
                                 </div>
                             </div>
                         </article>
@@ -2341,13 +2414,13 @@ INSTRUKSI TIAP SCENE:
                 return `
                     <div class="space-y-4">
                         <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-zinc-900 to-zinc-900/70 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">EPISODE ${ep.episodeNumber}</span>
-                                    <span class="text-xs text-zinc-400">Durasi ${ep.durationMinutes} Menit • Scene ${String(ep.startScene).padStart(3, '0')}–${String(ep.endScene).padStart(3, '0')}</span>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">EPISODE ${ep.episodeNumber}</span>
+                                    <span class="text-xs text-zinc-400 break-words">Durasi ${ep.durationMinutes} Menit • Scene ${String(ep.startScene).padStart(3, '0')}–${String(ep.endScene).padStart(3, '0')}</span>
                                 </div>
-                                <h4 class="text-base sm:text-lg font-bold text-white mt-1">${outline?.episodeTitle || `Bagian ${ep.episodeNumber}`}</h4>
-                                ${outline?.summary ? `<p class="text-xs text-zinc-300 mt-0.5">${outline.summary}</p>` : ''}
+                                <h4 class="text-base sm:text-lg font-bold text-white mt-1 break-words">${outline?.episodeTitle || `Bagian ${ep.episodeNumber}`}</h4>
+                                ${outline?.summary ? `<p class="text-xs text-zinc-300 mt-0.5 break-words">${outline.summary}</p>` : ''}
                             </div>
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
                                 <button type="button" onclick="renderAllEpisodeImages(${ep.episodeNumber})" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition">
@@ -2727,11 +2800,11 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             listEl.innerHTML = savedProjects.map(proj => `
                 <div class="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <h4 class="font-bold text-white text-sm truncate">${proj.title}</h4>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <h4 class="font-bold text-white text-sm truncate min-w-0">${proj.title}</h4>
                             ${proj.syncedCloud ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Akun Google</span>` : ''}
                         </div>
-                        <p class="text-xs text-zinc-400 mt-0.5">${proj.country} • ${proj.dialogueLanguage} • ${proj.blueprint?.episodesCount || 1} Ep (${proj.scenes?.length || 0} Scene)</p>
+                        <p class="text-xs text-zinc-400 mt-0.5 break-words">${proj.country} • ${proj.dialogueLanguage} • ${proj.blueprint?.episodesCount || 1} Ep (${proj.scenes?.length || 0} Scene)</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <button type="button" onclick="loadProjectById('${proj.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition">
