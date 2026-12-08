@@ -591,6 +591,12 @@
 
         let currentGeneratedData = null;
         let progressHideTimer = null;
+        let progressDisplayValue = 0;
+        let progressTargetValue = 0;
+        let progressSoftCapValue = 0;
+        let progressSoftRatePerTick = 0;
+        let progressTicker = null;
+        let progressLabelValue = 'Menyiapkan produksi...';
         let uploadedCastPhotos = [];
         let savedProjects = [];
         let currentThumbnailDataUrl = "";
@@ -1354,8 +1360,18 @@
                 }
                 if (response.ok) return response;
                 const retryable = response.status === 429 || response.status === 500 || response.status === 502 || response.status === 503 || response.status === 504;
+                let earlyErrorText = '';
+                if (response.status === 429) {
+                    earlyErrorText = await response.text().catch(() => '');
+                    if (/RESOURCE_EXHAUSTED|quota|per day|daily limit/i.test(earlyErrorText)) {
+                        const quotaError = new Error(`API Error (429): ${earlyErrorText || response.statusText}`);
+                        quotaError.status = 429;
+                        quotaError.quotaExceeded = true;
+                        throw quotaError;
+                    }
+                }
                 if (!retryable || attempt === maxRetries) {
-                    const errText = await response.text().catch(() => '');
+                    const errText = earlyErrorText || await response.text().catch(() => '');
                     throw new Error(`API Error (${response.status}): ${errText || response.statusText}`);
                 }
                 const retryAfter = Number(response.headers.get('Retry-After'));
@@ -1368,22 +1384,42 @@
             throw new Error('Permintaan API gagal setelah beberapa kali percobaan.');
         }
 
-        async function callGeminiStructuredJSON(promptText, schemaObj) {
+        function assertExpectedScenes(result, options = {}) {
+            const expected = Number(options.expectedScenes || 0);
+            if (expected > 0) {
+                const start = Number(options.expectedStart || 0);
+                const end = Number(options.expectedEnd || 0);
+                const scenes = Array.isArray(result?.scenes) ? result.scenes : [];
+                const count = scenes.filter(scene => {
+                    const num = Number(scene?.sceneNumber);
+                    return Number.isFinite(num) && (!start || num >= start) && (!end || num <= end);
+                }).length;
+                if (count < expected) {
+                    const incompleteError = new Error(`Respon tidak lengkap (${count}/${expected} scene).`);
+                    incompleteError.incomplete = true;
+                    throw incompleteError;
+                }
+            }
+        }
+
+        async function callGeminiStructuredJSON(promptText, schemaObj, options = {}) {
             if (scriptProvider === 'grok') {
-                return await callGrokStructuredJSON(promptText, schemaObj);
+                const grokResult = await callGrokStructuredJSON(promptText, schemaObj);
+                assertExpectedScenes(grokResult, options);
+                return grokResult;
             }
 
             const key = getScriptApiKey();
             if (!key) {
                 throw new Error('Mesin naskah Gemini dipilih, tetapi Gemini API Key belum diisi.');
             }
-            const modelFallbacks = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+            const modelFallbacks = ['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
             const payload = {
                 contents: [{ role: 'user', parts: [{ text: promptText }] }],
                 generationConfig: {
                     responseMimeType: 'application/json',
                     responseSchema: schemaObj,
-                    maxOutputTokens: 16384,
+                    maxOutputTokens: 65536,
                     temperature: 0.25
                 }
             };
@@ -1416,11 +1452,15 @@
                         .replace(/\s*```$/i, '')
                         .trim();
                     try {
-                        return JSON.parse(cleanedText);
+                        const parsed = JSON.parse(cleanedText);
+                        assertExpectedScenes(parsed, options);
+                        return parsed;
                     } catch (parseError) {
                         const objMatch = cleanedText.match(/\{[\s\S]*\}/);
                         if (objMatch) {
-                            return JSON.parse(objMatch[0]);
+                            const parsed = JSON.parse(objMatch[0]);
+                            assertExpectedScenes(parsed, options);
+                            return parsed;
                         }
                         throw new Error(`JSON dari ${model} tidak valid (${finishReason}): ${parseError.message}`);
                     }
@@ -1735,19 +1775,67 @@
             a.click();
         }
 
-        function setProgress(percent, label) {
+        function updateProgressUI() {
+            const bar = document.getElementById('progressBar');
+            const pct = document.getElementById('progressPercent');
+            const lbl = document.getElementById('progressLabel');
+            if (bar) bar.style.width = `${progressDisplayValue.toFixed(2)}%`;
+            if (pct) pct.textContent = progressDisplayValue >= 100 ? '100%' : `${progressDisplayValue.toFixed(1)}%`;
+            if (lbl && progressLabelValue) lbl.textContent = progressLabelValue;
+        }
+
+        function stopProgressTicker() {
+            if (progressTicker) {
+                clearInterval(progressTicker);
+                progressTicker = null;
+            }
+        }
+
+        function startProgressTicker() {
+            if (progressTicker) return;
+            progressTicker = setInterval(() => {
+                const box = document.getElementById('progressBox');
+                if (!box || box.classList.contains('hidden')) {
+                    stopProgressTicker();
+                    return;
+                }
+                if (progressDisplayValue < progressTargetValue) {
+                    const diff = progressTargetValue - progressDisplayValue;
+                    progressDisplayValue = Math.min(progressTargetValue, progressDisplayValue + Math.max(0.25, diff * 0.25));
+                } else if (progressDisplayValue < progressSoftCapValue) {
+                    const remain = progressSoftCapValue - progressDisplayValue;
+                    const rate = progressSoftRatePerTick > 0
+                        ? progressSoftRatePerTick
+                        : Math.max(0.02, remain * 0.012);
+                    progressDisplayValue = Math.min(progressSoftCapValue, progressDisplayValue + rate);
+                }
+                updateProgressUI();
+            }, 160);
+        }
+
+        function setProgress(percent, label, options = {}) {
             if (progressHideTimer) {
                 clearTimeout(progressHideTimer);
                 progressHideTimer = null;
             }
             const box = document.getElementById('progressBox');
-            const bar = document.getElementById('progressBar');
-            const pct = document.getElementById('progressPercent');
-            const lbl = document.getElementById('progressLabel');
+            const target = Math.min(100, Math.max(0, Number(percent) || 0));
+            if (target < progressDisplayValue) {
+                progressDisplayValue = target;
+                progressTargetValue = target;
+            } else {
+                progressTargetValue = Math.max(progressTargetValue, target);
+            }
+            progressSoftCapValue = Math.min(100, Math.max(progressTargetValue, Number(options.softCap ?? (progressTargetValue + 1.5)) || 0));
+            const softDuration = Number(options.softDurationMs || 0);
+            progressSoftRatePerTick = softDuration > 0
+                ? Math.max(0, progressSoftCapValue - progressDisplayValue) / Math.max(1, softDuration / 160)
+                : 0;
+            if (label) progressLabelValue = label;
+            if (options.snap || target >= 100) progressDisplayValue = 100;
             if (box) box.classList.remove('hidden');
-            if (bar) bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-            if (pct) pct.textContent = `${Math.round(percent)}%`;
-            if (lbl) lbl.textContent = label;
+            updateProgressUI();
+            startProgressTicker();
         }
 
         function hideProgress() {
@@ -1755,6 +1843,11 @@
                 clearTimeout(progressHideTimer);
                 progressHideTimer = null;
             }
+            stopProgressTicker();
+            progressDisplayValue = 0;
+            progressTargetValue = 0;
+            progressSoftCapValue = 0;
+            progressSoftRatePerTick = 0;
             const box = document.getElementById('progressBox');
             if (box) box.classList.add('hidden');
         }
@@ -1948,7 +2041,7 @@
             currentThumbnailDataUrl = "";
 
             try {
-                setProgress(10, 'Menyusun Master Production Bible (Kunci Karakter, Kostum & Lokasi)...');
+                setProgress(8, 'Menyusun Master Production Bible (Kunci Karakter, Kostum & Lokasi)...', { softCap: 14 });
 
                 const castPhotosHint = uploadedCastPhotos.length
                     ? `Pemeran yang diunggah fotonya oleh pengguna (gunakan nama-nama ini sebagai pemeran utama): ${uploadedCastPhotos.map(p => p.name).join(', ')}.`
@@ -2063,10 +2156,65 @@ TUGAS KONSISTENSI KETAT:
                 }
 
                 bible = normalizeBible(bible, blueprint, safeStory);
+                setProgress(15, 'Master Production Bible selesai • menyiapkan batch naskah...', { softCap: 18 });
 
-                const batchSize = 12;
-                const totalBatches = Math.ceil(blueprint.totalScenes / batchSize);
-                const allScenes = [];
+                const maxScenesPerCall = blueprint.totalScenes === 60 ? 30 : (blueprint.totalScenes > 360 ? 45 : 60);
+                const episodeSegments = [];
+                for (const episode of blueprint.episodes) {
+                    if (episode.sceneCount <= maxScenesPerCall) {
+                        episodeSegments.push({
+                            start: episode.startScene,
+                            end: episode.endScene,
+                            sceneCount: episode.sceneCount,
+                            episodes: [episode],
+                            continuesEpisode: false
+                        });
+                        continue;
+                    }
+                    const parts = Math.ceil(episode.sceneCount / maxScenesPerCall);
+                    const partSize = Math.ceil(episode.sceneCount / parts);
+                    for (let offset = 0; offset < episode.sceneCount; offset += partSize) {
+                        const start = episode.startScene + offset;
+                        const end = Math.min(episode.endScene, start + partSize - 1);
+                        episodeSegments.push({
+                            start,
+                            end,
+                            sceneCount: end - start + 1,
+                            episodes: [episode],
+                            continuesEpisode: offset > 0
+                        });
+                    }
+                }
+                const sceneBatches = [];
+                for (const segment of episodeSegments) {
+                    const current = sceneBatches[sceneBatches.length - 1];
+                    if (current && !current.continuesEpisode && !segment.continuesEpisode
+                        && current.sceneCount + segment.sceneCount <= maxScenesPerCall) {
+                        current.end = segment.end;
+                        current.sceneCount += segment.sceneCount;
+                        current.episodes.push(...segment.episodes);
+                    } else {
+                        sceneBatches.push({ ...segment });
+                    }
+                }
+                const totalBatches = sceneBatches.length;
+                let completedScenes = 0;
+                let completedBatches = 0;
+                let activeBatches = 0;
+                let currentBatchSceneCount = 0;
+                let fallbackBatchCount = 0;
+
+                function refreshBatchProgress(prefix = 'Menulis naskah') {
+                    const pct = Math.min(90, 15 + Math.round((completedScenes / blueprint.totalScenes) * 75));
+                    const step = 75 / totalBatches;
+                    const detail = `${completedScenes}/${blueprint.totalScenes} scene selesai`;
+                    const batchText = completedBatches > 0 ? ` • batch ${completedBatches}/${totalBatches}` : '';
+                    const activeText = activeBatches > 0 ? ` • ${activeBatches} batch berjalan` : '';
+                    setProgress(pct, `${prefix} • ${detail}${batchText}${activeText}...`, {
+                        softCap: Math.min(90, pct + Math.max(1, step * 0.8)),
+                        softDurationMs: Math.max(4000, 3000 + currentBatchSceneCount * 450)
+                    });
+                }
 
                 const castSummaryText = (bible.characters || [])
                     .map(c => `- ${c.name}: ${c.appearance} | KOSTUM TERKUNCI: ${c.outfitLock}`)
@@ -2075,15 +2223,14 @@ TUGAS KONSISTENSI KETAT:
                     .map(l => `- ${l.locationName}: ARSITEKTUR & PROPERTI TERKUNCI: ${l.architectureAndPropsLock}`)
                     .join('\n');
 
-                for (let b = 0; b < totalBatches; b++) {
-                    const startNum = b * batchSize + 1;
-                    const endNum = Math.min((b + 1) * batchSize, blueprint.totalScenes);
-                    const pct = 15 + Math.round(((b + 1) / totalBatches) * 75);
-                    setProgress(pct, `Menulis naskah Scene ${String(startNum).padStart(3, '0')} – ${String(endNum).padStart(3, '0')} dari ${blueprint.totalScenes}...`);
-
-                    const previousContext = allScenes.slice(-2).map(s =>
+                async function runBatch(startNum, endNum, previousScenes, previousEpisodeHint = '') {
+                    const sceneCount = endNum - startNum + 1;
+                    const previousContext = previousScenes.slice(-2).map(s =>
                         `Scene ${String(s.sceneNumber).padStart(3, '0')}: ${s.locationName} | ${s.timeOfDay} | ${s.actionDescription} | Dialog: ${s.dialog} | Kesinambungan: ${s.continuityNote}`
                     ).join('\n');
+                    const openingContext = previousContext || (previousEpisodeHint
+                        ? 'Lanjutkan dari konteks episode sebelumnya tanpa mengulang kejadian.'
+                        : 'Ini scene pembuka. Mulai dengan establishing shot yang jelas.');
 
                     const batchPrompt = `Lanjutkan penulisan skenario film "${bible.title}" untuk Scene ${startNum} sampai Scene ${endNum} (masing-masing berdurasi tepat 10 detik).
 ATURAN KEAMANAN AI: 100% aman PG/General Audience, tanpa kekerasan, tanpa senjata, tanpa luka/darah, tanpa kata kasar.
@@ -2096,14 +2243,16 @@ ${locSummaryText}
 
 PANDUAN EPISODE:
 ${(bible.episodeOutlines || []).map(e => `Episode ${e.episodeNumber} (${e.episodeTitle}): ${e.summary}`).join('\n')}
+${previousEpisodeHint ? `\nKONTEKS EPISODE SEBELUMNYA (LANJUTKAN SECARA HALUS):\n${previousEpisodeHint}\n` : ''}
 
 KONTEKS SCENE SEBELUMNYA (LANJUTKAN TANPA LOMPATAN):
-${previousContext || 'Ini scene pembuka. Mulai dengan establishing shot yang jelas.'}
+${openingContext}
 
 ATURAN KESINAMBUNGAN:
 - Setiap scene harus melanjutkan aksi, emosi, dan dialog dari scene sebelumnya.
 - Jangan mengulang kejadian yang sudah terjadi; jangan lompat waktu/posisi tanpa transisi yang dijelaskan.
 - Pertahankan waktu, cuaca, kostum, properti, dan posisi karakter.
+- Jika ini scene pembuka episode baru, buka dengan transisi yang jelas dari cliffhanger episode sebelumnya.
 - Akhiri setiap episode dengan hook yang menyambung ke episode berikutnya.
 - Setiap scene harus mengembangkan plot, konflik, atau karakter; tidak boleh filler.
 
@@ -2169,19 +2318,46 @@ INSTRUKSI TIAP SCENE:
 
                     let batchScenes = [];
                     try {
-                        const batchResult = await callGeminiStructuredJSON(batchPrompt, batchSchema);
+                        const batchResult = await callGeminiStructuredJSON(batchPrompt, batchSchema, {
+                            expectedScenes: sceneCount,
+                            expectedStart: startNum,
+                            expectedEnd: endNum
+                        });
                         const safeBatch = sanitizeObjectDeep(batchResult || {});
                         batchScenes = Array.isArray(safeBatch.scenes) ? safeBatch.scenes : [];
                     } catch (batchErr) {
-                        console.warn(`[CinePrompt] Batch ${startNum}-${endNum} pakai fallback terstruktur:`, batchErr?.message || batchErr);
+                        const batchError = String(batchErr?.message || batchErr);
+                        const canSplit = sceneCount > 18 && /MAX_TOKENS|JSON|parse|kosong|empty|tidak valid|lengkap/i.test(batchError);
+                        if (canSplit) {
+                            const mid = Math.floor((startNum + endNum) / 2);
+                            console.warn(`[CinePrompt] Batch ${startNum}-${endNum} dipecah setelah gagal:`, batchError);
+                            const left = await runBatch(startNum, mid, previousScenes, previousEpisodeHint);
+                            const right = await runBatch(mid + 1, endNum, [...previousScenes, ...left], '');
+                            return [...left, ...right];
+                        }
+                        fallbackBatchCount++;
+                        console.warn(`[CinePrompt] Batch ${startNum}-${endNum} pakai fallback terstruktur:`, batchError);
                         batchScenes = buildFallbackScenesForBatch(bible, startNum, endNum, blueprint, dialogueLanguage, characterStyle, visualStyle);
                     }
 
                     batchScenes = (Array.isArray(batchScenes) ? batchScenes : [])
                         .filter(s => s && typeof s === 'object')
+                        .filter(s => {
+                            const num = Number(s.sceneNumber);
+                            return Number.isFinite(num) && num >= startNum && num <= endNum;
+                        })
                         .sort((a, b) => Number(a.sceneNumber || 0) - Number(b.sceneNumber || 0));
 
+                    if (sceneCount > 18 && batchScenes.length < sceneCount) {
+                        const mid = Math.floor((startNum + endNum) / 2);
+                        console.warn(`[CinePrompt] Batch ${startNum}-${endNum} tidak lengkap (${batchScenes.length}/${sceneCount}), dipecah.`);
+                        const left = await runBatch(startNum, mid, previousScenes, previousEpisodeHint);
+                        const right = await runBatch(mid + 1, endNum, [...previousScenes, ...left], '');
+                        return [...left, ...right];
+                    }
+
                     const fallbackPool = buildFallbackScenesForBatch(bible, startNum, endNum, blueprint, dialogueLanguage, characterStyle, visualStyle);
+                    const batchResults = [];
                     for (let idx = 0; idx < (endNum - startNum + 1); idx++) {
                         const expectedNum = startNum + idx;
                         const epNumber = Math.min(Math.ceil(expectedNum / blueprint.scenesPerEpisode), blueprint.episodesCount);
@@ -2193,11 +2369,60 @@ INSTRUKSI TIAP SCENE:
                             episodeNumber: epNumber,
                             durationSeconds: 10
                         };
-                        allScenes.push(normalizeSceneContinuity(merged, bible, expectedNum, epNumber, allScenes[allScenes.length - 1]));
+                        const previousScene = batchResults[batchResults.length - 1] || previousScenes[previousScenes.length - 1];
+                        batchResults.push(normalizeSceneContinuity(merged, bible, expectedNum, epNumber, previousScene));
+                    }
+                    return batchResults;
+                }
+
+                const batchResults = new Array(totalBatches);
+                let nextBatchIndex = 0;
+                const workerCount = Math.min(3, totalBatches);
+
+                async function runSceneBatch(batch) {
+                    const firstEpisode = batch.episodes[0];
+                    const previousEpisode = firstEpisode.episodeNumber > 1
+                        ? bible.episodeOutlines[firstEpisode.episodeNumber - 2]
+                        : null;
+                    const previousEpisodeHint = batch.continuesEpisode
+                        ? `Lanjutkan Episode ${firstEpisode.episodeNumber} dari Scene ${batch.start}; jaga kontinuitas peristiwa, kostum, dan lokasi.`
+                        : previousEpisode
+                            ? `Episode ${previousEpisode.episodeNumber} (${previousEpisode.episodeTitle}) berakhir dengan: ${previousEpisode.summary}`
+                            : '';
+                    activeBatches++;
+                    currentBatchSceneCount = batch.sceneCount;
+                    refreshBatchProgress();
+                    const scenes = await runBatch(batch.start, batch.end, [], previousEpisodeHint);
+                    completedScenes += batch.sceneCount;
+                    completedBatches++;
+                    activeBatches = Math.max(0, activeBatches - 1);
+                    refreshBatchProgress();
+                    return scenes;
+                }
+
+                const workers = Array.from({ length: workerCount }, async () => {
+                    while (true) {
+                        const index = nextBatchIndex++;
+                        if (index >= totalBatches) return;
+                        batchResults[index] = await runSceneBatch(sceneBatches[index]);
+                    }
+                });
+                await Promise.all(workers);
+
+                const allScenes = batchResults.flat().filter(Boolean).sort((a, b) => a.sceneNumber - b.sceneNumber);
+
+                for (let i = 1; i < allScenes.length; i++) {
+                    const previousScene = allScenes[i - 1];
+                    const scene = allScenes[i];
+                    if (!scene.continuityNote || /^Scene pembuka/i.test(scene.continuityNote)) {
+                        scene.continuityNote = `Melanjutkan Scene ${previousScene.sceneNumber} (${previousScene.locationName}, ${previousScene.timeOfDay}) tanpa lompatan waktu atau posisi.`;
+                    }
+                    if (!scene.transition || /^Opening Cut$/i.test(String(scene.transition))) {
+                        scene.transition = `Match Cut dari Scene ${previousScene.sceneNumber}`;
                     }
                 }
 
-                setProgress(95, 'Menampilkan hasil produksi & menyiapkan Thumbnail Resmi...');
+                setProgress(95, 'Menampilkan hasil produksi & menyiapkan Thumbnail Resmi...', { softCap: 98 });
 
                 currentGeneratedData = {
                     id: 'proj_' + Date.now(),
@@ -2228,9 +2453,13 @@ INSTRUKSI TIAP SCENE:
                 const initialScenesToRender = allScenes.slice(0, 3).map(s => s.sceneNumber);
                 initialScenesToRender.forEach(num => enqueueSceneImage(num));
 
-                setProgress(100, 'Selesai!');
+                setProgress(100, 'Selesai!', { snap: true });
                 progressHideTimer = setTimeout(hideProgress, 800);
-                showToast(`Berhasil membuat "${currentGeneratedData.title}" (${blueprint.episodesCount} Episode, ${allScenes.length} Scene)!`, 'success');
+                if (fallbackBatchCount > 0) {
+                    showToast(`Naskah selesai, tetapi ${fallbackBatchCount} batch memakai fallback karena respons AI belum lengkap.`, 'warning');
+                } else {
+                    showToast(`Berhasil membuat "${currentGeneratedData.title}" (${blueprint.episodesCount} Episode, ${allScenes.length} Scene)!`, 'success');
+                }
             } catch (err) {
                 hideProgress();
                 showToast(err.message || 'Terjadi kesalahan saat membuat naskah film.', 'error');
