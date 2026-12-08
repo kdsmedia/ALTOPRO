@@ -389,9 +389,9 @@
                     <div>
                         <label for="grokModelSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Model Grok Naskah</label>
                         <select id="grokModelSelect" onchange="handleGrokModelChange()" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                            <option value="grok-3" selected>grok-3</option>
-                            <option value="grok-3-mini">grok-3-mini</option>
-                            <option value="grok-2-latest">grok-2-latest</option>
+                            <option value="grok-4.7" selected>grok-4.7</option>
+                            <option value="grok-4.6">grok-4.6</option>
+                            <option value="grok-4.5">grok-4.5</option>
                         </select>
                     </div>
                     <div>
@@ -453,7 +453,7 @@
         let customUserApiKey = "";
         let customGrokApiKey = "";
         let activeAiProvider = "gemini";
-        let selectedGrokModel = "grok-3";
+        let selectedGrokModel = "grok-4.7";
         let selectedVeoModel = "gemini-omni-1.1-flash";
 
         let currentGeneratedData = null;
@@ -809,7 +809,7 @@
         }
 
         function handleGrokModelChange() {
-            selectedGrokModel = document.getElementById('grokModelSelect')?.value || 'grok-3';
+            selectedGrokModel = document.getElementById('grokModelSelect')?.value || 'grok-4.7';
         }
 
         function handleVeoModelChange() {
@@ -1167,7 +1167,10 @@
             }
 
             const key = getActiveApiKey();
-            const modelFallbacks = ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+            if (!key) {
+                throw new Error('API Key Gemini belum diisi. Buka menu API Key untuk mengisinya.');
+            }
+            const modelFallbacks = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
             const payload = {
                 contents: [{ role: 'user', parts: [{ text: promptText }] }],
                 generationConfig: {
@@ -1232,7 +1235,7 @@
             if (!grokKey) throw new Error('Grok API Key belum diisi. Silakan buka menu API Key.');
             const url = 'https://api.x.ai/v1/chat/completions';
             const payload = {
-                model: selectedGrokModel || 'grok-3',
+                model: selectedGrokModel || 'grok-4.7',
                 temperature: 0.7,
                 response_format: { type: 'json_object' },
                 messages: [
@@ -1560,6 +1563,102 @@
             return list;
         }
 
+        function normalizeBible(bible, blueprint, story) {
+            const out = bible && typeof bible === 'object' ? bible : {};
+            const title = String(out.title || '').trim()
+                || story.split(/[.!?\n]/)[0].trim().slice(0, 60)
+                || 'Kisah Layar Lebar';
+            const synopsis = String(out.synopsis || '').trim() || story;
+
+            const characters = (Array.isArray(out.characters) ? out.characters : [])
+                .filter(c => c && typeof c === 'object')
+                .map((c, i) => ({
+                    name: String(c.name || `Pemeran ${i + 1}`).trim(),
+                    appearance: String(c.appearance || 'Penampilan natural dan konsisten').trim(),
+                    outfitLock: String(c.outfitLock || 'Pakaian utama konsisten sepanjang cerita').trim()
+                }))
+                .filter((c, i, arr) => c.name && arr.findIndex(x => normalizeKey(x.name) === normalizeKey(c.name)) === i)
+                .slice(0, 8);
+            if (!characters.length) {
+                characters.push({
+                    name: 'Tokoh Utama',
+                    appearance: 'Penampilan natural sesuai latar cerita',
+                    outfitLock: 'Pakaian kasual rapi yang konsisten'
+                });
+            }
+
+            const locations = (Array.isArray(out.locations) ? out.locations : [])
+                .filter(l => l && typeof l === 'object')
+                .map((l, i) => ({
+                    locationName: String(l.locationName || `Lokasi ${i + 1}`).trim(),
+                    architectureAndPropsLock: String(l.architectureAndPropsLock || 'Tata ruang dan properti tetap konsisten').trim()
+                }))
+                .filter((l, i, arr) => l.locationName && arr.findIndex(x => normalizeKey(x.locationName) === normalizeKey(l.locationName)) === i)
+                .slice(0, 10);
+            if (!locations.length) {
+                locations.push({
+                    locationName: 'Lokasi Utama',
+                    architectureAndPropsLock: 'Tata ruang dan properti tetap konsisten'
+                });
+            }
+
+            const sourceOutlines = Array.isArray(out.episodeOutlines) ? out.episodeOutlines : [];
+            const episodeOutlines = [];
+            for (let ep = 1; ep <= blueprint.episodesCount; ep++) {
+                const found = sourceOutlines.find(o => Number(o?.episodeNumber) === ep) || sourceOutlines[ep - 1];
+                episodeOutlines.push({
+                    episodeNumber: ep,
+                    episodeTitle: String(found?.episodeTitle || `Episode ${ep}`).trim(),
+                    summary: String(found?.summary || `Lanjutan kisah: ${synopsis}`).trim()
+                });
+            }
+
+            return { ...out, title, synopsis, characters, locations, episodeOutlines };
+        }
+
+        function normalizeSceneContinuity(scene, bible, expectedNum, epNumber, previousScene) {
+            const chars = bible.characters || [];
+            const locs = bible.locations || [];
+            const raw = scene && typeof scene === 'object' ? scene : {};
+            const rawLocKey = normalizeKey(raw.locationName);
+            const matchedLoc = locs.find(l => normalizeKey(l.locationName) === rawLocKey)
+                || locs.find(l => rawLocKey && (rawLocKey.includes(normalizeKey(l.locationName)) || normalizeKey(l.locationName).includes(rawLocKey)));
+
+            const rawPresent = Array.isArray(raw.charactersPresent) ? raw.charactersPresent : [];
+            const present = [];
+            rawPresent.forEach(name => {
+                const key = normalizeKey(name);
+                const match = chars.find(c => normalizeKey(c.name) === key)
+                    || chars.find(c => key && (key.includes(normalizeKey(c.name)) || normalizeKey(c.name).includes(key)));
+                const finalName = match ? match.name : String(name || '').trim();
+                if (finalName && !present.includes(finalName)) present.push(finalName);
+            });
+            if (!present.length && chars[0]) present.push(chars[0].name);
+
+            const lockedOutfits = chars
+                .filter(c => present.includes(c.name))
+                .map(c => `${c.name}: ${c.outfitLock}`)
+                .join(' | ');
+            const outfitState = String(raw.outfitState || '').trim() || lockedOutfits;
+            const locationPropsState = String(raw.locationPropsState || '').trim()
+                || (matchedLoc ? matchedLoc.architectureAndPropsLock : '');
+            const continuityNote = String(raw.continuityNote || '').trim() || (previousScene
+                ? `Melanjutkan Scene ${previousScene.sceneNumber} (${previousScene.locationName}, ${previousScene.timeOfDay}) tanpa lompatan waktu atau posisi.`
+                : 'Scene pembuka; tetapkan posisi awal karakter dan properti.');
+
+            return {
+                ...raw,
+                sceneNumber: expectedNum,
+                episodeNumber: epNumber,
+                durationSeconds: 10,
+                locationName: matchedLoc ? matchedLoc.locationName : String(raw.locationName || locs[0]?.locationName || 'Lokasi Utama').trim(),
+                charactersPresent: present,
+                outfitState,
+                locationPropsState,
+                continuityNote
+            };
+        }
+
         async function generateMovieScenes() {
             const rawStory = (document.getElementById('storyInput')?.value || '').trim();
             if (!rawStory) {
@@ -1614,7 +1713,9 @@ ${castPhotosHint}
 
 TUGAS KONSISTENSI KETAT:
 1. Untuk setiap karakter, tetapkan wajah, usia, gaya rambut, dan SATU SET PAKAIAN UTAMA YANG SPESIFIK (jenis baju/atasan, warna pasti, bawahan, alas kaki, aksesori) yang TIDAK BOLEH BERUBAH antar adegan kecuali diceritakan berganti pakaian secara eksplisit.
-2. Untuk setiap lokasi utama (misal: Halaman Depan Rumah, Ruang Tamu, Jalan Desa), tetapkan ARSITEKTUR & PROPERTI TETAP (bentuk rumah/bangunan, warna dinding & atap, posisi pintu & jendela, warna jalan/lantai, serta properti permanen di ruangan tersebut) agar tidak pernah berubah bentuk atau warna di adegan-adegan berikutnya.`;
+2. Untuk setiap lokasi utama (misal: Halaman Depan Rumah, Ruang Tamu, Jalan Desa), tetapkan ARSITEKTUR & PROPERTI TETAP (bentuk rumah/bangunan, warna dinding & atap, posisi pintu & jendela, warna jalan/lantai, serta properti permanen di ruangan tersebut) agar tidak pernah berubah bentuk atau warna di adegan-adegan berikutnya.
+3. Buat tepat ${blueprint.episodesCount} episodeOutline bernomor 1 sampai ${blueprint.episodesCount}. Setiap ringkasan harus memuat awal, konflik, dan cliffhanger yang menyambung ke episode berikutnya.
+4. Seluruh scene nanti wajib memakai karakter dan lokasi dari Bible ini; jangan membuat nama karakter atau lokasi baru di tengah cerita.`;
 
                 const bibleSchema = {
                     type: "OBJECT",
@@ -1706,6 +1807,8 @@ TUGAS KONSISTENSI KETAT:
                     };
                 }
 
+                bible = normalizeBible(bible, blueprint, safeStory);
+
                 const batchSize = 12;
                 const totalBatches = Math.ceil(blueprint.totalScenes / batchSize);
                 const allScenes = [];
@@ -1723,6 +1826,10 @@ TUGAS KONSISTENSI KETAT:
                     const pct = 15 + Math.round(((b + 1) / totalBatches) * 75);
                     setProgress(pct, `Menulis naskah Scene ${String(startNum).padStart(3, '0')} – ${String(endNum).padStart(3, '0')} dari ${blueprint.totalScenes}...`);
 
+                    const previousContext = allScenes.slice(-2).map(s =>
+                        `Scene ${String(s.sceneNumber).padStart(3, '0')}: ${s.locationName} | ${s.timeOfDay} | ${s.actionDescription} | Dialog: ${s.dialog} | Kesinambungan: ${s.continuityNote}`
+                    ).join('\n');
+
                     const batchPrompt = `Lanjutkan penulisan skenario film "${bible.title}" untuk Scene ${startNum} sampai Scene ${endNum} (masing-masing berdurasi tepat 10 detik).
 ATURAN KEAMANAN AI: 100% aman PG/General Audience, tanpa kekerasan, tanpa senjata, tanpa luka/darah, tanpa kata kasar.
 
@@ -1734,6 +1841,16 @@ ${locSummaryText}
 
 PANDUAN EPISODE:
 ${(bible.episodeOutlines || []).map(e => `Episode ${e.episodeNumber} (${e.episodeTitle}): ${e.summary}`).join('\n')}
+
+KONTEKS SCENE SEBELUMNYA (LANJUTKAN TANPA LOMPATAN):
+${previousContext || 'Ini scene pembuka. Mulai dengan establishing shot yang jelas.'}
+
+ATURAN KESINAMBUNGAN:
+- Setiap scene harus melanjutkan aksi, emosi, dan dialog dari scene sebelumnya.
+- Jangan mengulang kejadian yang sudah terjadi; jangan lompat waktu/posisi tanpa transisi yang dijelaskan.
+- Pertahankan waktu, cuaca, kostum, properti, dan posisi karakter.
+- Akhiri setiap episode dengan hook yang menyambung ke episode berikutnya.
+- Setiap scene harus mengembangkan plot, konflik, atau karakter; tidak boleh filler.
 
 INSTRUKSI TIAP SCENE:
 - Nomor scene berurutan dari ${startNum} sampai ${endNum}.
@@ -1777,10 +1894,15 @@ INSTRUKSI TIAP SCENE:
                                         "locationName",
                                         "timeOfDay",
                                         "cameraShot",
+                                        "shotCategory",
                                         "charactersPresent",
                                         "outfitState",
                                         "locationPropsState",
                                         "actionDescription",
+                                        "hook",
+                                        "transition",
+                                        "extras",
+                                        "continuityNote",
                                         "dialog",
                                         "videoPrompt"
                                     ]
@@ -1800,18 +1922,23 @@ INSTRUKSI TIAP SCENE:
                         batchScenes = buildFallbackScenesForBatch(bible, startNum, endNum, blueprint, dialogueLanguage, characterStyle, visualStyle);
                     }
 
+                    batchScenes = (Array.isArray(batchScenes) ? batchScenes : [])
+                        .filter(s => s && typeof s === 'object')
+                        .sort((a, b) => Number(a.sceneNumber || 0) - Number(b.sceneNumber || 0));
+
                     const fallbackPool = buildFallbackScenesForBatch(bible, startNum, endNum, blueprint, dialogueLanguage, characterStyle, visualStyle);
                     for (let idx = 0; idx < (endNum - startNum + 1); idx++) {
                         const expectedNum = startNum + idx;
                         const epNumber = Math.min(Math.ceil(expectedNum / blueprint.scenesPerEpisode), blueprint.episodesCount);
                         const sc = batchScenes[idx] || fallbackPool[idx];
-                        allScenes.push({
+                        const merged = {
                             ...fallbackPool[idx],
                             ...sc,
                             sceneNumber: expectedNum,
                             episodeNumber: epNumber,
                             durationSeconds: 10
-                        });
+                        };
+                        allScenes.push(normalizeSceneContinuity(merged, bible, expectedNum, epNumber, allScenes[allScenes.length - 1]));
                     }
                 }
 
@@ -2520,7 +2647,8 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             const p = safeLocalStorageGet(CINEPROMPT_STORAGE.preferences, {});
             if (!p || typeof p !== 'object') return;
             activeAiProvider = p.activeAiProvider || activeAiProvider;
-            selectedGrokModel = p.selectedGrokModel || selectedGrokModel;
+            selectedGrokModel = ['grok-4.7', 'grok-4.6', 'grok-4.5'].includes(p.selectedGrokModel)
+                ? p.selectedGrokModel : 'grok-4.7';
             selectedVeoModel = ['gemini-omni-1.1-flash', 'gemini-omni-1.1-eap'].includes(p.selectedVeoModel)
                 ? p.selectedVeoModel : 'gemini-omni-1.1-flash';
             const fields = {

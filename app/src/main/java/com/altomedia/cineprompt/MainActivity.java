@@ -36,6 +36,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executor;
 
 import androidx.credentials.Credential;
@@ -56,10 +58,11 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.0";
+    private static final String APP_VERSION = "1.0.4";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
+    private static final int REQUEST_APP_PERMISSIONS = 1003;
 
     private static final String DOWNLOAD_BRIDGE_JS =
             "(function(){"
@@ -97,6 +100,7 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(0xFF09090B);
         setContentView(webView);
         configureWebView();
+        requestAppPermissions();
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
@@ -125,6 +129,29 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new AppWebViewClient());
         webView.setWebChromeClient(new AppWebChromeClient());
         webView.setDownloadListener(this::handleDownload);
+    }
+
+    private void requestAppPermissions() {
+        List<String> permissions = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            addPermissionIfMissing(permissions, Manifest.permission.POST_NOTIFICATIONS);
+            addPermissionIfMissing(permissions, Manifest.permission.READ_MEDIA_IMAGES);
+            addPermissionIfMissing(permissions, Manifest.permission.READ_MEDIA_VIDEO);
+        } else {
+            addPermissionIfMissing(permissions, Manifest.permission.READ_EXTERNAL_STORAGE);
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+                addPermissionIfMissing(permissions, Manifest.permission.WRITE_EXTERNAL_STORAGE);
+            }
+        }
+        if (!permissions.isEmpty()) {
+            requestPermissions(permissions.toArray(new String[0]), REQUEST_APP_PERMISSIONS);
+        }
+    }
+
+    private void addPermissionIfMissing(List<String> permissions, String permission) {
+        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+            permissions.add(permission);
+        }
     }
 
     private InputStream buildIndexResponse() throws IOException {
@@ -460,6 +487,9 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_APP_PERMISSIONS) {
+            return;
+        }
         if (requestCode != REQUEST_STORAGE_PERMISSION || pendingBytes == null) {
             return;
         }

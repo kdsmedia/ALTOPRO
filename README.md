@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.3 / 4 |
+| Version name / code | 1.0.4 / 5 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOMEDIA.jks` |
 | Key alias | `kdsmedia` |
@@ -16,12 +16,21 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 | SHA-256 sertifikat | `4E:8B:20:85:8B:3F:35:68:93:1F:E9:8C:68:6F:C4:0E:DA:C4:94:14:AD:15:AE:96:9B:84:30:6B:C1:F7:B5:1D` |
 
-APK release bertanda tangan: `dist/ALTOPRO-1.0.3-release.apk`.
+APK release bertanda tangan: `dist/ALTOPRO-1.0.4-release.apk`.
 
 > **Peringatan keamanan:** repositori ini menyertakan private key
 > (`ALTOMEDIA.jks`) dan password keystore (`keystore.properties`). Siapa pun
 > yang memiliki keduanya dapat menandatangani update atas nama aplikasi ini.
 > Jaga repositori tetap privat dan batasi akses.
+
+## Perizinan
+
+- `INTERNET` — memuat aplikasi, API Gemini/Grok, Firebase, dan aset CDN.
+- `READ_EXTERNAL_STORAGE` (Android 12 ke bawah), `READ_MEDIA_IMAGES`, dan
+  `READ_MEDIA_VIDEO` — memilih/membaca foto pemeran dan menyimpan hasil.
+- `WRITE_EXTERNAL_STORAGE` (Android 9 ke bawah) — menyimpan unduhan ke folder
+  Downloads.
+- `POST_NOTIFICATIONS` (Android 13+) — menampilkan notifikasi unduhan.
 
 ## Struktur proyek
 
@@ -34,7 +43,7 @@ app/src/main/
 ALTOMEDIA.jks                      # Keystore penandatangan
 keystore.properties                # Kredensial keystore untuk Gradle
 app/google-services.json           # Konfigurasi Firebase Analytics
-dist/ALTOPRO-1.0.3-release.apk     # APK release bertanda tangan
+dist/ALTOPRO-1.0.4-release.apk     # APK release bertanda tangan
 ```
 
 `MainActivity` memuat `assets/index.html` melalui origin virtual
@@ -54,7 +63,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.3-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.4-release.apk`
 
 Konfigurasi signing dibaca dari `keystore.properties` yang disertakan:
 
@@ -88,3 +97,9 @@ keyPassword=<lihat keystore.properties>
   `gemini-2.5-flash-image`). Isi Gemini API Key lewat ikon gembok di header;
   tanpa key, tombol render menampilkan pesan bahwa API Key belum diisi.
 - Bila memakai Grok, render gambar memakai `grok-imagine-image-2.0`.
+- Generator naskah memakai `gemini-3.6-flash` (fallback
+  `gemini-3.5-flash-lite`), menyusun Master Production Bible lebih dulu, lalu
+  menulis scene per batch dengan konteks dua scene sebelumnya agar alur,
+  kostum, lokasi, dan properti berkesinambungan.
+- Jika provider Grok dipilih, model naskah memakai `grok-4.7` dengan pilihan
+  `grok-4.6` atau `grok-4.5`.
