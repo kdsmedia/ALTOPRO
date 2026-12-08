@@ -276,7 +276,7 @@
                     <div class="max-w-md mx-auto space-y-1.5">
                         <h3 class="text-lg font-bold text-white">Siap Memproduksi Film Anda</h3>
                         <p class="text-sm text-zinc-400 leading-relaxed">
-                            Isi sinopsis, masukkan API Key, pilih durasi dan gaya visual, lalu klik <strong>Generate</strong>. Naskah dilengkapi kunci karakter, kostum, lokasi, properti, figuran, waktu, hook, dan arahan kamera. Gambar AI dibuat saat Anda merender thumbnail atau scene.
+                            Isi sinopsis, pilih durasi dan gaya visual, lalu klik <strong>Generate</strong>. Naskah Gemini memakai key bawaan; API Key hanya diperlukan untuk Gambar/Video Gemini atau Grok. Naskah dilengkapi kunci karakter, kostum, lokasi, properti, figuran, waktu, hook, dan arahan kamera. Gambar AI dibuat saat Anda merender thumbnail atau scene.
                         </p>
                     </div>
                 </div>
@@ -1008,6 +1008,26 @@
             }, 3800);
         }
 
+        function escapeHtmlText(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function isMissingApiKeyError(error) {
+            const message = String(error?.message || error || '');
+            return /API Key belum diisi|API Key belum tersedia|API Key tidak tersedia|API key not valid|API_KEY_INVALID|invalid API key|API key expired|API key not found/i.test(message);
+        }
+
+        function getRenderErrorMessage(error) {
+            return isMissingApiKeyError(error)
+                ? 'HARAP MASUKAN APIKEY'
+                : String(error?.message || error || 'Terjadi kesalahan.');
+        }
+
         function sanitizeForAISafety(text) {
             if (typeof text !== 'string') return text;
             const replacements = [
@@ -1627,13 +1647,15 @@
                 }
                 showToast(`Video Scene ${String(sceneNumber).padStart(3, '0')} selesai dirender!`, 'success');
             } catch (err) {
+                const missingKey = isMissingApiKeyError(err);
                 if (vidBox) {
+                    const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `generateSceneVideo(${sceneNumber})`;
                     vidBox.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400">Gagal render video: ${err.message}</p>
-                        <button type="button" onclick="generateSceneVideo(${sceneNumber})" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">Coba Lagi</button>
+                        <p class="text-xs text-rose-400">${missingKey ? 'HARAP MASUKAN APIKEY' : `Gagal render video: ${escapeHtmlText(err.message)}`}</p>
+                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Isi API Key' : 'Coba Lagi'}</button>
                     </div>`;
                 }
-                showToast(err.message || 'Gagal membuat video adegan.', 'error');
+                showToast(missingKey ? 'HARAP MASUKAN APIKEY' : (err.message || 'Gagal membuat video adegan.'), 'error');
             } finally {
                 sceneVideoGenerating[sceneNumber] = false;
                 if (genBtn) {
@@ -2388,7 +2410,7 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
                 }
             } catch (err) {
                 if (box) {
-                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">Gagal membuat thumbnail: ${err.message}</p>`;
+                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'HARAP MASUKAN APIKEY' : `Gagal membuat thumbnail: ${escapeHtmlText(err.message)}`}</p>`;
                 }
             }
         }
@@ -2523,9 +2545,11 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 }
             } catch (err) {
                 if (box) {
+                    const missingKey = isMissingApiKeyError(err);
+                    const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `enqueueSceneImage(${sceneNumber})`;
                     box.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400 whitespace-pre-line">Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${err.message}</p>
-                        <button type="button" onclick="enqueueSceneImage(${sceneNumber})" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">Coba Lagi</button>
+                        <p class="text-xs text-rose-400 whitespace-pre-line">${missingKey ? 'HARAP MASUKAN APIKEY' : `Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${escapeHtmlText(err.message)}`}</p>
+                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Isi API Key' : 'Coba Lagi'}</button>
                     </div>`;
                 }
             }
