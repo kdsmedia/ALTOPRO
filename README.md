@@ -16,8 +16,12 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 | SHA-256 sertifikat | `4E:8B:20:85:8B:3F:35:68:93:1F:E9:8C:68:6F:C4:0E:DA:C4:94:14:AD:15:AE:96:9B:84:30:6B:C1:F7:B5:1D` |
 
-APK release bertanda tangan dibangun secara lokal di
-`dist/ALTOPRO-1.0.0-release.apk` (tidak di-commit ke repositori).
+APK release bertanda tangan: `dist/ALTOPRO-1.0.0-release.apk`.
+
+> **Peringatan keamanan:** repositori ini menyertakan private key
+> (`ALTOMEDIA.jks`) dan password keystore (`keystore.properties`). Siapa pun
+> yang memiliki keduanya dapat menandatangani update atas nama aplikasi ini.
+> Jaga repositori tetap privat dan batasi akses.
 
 ## Struktur proyek
 
@@ -27,11 +31,10 @@ app/src/main/
 ├── assets/index.html              # Aplikasi web CinePrompt AI
 ├── java/com/altomedia/cineprompt/MainActivity.java
 └── res/                           # Ikon, tema, string
+ALTOMEDIA.jks                      # Keystore penandatangan
+keystore.properties                # Kredensial keystore untuk Gradle
+dist/ALTOPRO-1.0.0-release.apk     # APK release bertanda tangan
 ```
-
-File penandatangan (`ALTOMEDIA.jks` dan `keystore.properties`) **tidak
-disertakan di repositori** karena berisi kunci privat. Simpan keduanya secara
-privat di mesin build atau sebagai secret CI.
 
 `MainActivity` memuat `assets/index.html` melalui origin virtual
 `https://appassets.androidplatform.net/` (bukan `file://`), sehingga
@@ -51,25 +54,21 @@ berbeda.
 
 Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.0-release.apk`
 
-Untuk build release bertanda tangan, letakkan `ALTOMEDIA.jks` di root proyek
-dan buat `keystore.properties` (keduanya diabaikan oleh Git):
+Konfigurasi signing dibaca dari `keystore.properties` yang disertakan:
 
 ```properties
 storeFile=ALTOMEDIA.jks
-storePassword=<store password>
+storePassword=<lihat keystore.properties>
 keyAlias=kdsmedia
-keyPassword=<key password>
+keyPassword=<lihat keystore.properties>
 ```
-
-Tanpa `keystore.properties`, `assembleRelease` tetap berjalan tetapi
-menghasilkan APK unsigned.
 
 ## Catatan
 
-- `ALTOMEDIA.jks` dan `keystore.properties` adalah identitas penandatangan.
-  Keduanya sengaja tidak di-commit karena repositori ini publik. Simpan secara
-  privat (atau di secret CI) agar tidak ada pihak lain yang bisa menandatangani
-  update atas nama aplikasi ini.
+- `ALTOMEDIA.jks` dan `keystore.properties` adalah identitas penandatangan dan
+  disertakan di repositori ini atas permintaan pemilik aplikasi. Jangan jadikan
+  repositori publik atau bagikan file tersebut; siapa pun yang memilikinya
+  dapat menandatangani update atas nama aplikasi ini.
 - Aplikasi memerlukan koneksi internet (Tailwind CDN, Google Fonts, Gemini/xAI,
   dan Firebase).
 - Login Google memakai `signInWithPopup`, yang tidak didukung di WebView.
