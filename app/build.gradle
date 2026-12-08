@@ -12,12 +12,13 @@ if (hasReleaseKeystore) {
 
 android {
     namespace 'com.altomedia.cineprompt'
-    compileSdk 34
+    compileSdk 36
+    buildToolsVersion '36.0.0'
 
     defaultConfig {
         applicationId 'com.altomedia.cineprompt'
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode 1
         versionName '1.0.0'
     }

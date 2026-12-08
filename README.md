@@ -45,9 +45,10 @@ menangani pemilih file, unduhan `data:`/`blob:` (gambar & naskah), unduhan
 
 ## Build
 
-Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-34` serta
-`build-tools;34.0.0`. Atur `sdk.dir` di `local.properties` bila lokasi SDK
-berbeda.
+Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
+`build-tools;36.0.0`, Android Gradle Plugin 8.9.1, dan Gradle 8.11.1. Atur
+`sdk.dir` di `local.properties` bila lokasi SDK berbeda. Aplikasi memakai
+`compileSdk`/`targetSdk` 36 (Android 16) dan `minSdk` 24.
 
 ```bash
 ./gradlew assembleRelease
