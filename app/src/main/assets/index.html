@@ -470,6 +470,45 @@
         </div>
     </div>
 
+    <!-- Tombol Chat ALTO -->
+    <button id="altoChatFab" type="button" onclick="toggleAltoChat()" class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 text-zinc-950 shadow-2xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition flex items-center justify-center" title="Chat dengan ALTO" aria-label="Buka chat ALTO">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.84L3 21l1.16-3.48A7.93 7.93 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+        <span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-zinc-950 text-amber-400 text-[9px] font-black border border-amber-400/40">AI</span>
+    </button>
+
+    <!-- Panel Chat ALTO -->
+    <section id="altoChatPanel" class="fixed bottom-24 right-3 left-3 sm:left-auto sm:right-6 sm:w-[430px] z-40 hidden flex-col h-[70vh] sm:h-[600px] max-h-[78vh] min-h-[340px] rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl shadow-black/60 overflow-hidden">
+        <header class="shrink-0 p-4 border-b border-zinc-800 flex items-center gap-3 bg-gradient-to-r from-amber-500/10 to-transparent">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 flex items-center justify-center font-black text-lg shadow-lg shadow-amber-500/20">A</div>
+            <div class="flex-1 min-w-0">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">ALTO <span id="altoChatStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></h3>
+                <p id="altoChatStatus" class="text-[11px] text-zinc-400 truncate">Asisten CinePrompt • Online</p>
+            </div>
+            <button type="button" onclick="clearAltoChat()" class="p-2 rounded-lg bg-zinc-900 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 transition" title="Hapus percakapan" aria-label="Hapus percakapan">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+            <button type="button" onclick="toggleAltoChat(false)" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition" title="Tutup chat" aria-label="Tutup chat">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </header>
+        <div id="altoChatMessages" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-zinc-950" aria-live="polite"></div>
+        <div id="altoChatSuggestions" class="px-3 pb-2 flex flex-wrap gap-2"></div>
+        <div id="altoAttachmentPreview" class="px-3 pb-2 hidden flex flex-wrap gap-2"></div>
+        <div class="shrink-0 p-3 border-t border-zinc-800 bg-zinc-950">
+            <div class="flex items-end gap-2">
+                <button type="button" onclick="triggerAltoFileInput()" class="w-10 h-10 shrink-0 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 flex items-center justify-center transition" title="Lampirkan gambar atau file" aria-label="Lampirkan file">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                </button>
+                <input id="altoFileInput" type="file" class="hidden" accept="*/*" multiple onchange="handleAltoFiles(event)">
+                <textarea id="altoChatInput" rows="1" onkeydown="handleAltoInputKeydown(event)" oninput="autoGrowAltoInput()" placeholder="Tanya ALTO atau minta sesuatu..." class="flex-1 min-h-[40px] max-h-[120px] resize-none rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 placeholder-zinc-500 p-2.5 outline-none transition"></textarea>
+                <button id="altoSendBtn" type="button" onclick="sendAltoMessage()" class="w-10 h-10 shrink-0 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 flex items-center justify-center transition disabled:opacity-50 disabled:cursor-not-allowed" title="Kirim" aria-label="Kirim pesan">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                </button>
+            </div>
+            <p class="text-[10px] text-zinc-500 mt-1.5">Enter kirim • Shift+Enter baris baru • Maks 3 lampiran, 8 MB per file.</p>
+        </div>
+    </section>
+
     <!-- Toast Notification -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
@@ -836,6 +875,7 @@
                 btn.title = `Naskah: ${scriptProvider.toUpperCase()} • Gambar: ${imageProvider.toUpperCase()} • Video: ${videoProvider.toUpperCase()}`;
                 btn.setAttribute('aria-label', `Atur API Key dan mesin AI. ${btn.title}`);
             }
+            updateAltoStatus();
         }
 
         function toggleApiKeyModal(open) {
@@ -2737,12 +2777,774 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
         }
 
         // =========================================================================
-        // 12. INISIALISASI HALAMAN
+        // 12. CHAT ALTO — ASISTEN CINEPROMPT
+        // =========================================================================
+        const ALTO_CHAT_STORAGE = 'cineprompt_alto_chat_v1';
+        const ALTO_WELCOME = 'Halo! Saya **ALTO**, asisten CinePrompt. Saya bisa membantu membuat naskah, mengatur genre/durasi, menjelaskan render gambar/video, memberi ide cerita, atau menjalankan perintah di aplikasi. Mau mulai dari apa?';
+        const ALTO_MAX_ATTACHMENTS = 3;
+        const ALTO_MAX_FILE_BYTES = 8 * 1024 * 1024;
+        const ALTO_MAX_TOTAL_BYTES = 15 * 1024 * 1024;
+        let altoChatMessages = [];
+        let altoChatOpen = false;
+        let altoChatBusy = false;
+        let altoAttachments = [];
+
+        const ALTO_SUGGESTIONS = [
+            { label: 'Naskah misteri 3 menit', text: 'Buatkan naskah film misteri 3 menit dengan latar Indonesia.' },
+            { label: 'Cara render gambar', text: 'Jelaskan langkah render gambar scene di aplikasi ini.' },
+            { label: 'Ganti genre', text: 'Ganti genre ke Komedi Hangat.' },
+            { label: 'Buka API Key', text: 'Buka pengaturan API Key.' }
+        ];
+
+        const ALTO_RESPONSE_SCHEMA = {
+            type: 'OBJECT',
+            properties: {
+                reply: {
+                    type: 'STRING',
+                    description: 'Jawaban ALTO untuk pengguna. Bahasa Indonesia, ramah, ringkas, dan praktis.'
+                },
+                actions: {
+                    type: 'ARRAY',
+                    description: 'Aksi aplikasi yang harus dijalankan. Kosongkan jika hanya menjawab atau mengobrol.',
+                    items: {
+                        type: 'OBJECT',
+                        properties: {
+                            type: {
+                                type: 'STRING',
+                                enum: [
+                                    'set_story', 'set_genre', 'set_country', 'set_language', 'set_ratio',
+                                    'set_duration', 'set_visual_style', 'set_cinematography',
+                                    'set_script_provider', 'set_image_provider', 'set_video_provider',
+                                    'open_api_settings', 'generate_script', 'generate_scene_image',
+                                    'generate_scene_video', 'open_saved_projects', 'scroll_to',
+                                    'fill_example_story', 'clear_chat'
+                                ]
+                            },
+                            value: { type: 'STRING' }
+                        },
+                        required: ['type']
+                    }
+                }
+            },
+            required: ['reply']
+        };
+
+        function getChatApiKey() {
+            return (defaultScriptApiKey || getActiveApiKey() || '').trim();
+        }
+
+        function escapeAltoHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatAltoText(value) {
+            let html = escapeAltoHtml(value);
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-black/20 text-[12px]">$1</code>');
+            return html;
+        }
+
+        function buildAltoBubble(message) {
+            const wrap = document.createElement('div');
+            wrap.className = message.role === 'user'
+                ? 'flex justify-end'
+                : 'flex justify-start gap-2';
+            if (message.role === 'assistant') {
+                const avatar = document.createElement('div');
+                avatar.className = 'w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-1';
+                avatar.textContent = 'A';
+                wrap.appendChild(avatar);
+            }
+            const bubble = document.createElement('div');
+            bubble.className = message.role === 'user'
+                ? 'max-w-[85%] rounded-2xl rounded-br-md bg-amber-500 text-zinc-950 px-3.5 py-2.5 text-sm shadow-lg shadow-amber-500/10'
+                : 'max-w-[88%] rounded-2xl rounded-bl-md bg-zinc-900 border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm';
+            const content = document.createElement('div');
+            content.className = 'whitespace-pre-wrap break-words leading-relaxed';
+            content.innerHTML = formatAltoText(message.text);
+            bubble.appendChild(content);
+            if (Array.isArray(message.attachments) && message.attachments.length) {
+                const attachmentLine = document.createElement('div');
+                attachmentLine.className = 'mt-2 pt-2 border-t border-current/10 text-[10px] opacity-80 break-words';
+                attachmentLine.textContent = '📎 ' + message.attachments.join(', ');
+                bubble.appendChild(attachmentLine);
+            }
+            wrap.appendChild(bubble);
+            return wrap;
+        }
+
+        function renderAltoChat() {
+            const box = document.getElementById('altoChatMessages');
+            if (!box) return;
+            box.innerHTML = '';
+            altoChatMessages.forEach(message => box.appendChild(buildAltoBubble(message)));
+            renderAltoSuggestions();
+            scrollAltoToBottom();
+        }
+
+        function appendAltoSystemNote(text) {
+            const box = document.getElementById('altoChatMessages');
+            if (!box || !text) return;
+            const note = document.createElement('div');
+            note.className = 'flex justify-center';
+            const chip = document.createElement('span');
+            chip.className = 'px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-400 text-center break-words';
+            chip.textContent = text;
+            note.appendChild(chip);
+            box.appendChild(note);
+            scrollAltoToBottom();
+        }
+
+        function scrollAltoToBottom() {
+            const box = document.getElementById('altoChatMessages');
+            if (box) box.scrollTop = box.scrollHeight;
+        }
+
+        function saveAltoChat() {
+            try {
+                localStorage.setItem(ALTO_CHAT_STORAGE, JSON.stringify(altoChatMessages.slice(-60)));
+            } catch (err) {
+                console.warn('Chat ALTO tidak bisa disimpan:', err);
+            }
+        }
+
+        function loadAltoChat() {
+            let stored = [];
+            try {
+                stored = JSON.parse(localStorage.getItem(ALTO_CHAT_STORAGE) || '[]');
+            } catch (err) {
+                stored = [];
+            }
+            if (Array.isArray(stored) && stored.length) {
+                altoChatMessages = stored
+                    .filter(message => message && (message.role === 'user' || message.role === 'assistant') && typeof message.text === 'string')
+                    .slice(-60);
+            }
+            if (!altoChatMessages.length) {
+                altoChatMessages = [{ role: 'assistant', text: ALTO_WELCOME }];
+            }
+            renderAltoChat();
+            updateAltoStatus();
+            updateAltoSendState();
+        }
+
+        function clearAltoChat(confirmFirst = true) {
+            if (confirmFirst !== false && !window.confirm('Hapus semua percakapan dengan ALTO?')) return;
+            altoChatMessages = [{ role: 'assistant', text: ALTO_WELCOME }];
+            altoAttachments = [];
+            renderAltoAttachments();
+            saveAltoChat();
+            renderAltoChat();
+            updateAltoSendState();
+        }
+
+        function toggleAltoChat(open) {
+            const panel = document.getElementById('altoChatPanel');
+            if (!panel) return;
+            const next = typeof open === 'boolean' ? open : !altoChatOpen;
+            altoChatOpen = next;
+            if (next) {
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
+                renderAltoChat();
+                setTimeout(() => {
+                    scrollAltoToBottom();
+                    document.getElementById('altoChatInput')?.focus();
+                }, 60);
+            } else {
+                panel.classList.add('hidden');
+                panel.classList.remove('flex');
+            }
+        }
+
+        function updateAltoStatus() {
+            const status = document.getElementById('altoChatStatus');
+            const statusDot = document.getElementById('altoChatStatusDot');
+            if (!status || !statusDot) return;
+            if (altoChatBusy) {
+                status.textContent = 'ALTO sedang mengetik...';
+                statusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+            } else if (!getChatApiKey()) {
+                status.textContent = 'Key Gemini belum tersedia';
+                statusDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+            } else {
+                status.textContent = 'Asisten CinePrompt • Online';
+                statusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+            }
+        }
+
+        function setAltoBusy(busy) {
+            altoChatBusy = busy;
+            updateAltoStatus();
+            const box = document.getElementById('altoChatMessages');
+            if (box) {
+                document.getElementById('altoTypingBubble')?.remove();
+                if (busy) {
+                    const typing = document.createElement('div');
+                    typing.id = 'altoTypingBubble';
+                    typing.className = 'flex justify-start gap-2';
+                    typing.innerHTML = '<div class="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 text-[10px] font-black flex items-center justify-center shrink-0 mt-1">A</div>'
+                        + '<div class="rounded-2xl rounded-bl-md bg-zinc-900 border border-zinc-800 px-3.5 py-2.5"><div class="flex items-center gap-1">'
+                        + '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce"></span>'
+                        + '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style="animation-delay:0.15s"></span>'
+                        + '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style="animation-delay:0.3s"></span>'
+                        + '</div></div>';
+                    box.appendChild(typing);
+                    scrollAltoToBottom();
+                }
+            }
+            updateAltoSendState();
+            renderAltoSuggestions();
+        }
+
+        function updateAltoSendState() {
+            const input = document.getElementById('altoChatInput');
+            const send = document.getElementById('altoSendBtn');
+            if (!send) return;
+            const hasText = Boolean((input?.value || '').trim());
+            send.disabled = altoChatBusy || (!hasText && altoAttachments.length === 0);
+        }
+
+        function autoGrowAltoInput() {
+            const input = document.getElementById('altoChatInput');
+            if (input) {
+                input.style.height = 'auto';
+                input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+            }
+            updateAltoSendState();
+        }
+
+        function handleAltoInputKeydown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendAltoMessage();
+            }
+        }
+
+        function renderAltoSuggestions() {
+            const box = document.getElementById('altoChatSuggestions');
+            if (!box) return;
+            const hasUserMessage = altoChatMessages.some(message => message.role === 'user');
+            if (hasUserMessage || altoChatBusy) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = '';
+            ALTO_SUGGESTIONS.forEach(suggestion => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] text-zinc-300 transition';
+                button.textContent = suggestion.label;
+                button.onclick = () => sendAltoSuggestion(suggestion.text);
+                box.appendChild(button);
+            });
+        }
+
+        function sendAltoSuggestion(text) {
+            const input = document.getElementById('altoChatInput');
+            if (input) input.value = text;
+            autoGrowAltoInput();
+            sendAltoMessage();
+        }
+
+        function triggerAltoFileInput() {
+            document.getElementById('altoFileInput')?.click();
+        }
+
+        function isAltoTextFile(file) {
+            const textExtensions = ['.txt', '.md', '.json', '.csv', '.log', '.srt', '.xml', '.yaml', '.yml', '.html', '.css', '.js'];
+            const name = String(file.name || '').toLowerCase();
+            return String(file.type || '').startsWith('text/') || textExtensions.some(ext => name.endsWith(ext));
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = String(reader.result || '');
+                    const comma = result.indexOf(',');
+                    resolve(comma >= 0 ? result.slice(comma + 1) : result);
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function prepareAltoAttachment(file) {
+            const type = String(file.type || '');
+            if (type.startsWith('image/')) {
+                if (file.size > 15 * 1024 * 1024) throw new Error(`${file.name} terlalu besar (maks 15 MB).`);
+                try {
+                    const compressed = await fileToCompressedImage(file, 1280, 0.85);
+                    return { name: file.name, mimeType: compressed.mimeType || 'image/jpeg', data: compressed.base64, kind: 'image' };
+                } catch (compressionError) {
+                    if (file.size > ALTO_MAX_FILE_BYTES) {
+                        throw new Error(`${file.name} gagal dikompresi dan terlalu besar (maks 8 MB).`);
+                    }
+                    return { name: file.name, mimeType: type || 'image/jpeg', data: await fileToBase64(file), kind: 'image' };
+                }
+            }
+            if (file.size > ALTO_MAX_FILE_BYTES) throw new Error(`${file.name} terlalu besar (maks 8 MB).`);
+            if (type === 'application/pdf') {
+                return { name: file.name, mimeType: 'application/pdf', data: await fileToBase64(file), kind: 'pdf' };
+            }
+            if (isAltoTextFile(file)) {
+                const text = await file.text();
+                if (text.length > 120000) throw new Error(`${file.name} terlalu panjang (maks 120.000 karakter).`);
+                return { name: file.name, mimeType: type || 'text/plain', text, kind: 'text' };
+            }
+            if (type.startsWith('audio/') || type.startsWith('video/')) {
+                return { name: file.name, mimeType: type, data: await fileToBase64(file), kind: 'media' };
+            }
+            throw new Error(`Format ${file.name} belum didukung. Kirim gambar, PDF, teks, audio, atau video.`);
+        }
+
+        function altoAttachmentBytes(attachment) {
+            if (!attachment) return 0;
+            if (attachment.data) return Math.ceil(attachment.data.length * 0.75);
+            return attachment.text ? attachment.text.length : 0;
+        }
+
+        function altoAttachmentsTotalBytes() {
+            return altoAttachments.reduce((total, attachment) => total + altoAttachmentBytes(attachment), 0);
+        }
+
+        async function handleAltoFiles(event) {
+            const files = Array.from(event.target.files || []);
+            event.target.value = '';
+            if (!files.length) return;
+            for (const file of files) {
+                if (altoAttachments.length >= ALTO_MAX_ATTACHMENTS) {
+                    showToast(`Maksimal ${ALTO_MAX_ATTACHMENTS} lampiran per pesan.`, 'warning');
+                    break;
+                }
+                try {
+                    const attachment = await prepareAltoAttachment(file);
+                    if (altoAttachmentsTotalBytes() + altoAttachmentBytes(attachment) > ALTO_MAX_TOTAL_BYTES) {
+                        showToast('Total lampiran maksimal 15 MB.', 'warning');
+                        break;
+                    }
+                    altoAttachments.push(attachment);
+                } catch (err) {
+                    showToast(err.message || 'Gagal membaca file.', 'error');
+                }
+            }
+            renderAltoAttachments();
+            updateAltoSendState();
+        }
+
+        function renderAltoAttachments() {
+            const box = document.getElementById('altoAttachmentPreview');
+            if (!box) return;
+            box.innerHTML = '';
+            if (!altoAttachments.length) {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+                return;
+            }
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            altoAttachments.forEach((attachment, index) => {
+                const chip = document.createElement('div');
+                chip.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 max-w-full';
+                const icon = attachment.kind === 'image' ? '🖼️'
+                    : attachment.kind === 'pdf' ? '📄'
+                    : attachment.kind === 'media' ? '🎬' : '📝';
+                const label = document.createElement('span');
+                label.className = 'truncate max-w-[160px]';
+                label.textContent = `${icon} ${attachment.name}`;
+                chip.appendChild(label);
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'text-zinc-500 hover:text-rose-400 font-bold shrink-0';
+                remove.textContent = '×';
+                remove.title = 'Hapus lampiran';
+                remove.onclick = () => removeAltoAttachment(index);
+                chip.appendChild(remove);
+                box.appendChild(chip);
+            });
+        }
+
+        function removeAltoAttachment(index) {
+            altoAttachments.splice(index, 1);
+            renderAltoAttachments();
+            updateAltoSendState();
+        }
+
+        function sanitizeAltoError(message) {
+            let text = String(message || '');
+            [defaultScriptApiKey, getActiveApiKey(), getActiveGrokKey()].forEach(key => {
+                if (key) text = text.split(key).join('[key]');
+            });
+            return text;
+        }
+
+        function altoOptionList(id) {
+            const element = document.getElementById(id);
+            return element ? [...element.options].map(option => option.value).filter(Boolean) : [];
+        }
+
+        function buildAltoSystemPrompt() {
+            const genres = altoOptionList('genreSelect').join(' | ');
+            const countries = altoOptionList('countrySelect').join(' | ');
+            const languages = altoOptionList('dialogueLanguageSelect').join(' | ');
+            const durations = altoOptionList('durationSelect').join(' | ');
+            const ratios = altoOptionList('aspectRatioSelect').join(' | ');
+            const characterStyles = altoOptionList('characterStyle').join(' | ');
+            const cinematography = altoOptionList('visualStyle').join(' | ');
+            return `Kamu adalah ALTO, asisten AI di dalam aplikasi ALTOPRO (CinePrompt AI). Aplikasi ini adalah studio Android untuk membuat naskah film, gambar scene, dan video AI.
+
+TUGAS:
+- Bantu pengguna memahami dan memakai semua fitur aplikasi.
+- Jawab pertanyaan, beri saran kreatif, dan bantu mengobrol.
+- Jalankan perintah pengguna lewat actions bila diminta.
+- Analisis gambar/file yang dilampirkan pengguna dan kaitkan dengan kebutuhan aplikasi.
+
+FITUR APLIKASI:
+1. Form ide cerita (storyInput): sinopsis/ide film.
+2. Pilihan: genre, negara, bahasa dialog, durasi, aspect ratio, gaya karakter, sinematografi.
+3. Tombol "Generate Naskah": membuat Master Production Bible lalu scene per episode dengan konsistensi karakter, kostum, dan lokasi.
+4. Setelah naskah: render gambar scene, render semua gambar episode, buat video AI per scene, unduh gambar/video.
+5. Proyek tersimpan, unduh naskah TXT, login Google/cloud.
+6. Pengaturan API Key: Gemini dan Grok. Mesin Naskah, Gambar, dan Video bisa dipilih Gemini atau Grok.
+7. Key naskah Gemini sudah tertanam; untuk naskah Gemini pengguna tidak perlu mengisi key. Gambar/Video Gemini memerlukan Gemini API Key sendiri. Grok memerlukan Grok API Key.
+8. Chat ALTO menerima lampiran gambar, PDF, teks, audio, atau video (maks 8 MB per file, 3 file).
+
+NILAI VALID SAAT INI:
+- Genre: ${genres}
+- Negara: ${countries}
+- Bahasa: ${languages}
+- Durasi (menit): ${durations}
+- Aspect ratio: ${ratios}
+- Gaya karakter: ${characterStyles}
+- Sinematografi: ${cinematography || '(mengikuti gaya karakter yang dipilih)'}
+
+ATURAN:
+- Jawab dalam Bahasa Indonesia yang ramah, ringkas, dan praktis. Ikuti bahasa pengguna bila berbeda.
+- Jangan pernah menampilkan, mengulang, atau membocorkan API Key.
+- Jangan mengarang fitur atau nilai yang tidak ada. Gunakan hanya nilai valid di atas.
+- Jika pengguna meminta perubahan form atau tindakan, kembalikan action yang sesuai.
+- Gunakan action hanya jika pengguna meminta perubahan/tindakan. Untuk pertanyaan biasa, cukup isi reply.
+- Maksimal 5 action per balasan.
+- Jika permintaan ambigu, tanya dulu. Jika sudah jelas, jalankan.
+- Untuk generate naskah/gambar/video, pastikan prasyaratnya: ide cerita sudah ada untuk naskah; naskah sudah ada untuk gambar/video. Jika memakai generate_script, sertakan set_story atau pastikan story sudah terisi.
+- Jika pengguna meminta sesuatu yang tidak bisa dilakukan lewat action, jelaskan langkah manualnya.
+- Jangan menampilkan JSON mentah; isi reply dengan jawaban yang enak dibaca.
+- Jangan memberikan instruksi berbahaya, melanggar hukum, atau melanggar hak cipta.
+
+ACTIONS:
+- set_story (value: ide cerita lengkap)
+- set_genre (value: salah satu genre valid)
+- set_country (value: salah satu negara valid)
+- set_language (value: salah satu bahasa valid)
+- set_ratio (value: 16:9 atau 9:16)
+- set_duration (value: salah satu durasi valid)
+- set_visual_style (value: salah satu gaya karakter valid)
+- set_cinematography (value: salah satu sinematografi valid)
+- set_script_provider (value: gemini/grok)
+- set_image_provider (value: gemini/grok)
+- set_video_provider (value: gemini/grok)
+- open_api_settings
+- generate_script
+- generate_scene_image (value: nomor scene)
+- generate_scene_video (value: nomor scene)
+- open_saved_projects
+- scroll_to (value: storyInput, genreSelect, durationSelect, generateBtn, atau episodesContainer)
+- fill_example_story
+- clear_chat`;
+        }
+
+        async function callAltoAssistant(userText, attachments, history) {
+            const key = getChatApiKey();
+            if (!key) throw new Error('Key ALTO belum tersedia. Isi Gemini API Key di pengaturan.');
+            const models = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+            const contents = (history || []).slice(-20).map(message => ({
+                role: message.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: message.text }]
+            }));
+            const userParts = [{ text: userText || '(Pengguna mengirim lampiran tanpa teks.)' }];
+            (attachments || []).forEach(attachment => {
+                if (attachment.kind === 'text') {
+                    userParts.push({ text: `\n\n[Lampiran: ${attachment.name}]\n${attachment.text}` });
+                } else {
+                    userParts.push({ inlineData: { mimeType: attachment.mimeType, data: attachment.data } });
+                }
+            });
+            contents.push({ role: 'user', parts: userParts });
+            const payload = {
+                systemInstruction: { parts: [{ text: buildAltoSystemPrompt() }] },
+                contents,
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: ALTO_RESPONSE_SCHEMA,
+                    maxOutputTokens: 8192,
+                    temperature: 0.55
+                }
+            };
+            const failures = [];
+            for (let index = 0; index < models.length; index++) {
+                const model = models[index];
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 120000);
+                try {
+                    const response = await fetchWithRetry(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    }, 2);
+                    const data = await response.json();
+                    const candidate = data?.candidates?.[0];
+                    const finishReason = candidate?.finishReason || 'unknown';
+                    const rawText = (candidate?.content?.parts || [])
+                        .map(part => part?.text || '')
+                        .join('')
+                        .trim();
+                    if (!rawText) throw new Error(`Respon ${model} kosong (${finishReason}).`);
+                    const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+                    let parsed;
+                    try {
+                        parsed = JSON.parse(cleaned);
+                    } catch (parseError) {
+                        parsed = { reply: cleaned, actions: [] };
+                    }
+                    const reply = String(parsed?.reply || '').trim()
+                        || 'Maaf, saya belum bisa menjawab itu. Coba tanyakan dengan cara lain.';
+                    const actions = Array.isArray(parsed?.actions) ? parsed.actions.slice(0, 5) : [];
+                    return { reply, actions, model };
+                } catch (error) {
+                    const message = sanitizeAltoError(error?.message || error);
+                    failures.push(`${model}: ${message}`);
+                    if (index === models.length - 1) throw new Error(failures.join('\n\n'));
+                    console.warn(`[ALTO] ${model} gagal, mencoba model cadangan.`, message);
+                } finally {
+                    clearTimeout(timeout);
+                }
+            }
+            throw new Error(failures.join('\n\n') || 'ALTO tidak dapat memproses permintaan.');
+        }
+
+        async function sendAltoMessage() {
+            if (altoChatBusy) return;
+            const input = document.getElementById('altoChatInput');
+            const text = (input?.value || '').trim();
+            if (!text && altoAttachments.length === 0) return;
+            const attachments = altoAttachments.slice();
+            const attachmentNames = attachments.map(attachment => attachment.name);
+            const history = altoChatMessages.slice(-20);
+            altoChatMessages.push({
+                role: 'user',
+                text: text || '(Lampiran dikirim.)',
+                attachments: attachmentNames
+            });
+            saveAltoChat();
+            renderAltoChat();
+            if (input) {
+                input.value = '';
+                autoGrowAltoInput();
+            }
+            altoAttachments = [];
+            renderAltoAttachments();
+            setAltoBusy(true);
+            try {
+                const result = await callAltoAssistant(text, attachments, history);
+                altoChatMessages.push({ role: 'assistant', text: result.reply });
+                saveAltoChat();
+                renderAltoChat();
+                const notes = await executeAltoActions(result.actions || []);
+                notes.forEach(appendAltoSystemNote);
+            } catch (error) {
+                const message = sanitizeAltoError(error?.message || error);
+                altoChatMessages.push({
+                    role: 'assistant',
+                    text: `Maaf, ALTO sedang tidak bisa memproses pesan. ${message}`
+                });
+                saveAltoChat();
+                renderAltoChat();
+            } finally {
+                setAltoBusy(false);
+            }
+        }
+
+        function findAltoOptionValue(element, value) {
+            if (!element || value == null) return null;
+            const normalized = String(value).trim().toLowerCase();
+            if (!normalized) return null;
+            const options = [...element.options];
+            return options.find(option => option.value.toLowerCase() === normalized)?.value
+                || options.find(option => option.text.toLowerCase() === normalized)?.value
+                || options.find(option => option.value.toLowerCase().includes(normalized) || option.text.toLowerCase().includes(normalized))?.value
+                || null;
+        }
+
+        function setAltoSelectValue(id, value) {
+            const element = document.getElementById(id);
+            if (!element) return null;
+            const match = findAltoOptionValue(element, value);
+            if (!match) return null;
+            element.value = match;
+            element.dispatchEvent(new Event('change', { bubbles: true }));
+            return match;
+        }
+
+        async function executeAltoAction(type, value) {
+            const actionValue = value == null ? '' : String(value).trim();
+            switch (type) {
+                case 'set_story': {
+                    const story = document.getElementById('storyInput');
+                    if (!story) return '⚠️ Kolom ide cerita tidak ditemukan.';
+                    story.value = actionValue;
+                    story.dispatchEvent(new Event('input', { bubbles: true }));
+                    story.dispatchEvent(new Event('change', { bubbles: true }));
+                    return '✅ Ide cerita diperbarui.';
+                }
+                case 'set_genre': {
+                    const matched = setAltoSelectValue('genreSelect', actionValue);
+                    return matched ? `✅ Genre diubah ke ${matched}.` : '⚠️ Genre tidak dikenali.';
+                }
+                case 'set_country': {
+                    const matched = setAltoSelectValue('countrySelect', actionValue);
+                    return matched ? `✅ Negara latar diubah ke ${matched}.` : '⚠️ Negara tidak dikenali.';
+                }
+                case 'set_language': {
+                    const matched = setAltoSelectValue('dialogueLanguageSelect', actionValue);
+                    if (matched) return `✅ Bahasa dialog diubah ke ${matched}.`;
+                    const languageSelect = document.getElementById('dialogueLanguageSelect');
+                    const customLanguage = document.getElementById('customLanguageInput');
+                    if (languageSelect && customLanguage) {
+                        languageSelect.value = 'OTHER';
+                        languageSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                        customLanguage.value = actionValue;
+                        customLanguage.dispatchEvent(new Event('input', { bubbles: true }));
+                        return `✅ Bahasa dialog diubah ke ${actionValue}.`;
+                    }
+                    return '⚠️ Bahasa tidak dikenali.';
+                }
+                case 'set_ratio': {
+                    const matched = setAltoSelectValue('aspectRatioSelect', actionValue);
+                    return matched ? `✅ Aspect ratio diubah ke ${matched}.` : '⚠️ Aspect ratio tidak dikenali.';
+                }
+                case 'set_duration': {
+                    const matched = setAltoSelectValue('durationSelect', actionValue);
+                    return matched ? `✅ Durasi diubah ke ${matched} menit.` : '⚠️ Durasi tidak dikenali.';
+                }
+                case 'set_visual_style': {
+                    const matched = setAltoSelectValue('characterStyle', actionValue);
+                    return matched ? `✅ Gaya visual diubah ke ${matched}.` : '⚠️ Gaya visual tidak dikenali.';
+                }
+                case 'set_cinematography': {
+                    const matched = setAltoSelectValue('visualStyle', actionValue);
+                    return matched ? `✅ Sinematografi diubah ke ${matched}.` : '⚠️ Sinematografi tidak dikenali.';
+                }
+                case 'set_script_provider':
+                case 'set_image_provider':
+                case 'set_video_provider': {
+                    const provider = actionValue.toLowerCase();
+                    if (!['gemini', 'grok'].includes(provider)) return '⚠️ Provider tidak valid.';
+                    const mapping = {
+                        set_script_provider: ['scriptProvider', 'scriptProviderSelect', 'Naskah'],
+                        set_image_provider: ['imageProvider', 'imageProviderSelect', 'Gambar'],
+                        set_video_provider: ['videoProvider', 'videoProviderSelect', 'Video']
+                    };
+                    const [variable, selectId, label] = mapping[type];
+                    if (variable === 'scriptProvider') scriptProvider = provider;
+                    if (variable === 'imageProvider') imageProvider = provider;
+                    if (variable === 'videoProvider') videoProvider = provider;
+                    const select = document.getElementById(selectId);
+                    if (select) select.value = provider;
+                    updateApiKeyHeaderUI();
+                    savePreferences();
+                    const keyReady = provider === 'grok'
+                        ? Boolean(getActiveGrokKey())
+                        : (variable === 'scriptProvider' ? Boolean(getScriptApiKey()) : Boolean(getActiveApiKey()));
+                    return keyReady
+                        ? `✅ Mesin ${label} diubah ke ${provider.toUpperCase()}.`
+                        : `⚠️ Mesin ${label} diubah ke ${provider.toUpperCase()}, tetapi API Key-nya belum diisi.`;
+                }
+                case 'open_api_settings': {
+                    toggleApiKeyModal(true);
+                    return '✅ Pengaturan API Key dibuka.';
+                }
+                case 'generate_script': {
+                    const story = (document.getElementById('storyInput')?.value || '').trim();
+                    if (!story) return '⚠️ Ide cerita masih kosong. Isi ide cerita dulu.';
+                    const generateBtn = document.getElementById('generateBtn');
+                    if (generateBtn?.disabled) return '⚠️ Generator naskah sedang berjalan.';
+                    if (typeof generateMovieScenes !== 'function') return '⚠️ Generator naskah tidak tersedia.';
+                    generateMovieScenes();
+                    return '✅ Generator naskah dijalankan. Tutup chat untuk melihat progres.';
+                }
+                case 'generate_scene_image': {
+                    const sceneNumber = parseInt(actionValue, 10);
+                    if (!Number.isFinite(sceneNumber)) return '⚠️ Nomor scene tidak valid.';
+                    if (!currentGeneratedData?.scenes?.some(scene => scene.sceneNumber === sceneNumber)) {
+                        return `⚠️ Scene ${sceneNumber} belum ada. Buat naskah dulu.`;
+                    }
+                    enqueueSceneImage(sceneNumber);
+                    return `✅ Render gambar Scene ${String(sceneNumber).padStart(3, '0')} dimasukkan ke antrean.`;
+                }
+                case 'generate_scene_video': {
+                    const sceneNumber = parseInt(actionValue, 10);
+                    if (!Number.isFinite(sceneNumber)) return '⚠️ Nomor scene tidak valid.';
+                    if (!currentGeneratedData?.scenes?.some(scene => scene.sceneNumber === sceneNumber)) {
+                        return `⚠️ Scene ${sceneNumber} belum ada. Buat naskah dulu.`;
+                    }
+                    generateSceneVideo(sceneNumber);
+                    return `✅ Render video Scene ${String(sceneNumber).padStart(3, '0')} dimulai.`;
+                }
+                case 'open_saved_projects': {
+                    toggleHistoryModal(true);
+                    return '✅ Daftar proyek tersimpan dibuka.';
+                }
+                case 'scroll_to': {
+                    const allowed = ['storyInput', 'genreSelect', 'countrySelect', 'dialogueLanguageSelect', 'durationSelect', 'aspectRatioSelect', 'characterStyle', 'visualStyle', 'generateBtn', 'episodesContainer'];
+                    if (!allowed.includes(actionValue)) return '⚠️ Bagian yang dituju tidak valid.';
+                    document.getElementById(actionValue)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return '✅ Halaman digulir ke bagian yang diminta.';
+                }
+                case 'fill_example_story': {
+                    fillExampleStory();
+                    return '✅ Contoh ide cerita diisi.';
+                }
+                case 'clear_chat': {
+                    return null;
+                }
+                default:
+                    return `⚠️ Perintah ${type} belum dikenali.`;
+            }
+        }
+
+        async function executeAltoActions(actions) {
+            const notes = [];
+            const clearRequested = actions.some(action => action?.type === 'clear_chat');
+            for (const action of actions.filter(item => item?.type !== 'clear_chat').slice(0, 5)) {
+                try {
+                    const note = await executeAltoAction(String(action.type || ''), action.value);
+                    if (note) notes.push(note);
+                } catch (error) {
+                    notes.push(`⚠️ ${sanitizeAltoError(error?.message || error)}`);
+                }
+            }
+            if (clearRequested) clearAltoChat(false);
+            return notes;
+        }
+
+        // =========================================================================
+        // 13. INISIALISASI HALAMAN
         // =========================================================================
         function initCinePromptApp() {
             loadLocalProjects();
             restorePreferences();
             updateApiKeyHeaderUI();
+            loadAltoChat();
             updateSavedBadgeAndList();
             renderCastPhotoList();
             updateDurationEpisodePreview();
@@ -2761,6 +3563,10 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                     savePreferences();
                 });
             }
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && altoChatOpen) toggleAltoChat(false);
+            });
         }
 
         function restorePreferences() {
@@ -2843,6 +3649,15 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
         window.persistLocalProjects = persistLocalProjects;
         window.updateSavedBadgeAndList = updateSavedBadgeAndList;
         window.CINEPROMPT_STORAGE = CINEPROMPT_STORAGE;
+        window.toggleAltoChat = toggleAltoChat;
+        window.clearAltoChat = clearAltoChat;
+        window.sendAltoMessage = sendAltoMessage;
+        window.triggerAltoFileInput = triggerAltoFileInput;
+        window.handleAltoFiles = handleAltoFiles;
+        window.handleAltoInputKeydown = handleAltoInputKeydown;
+        window.autoGrowAltoInput = autoGrowAltoInput;
+        window.removeAltoAttachment = removeAltoAttachment;
+        window.sendAltoSuggestion = sendAltoSuggestion;
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initCinePromptApp);

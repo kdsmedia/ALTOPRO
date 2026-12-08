@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.6 / 7 |
+| Version name / code | 1.0.7 / 8 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOMEDIA.jks` |
 | Key alias | `kdsmedia` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 | SHA-256 sertifikat | `4E:8B:20:85:8B:3F:35:68:93:1F:E9:8C:68:6F:C4:0E:DA:C4:94:14:AD:15:AE:96:9B:84:30:6B:C1:F7:B5:1D` |
 
-APK release bertanda tangan: `dist/ALTOPRO-1.0.6-release.apk`.
+APK release bertanda tangan: `dist/ALTOPRO-1.0.7-release.apk`.
 
 > **Peringatan keamanan:** repositori ini menyertakan private key
 > (`ALTOMEDIA.jks`) dan password keystore (`keystore.properties`). Siapa pun
@@ -48,8 +48,8 @@ APK release bertanda tangan: `dist/ALTOPRO-1.0.6-release.apk`.
 - Key tidak ditampilkan di UI dan tidak ditulis ke `assets/index.html`.
   `MainActivity` menyuntikkannya ke WebView saat halaman dimuat, lalu elemen
   script-nya dihapus.
-- Key bawaan hanya dipakai untuk **Naskah Gemini**. Gambar dan Video Gemini
-  memerlukan Gemini API Key yang diisi pengguna.
+- Key bawaan dipakai untuk **Naskah Gemini** dan **Chat ALTO**. Gambar dan Video
+  Gemini memerlukan Gemini API Key yang diisi pengguna.
 - Untuk build ulang, buat `apikeys.properties`:
 
   ```properties
@@ -58,6 +58,24 @@ APK release bertanda tangan: `dist/ALTOPRO-1.0.6-release.apk`.
 
 - Peringatan: key di dalam APK dapat diekstrak. Gunakan key terbatas, pantau
   kuota, dan rotasi bila perlu.
+
+## Chat ALTO
+
+- Tombol melayang di kanan bawah membuka popup chat ALTO. Tombol yang sama,
+  tombol tutup, atau Escape menutup popup.
+- ALTO memakai key Gemini bawaan yang sama dengan key naskah; jika key bawaan
+  tidak ada, ALTO memakai Gemini API Key yang diisi pengguna.
+- ALTO bisa mengobrol, memberi saran, menganalisis lampiran, dan menjalankan
+  perintah aplikasi.
+- Perintah yang didukung: mengubah ide cerita, genre, negara, bahasa, durasi,
+  aspect ratio, gaya visual, sinematografi; memilih mesin Gemini/Grok;
+  membuka pengaturan API Key; generate naskah; render gambar/video scene;
+  membuka proyek tersimpan; menggulir ke bagian form; mengisi contoh cerita;
+  dan menghapus chat.
+- Lampiran: gambar, PDF, teks, audio, dan video. Maksimal 3 file, 8 MB per
+  file, total 15 MB. Gambar dikompresi otomatis.
+- Riwayat chat disimpan lokal di perangkat dan bisa dihapus dari header chat.
+- ALTO tidak pernah menampilkan API Key.
 
 ## Struktur proyek
 
@@ -71,7 +89,7 @@ ALTOMEDIA.jks                      # Keystore penandatangan
 keystore.properties                # Kredensial keystore untuk Gradle
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 app/google-services.json           # Konfigurasi Firebase Analytics
-dist/ALTOPRO-1.0.6-release.apk     # Hasil build lokal (tidak di-commit)
+dist/ALTOPRO-1.0.7-release.apk     # Hasil build lokal (tidak di-commit)
 ```
 
 `MainActivity` memuat `assets/index.html` melalui origin virtual
@@ -91,7 +109,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.6-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.7-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
