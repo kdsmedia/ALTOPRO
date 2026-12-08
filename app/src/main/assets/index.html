@@ -505,7 +505,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                 </button>
             </div>
-            <p class="text-[10px] text-zinc-500 mt-1.5">Enter kirim • Shift+Enter baris baru • Maks 3 lampiran, 8 MB per file.</p>
+            <p class="text-[10px] text-zinc-500 mt-1.5">Enter kirim • Shift+Enter baris baru • Maks 3 lampiran, 8 MB/file, total 10 MB.</p>
         </div>
     </section>
 
@@ -2783,7 +2783,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
         const ALTO_WELCOME = 'Halo! Saya **ALTO**, asisten CinePrompt. Saya bisa membantu membuat naskah, mengatur genre/durasi, menjelaskan render gambar/video, memberi ide cerita, atau menjalankan perintah di aplikasi. Mau mulai dari apa?';
         const ALTO_MAX_ATTACHMENTS = 3;
         const ALTO_MAX_FILE_BYTES = 8 * 1024 * 1024;
-        const ALTO_MAX_TOTAL_BYTES = 15 * 1024 * 1024;
+        const ALTO_MAX_TOTAL_BYTES = 10 * 1024 * 1024;
         let altoChatMessages = [];
         let altoChatOpen = false;
         let altoChatBusy = false;
@@ -3128,7 +3128,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 try {
                     const attachment = await prepareAltoAttachment(file);
                     if (altoAttachmentsTotalBytes() + altoAttachmentBytes(attachment) > ALTO_MAX_TOTAL_BYTES) {
-                        showToast('Total lampiran maksimal 15 MB.', 'warning');
+                        showToast('Total lampiran maksimal 10 MB.', 'warning');
                         break;
                     }
                     altoAttachments.push(attachment);
