@@ -1,0 +1,459 @@
+package com.altomedia.cineprompt;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+public class MainActivity extends Activity {
+
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
+    private static final String APP_VERSION = "1.0.0";
+
+    private static final int REQUEST_FILE_CHOOSER = 1001;
+    private static final int REQUEST_STORAGE_PERMISSION = 1002;
+
+    private static final String DOWNLOAD_BRIDGE_JS =
+            "(function(){"
+                    + "if(window.__altoNativeDownloads){return;}"
+                    + "window.__altoNativeDownloads=true;"
+                    + "var originalClick=HTMLAnchorElement.prototype.click;"
+                    + "HTMLAnchorElement.prototype.click=function(){"
+                    + "var href=this.href||'';"
+                    + "var name=this.download||'download';"
+                    + "if(href.indexOf('data:')===0){window.AltoNative.saveBase64(href,name);return;}"
+                    + "if(href.indexOf('blob:')===0){"
+                    + "fetch(href).then(function(r){return r.blob();}).then(function(b){"
+                    + "var reader=new FileReader();"
+                    + "reader.onload=function(){window.AltoNative.saveBase64(reader.result,name);};"
+                    + "reader.readAsDataURL(b);"
+                    + "}).catch(function(e){console.warn('ALTOPRO download failed',e);});"
+                    + "return;}"
+                    + "originalClick.call(this);"
+                    + "};"
+                    + "})();";
+
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+    private String currentHost = APP_HOST;
+
+    private byte[] pendingBytes;
+    private String pendingFileName;
+    private String pendingMimeType;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        webView.setBackgroundColor(0xFF09090B);
+        setContentView(webView);
+        configureWebView();
+
+        if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
+            webView.loadUrl(START_URL);
+        }
+    }
+
+    private void configureWebView() {
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setUserAgentString(settings.getUserAgentString() + " ALTOPRO/" + APP_VERSION);
+
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+
+        webView.addJavascriptInterface(new NativeFileBridge(), "AltoNative");
+        webView.setWebViewClient(new AppWebViewClient());
+        webView.setWebChromeClient(new AppWebChromeClient());
+        webView.setDownloadListener(this::handleDownload);
+    }
+
+    private class AppWebViewClient extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (uri != null && APP_HOST.equals(uri.getHost())) {
+                String path = uri.getPath();
+                if (path == null || "/".equals(path)) {
+                    path = "/assets/index.html";
+                }
+                if (path.startsWith("/assets/")) {
+                    String assetPath = path.substring("/assets/".length());
+                    try {
+                        InputStream stream = getAssets().open(assetPath);
+                        return new WebResourceResponse(guessMimeType(assetPath), "utf-8", stream);
+                    } catch (IOException e) {
+                        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
+                    }
+                }
+            }
+            return super.shouldInterceptRequest(view, request);
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            String scheme = uri.getScheme();
+            if ("http".equals(scheme) || "https".equals(scheme)) {
+                return false;
+            }
+            openExternally(uri);
+            return true;
+        }
+
+        @Override
+        public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+            Uri uri = Uri.parse(url);
+            currentHost = uri.getHost() != null ? uri.getHost() : APP_HOST;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            view.evaluateJavascript(DOWNLOAD_BRIDGE_JS, null);
+        }
+    }
+
+    private class AppWebChromeClient extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                         FileChooserParams params) {
+            if (filePathCallback != null) {
+                filePathCallback.onReceiveValue(null);
+            }
+            filePathCallback = callback;
+
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType(resolveAcceptType(params));
+            if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            }
+            try {
+                startActivityForResult(Intent.createChooser(intent, getString(R.string.choose_file)),
+                        REQUEST_FILE_CHOOSER);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                filePathCallback = null;
+                return false;
+            }
+        }
+
+    }
+
+    private String resolveAcceptType(WebChromeClient.FileChooserParams params) {
+        String[] acceptTypes = params.getAcceptTypes();
+        if (acceptTypes != null) {
+            for (String accept : acceptTypes) {
+                if (accept != null && !accept.trim().isEmpty()) {
+                    return accept.split(",")[0].trim();
+                }
+            }
+        }
+        return "*/*";
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != REQUEST_FILE_CHOOSER) {
+            super.onActivityResult(requestCode, resultCode, data);
+            return;
+        }
+        if (filePathCallback == null) {
+            return;
+        }
+        Uri[] results = null;
+        if (resultCode == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                int count = data.getClipData().getItemCount();
+                results = new Uri[count];
+                for (int i = 0; i < count; i++) {
+                    results[i] = data.getClipData().getItemAt(i).getUri();
+                }
+            } else if (data.getData() != null) {
+                results = new Uri[]{data.getData()};
+            }
+        }
+        filePathCallback.onReceiveValue(results);
+        filePathCallback = null;
+    }
+
+    private class NativeFileBridge {
+        @JavascriptInterface
+        public void saveBase64(String dataUrl, String fileName) {
+            if (!APP_HOST.equals(currentHost) || dataUrl == null || !dataUrl.startsWith("data:")) {
+                return;
+            }
+            int comma = dataUrl.indexOf(',');
+            if (comma < 0) {
+                return;
+            }
+            String header = dataUrl.substring(5, comma);
+            String mimeType = header.split(";")[0];
+            if (mimeType.isEmpty()) {
+                mimeType = "application/octet-stream";
+            }
+            final byte[] bytes;
+            try {
+                bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+            } catch (IllegalArgumentException e) {
+                return;
+            }
+            final String resolvedMime = mimeType;
+            runOnUiThread(() -> saveBytes(bytes, fileName, resolvedMime));
+        }
+    }
+
+    private void handleDownload(String url, String userAgent, String contentDisposition,
+                                String mimeType, long contentLength) {
+        if (url == null || url.startsWith("data:") || url.startsWith("blob:")) {
+            return;
+        }
+        try {
+            String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setMimeType(mimeType);
+            request.addRequestHeader("User-Agent", userAgent);
+            request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+            DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (manager != null) {
+                manager.enqueue(request);
+                toast(getString(R.string.downloading_file, fileName));
+            }
+        } catch (Exception e) {
+            openExternally(Uri.parse(url));
+        }
+    }
+
+    private void saveBytes(byte[] bytes, String fileName, String mimeType) {
+        String safeName = sanitizeFileName(fileName);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    throw new IOException("MediaStore insert failed");
+                }
+                try (OutputStream stream = getContentResolver().openOutputStream(uri)) {
+                    if (stream == null) {
+                        throw new IOException("MediaStore stream unavailable");
+                    }
+                    stream.write(bytes);
+                }
+                toast(getString(R.string.file_saved, "Downloads/" + safeName));
+            } catch (Exception e) {
+                saveToAppDirectory(bytes, safeName);
+            }
+            return;
+        }
+
+        if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            pendingBytes = bytes;
+            pendingFileName = safeName;
+            pendingMimeType = mimeType;
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    REQUEST_STORAGE_PERMISSION);
+            return;
+        }
+        writeToPublicDownloads(bytes, safeName, mimeType);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_STORAGE_PERMISSION || pendingBytes == null) {
+            return;
+        }
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            writeToPublicDownloads(pendingBytes, pendingFileName, pendingMimeType);
+        } else {
+            saveToAppDirectory(pendingBytes, pendingFileName);
+        }
+        pendingBytes = null;
+        pendingFileName = null;
+        pendingMimeType = null;
+    }
+
+    private void writeToPublicDownloads(byte[] bytes, String fileName, String mimeType) {
+        File directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        File target = uniqueFile(directory, fileName);
+        try {
+            writeFile(target, bytes);
+            android.media.MediaScannerConnection.scanFile(
+                    this, new String[]{target.getAbsolutePath()}, new String[]{mimeType}, null);
+            toast(getString(R.string.file_saved, "Downloads/" + target.getName()));
+        } catch (IOException e) {
+            saveToAppDirectory(bytes, fileName);
+        }
+    }
+
+    private void saveToAppDirectory(byte[] bytes, String fileName) {
+        File directory = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (directory == null) {
+            directory = new File(getFilesDir(), "downloads");
+        }
+        File target = uniqueFile(directory, fileName);
+        try {
+            writeFile(target, bytes);
+            toast(getString(R.string.file_saved, target.getAbsolutePath()));
+        } catch (IOException e) {
+            toast(getString(R.string.file_save_failed));
+        }
+    }
+
+    private void writeFile(File target, byte[] bytes) throws IOException {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            throw new IOException("Cannot create " + parent);
+        }
+        try (FileOutputStream stream = new FileOutputStream(target)) {
+            stream.write(bytes);
+        }
+    }
+
+    private File uniqueFile(File directory, String fileName) {
+        File target = new File(directory, fileName);
+        if (!target.exists()) {
+            return target;
+        }
+        int dot = fileName.lastIndexOf('.');
+        String base = dot > 0 ? fileName.substring(0, dot) : fileName;
+        String extension = dot > 0 ? fileName.substring(dot) : "";
+        for (int i = 1; i < 1000; i++) {
+            target = new File(directory, base + " (" + i + ")" + extension);
+            if (!target.exists()) {
+                return target;
+            }
+        }
+        return new File(directory, System.currentTimeMillis() + "_" + fileName);
+    }
+
+    private String sanitizeFileName(String fileName) {
+        String name = fileName == null ? "" : fileName.trim();
+        if (name.isEmpty()) {
+            name = "ALTOPRO_" + System.currentTimeMillis();
+        }
+        return name.replaceAll("[\\\\/:*?\"<>|]", "_");
+    }
+
+    private String guessMimeType(String path) {
+        String extension = MimeTypeMap.getFileExtensionFromUrl(path);
+        if (extension != null) {
+            String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
+            if (mime != null) {
+                return mime;
+            }
+        }
+        if (path.endsWith(".html") || path.endsWith(".htm")) {
+            return "text/html";
+        }
+        if (path.endsWith(".js")) {
+            return "application/javascript";
+        }
+        if (path.endsWith(".css")) {
+            return "text/css";
+        }
+        if (path.endsWith(".json")) {
+            return "application/json";
+        }
+        return "application/octet-stream";
+    }
+
+    private void openExternally(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException ignored) {
+            toast(getString(R.string.no_app_for_link));
+        }
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) {
+            webView.onPause();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webView != null) {
+            webView.saveState(outState);
+        }
+    }
+}

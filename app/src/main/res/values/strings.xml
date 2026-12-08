@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ALTOPRO</string>
+    <string name="choose_file">Pilih file</string>
+    <string name="downloading_file">Mengunduh %1$s…</string>
+    <string name="file_saved">File disimpan ke %1$s</string>
+    <string name="file_save_failed">Gagal menyimpan file.</string>
+    <string name="no_app_for_link">Tidak ada aplikasi untuk membuka tautan ini.</string>
+</resources>
