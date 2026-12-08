@@ -46,25 +46,28 @@
 
     <!-- Header -->
     <header class="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-zinc-950 font-extrabold shadow-lg shadow-amber-500/20 shrink-0" title="ALTOPRO" aria-label="ALTOPRO">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-12 sm:h-14 flex items-center justify-between gap-2">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-zinc-950 shadow-lg shadow-amber-500/20 shrink-0" aria-label="ALTOPRO">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path>
                 </svg>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <button id="apiKeyBtn" type="button" onclick="toggleApiKeyModal(true)" class="px-3 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 text-xs sm:text-sm font-semibold border border-zinc-700/80 transition flex items-center gap-2" title="Atur API Key Gemini & Grok">
-                    <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                    <span id="apiKeyBtnLabel">API Key</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="apiKeyBtn" type="button" onclick="toggleApiKeyModal(true)" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 transition flex items-center justify-center" title="Atur API Key Gemini &amp; Grok" aria-label="Atur API Key Gemini dan Grok">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4"></path>
+                    </svg>
+                    <span id="apiKeyStatusDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-zinc-950"></span>
+                    <span id="apiKeyBtnLabel" class="hidden">API Key</span>
                 </button>
-                <button id="googleAuthBtn" type="button" onclick="handleGoogleAuthAction()" class="px-3 py-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs sm:text-sm font-bold border border-zinc-300 shadow-sm transition flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-                    <span id="googleAuthBtnLabel">Login Google</span>
+                <button id="googleAuthBtn" type="button" onclick="handleGoogleAuthAction()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center" title="Login Google" aria-label="Login Google">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+                    <span id="googleAuthBtnLabel" class="hidden">Login Google</span>
                 </button>
-                <button type="button" onclick="toggleHistoryModal(true)" class="px-3 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 text-xs sm:text-sm font-medium border border-zinc-700/80 transition flex items-center gap-2">
-                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span>Proyek (<span id="savedCountBadge">0</span>)</span>
+                <button type="button" onclick="toggleHistoryModal(true)" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 transition flex items-center justify-center" title="Proyek tersimpan" aria-label="Proyek tersimpan">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="savedCountBadge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-bold leading-4 text-center">0</span>
                 </button>
             </div>
         </div>
@@ -758,12 +761,13 @@
             const hasGrok = Boolean(getActiveGrokKey());
 
             if (dot) {
+                const dotBase = 'absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-zinc-950';
                 if (hasCustomGemini && hasGrok) {
-                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                    dot.className = dotBase + ' bg-emerald-400';
                 } else if (hasCustomGemini || hasGrok) {
-                    dot.className = 'w-2 h-2 rounded-full bg-sky-400 shrink-0';
+                    dot.className = dotBase + ' bg-sky-400';
                 } else {
-                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                    dot.className = dotBase + ' bg-emerald-400';
                 }
             }
 
@@ -2396,7 +2400,10 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 savedProjects = projectsOverride;
             }
             const badge = document.getElementById('savedCountBadge');
-            if (badge) badge.textContent = String(savedProjects.length);
+            if (badge) {
+                badge.textContent = String(savedProjects.length);
+                badge.classList.toggle('hidden', savedProjects.length === 0);
+            }
 
             const listEl = document.getElementById('historyList');
             if (!listEl) return;
@@ -2625,11 +2632,11 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                     const displayName = user.displayName || user.email || 'Akun Google';
                     label.textContent = `Keluar (${displayName.split(' ')[0]})`;
                     btn.title = `Login sebagai ${user.email || displayName} — Klik untuk keluar`;
-                    btn.className = 'px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 text-xs sm:text-sm font-bold border border-emerald-500/40 transition flex items-center gap-2';
+                    btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition flex items-center justify-center';
                 } else {
                     label.textContent = 'Login Google';
                     btn.title = 'Login dengan Akun Google untuk menyimpan proyek';
-                    btn.className = 'px-3 py-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs sm:text-sm font-bold border border-zinc-300 shadow-sm transition flex items-center gap-2';
+                    btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center';
                 }
             }
 
