@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.9 / 10 |
+| Version name / code | 1.0.10 / 11 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOMEDIA.jks` |
 | Key alias | `kdsmedia` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 | SHA-256 sertifikat | `4E:8B:20:85:8B:3F:35:68:93:1F:E9:8C:68:6F:C4:0E:DA:C4:94:14:AD:15:AE:96:9B:84:30:6B:C1:F7:B5:1D` |
 
-APK release bertanda tangan: `dist/ALTOPRO-1.0.9-release.apk`.
+APK release bertanda tangan: `dist/ALTOPRO-1.0.10-release.apk`.
 
 > **Peringatan keamanan:** repositori ini menyertakan private key
 > (`ALTOMEDIA.jks`) dan password keystore (`keystore.properties`). Siapa pun
@@ -63,6 +63,9 @@ APK release bertanda tangan: `dist/ALTOPRO-1.0.9-release.apk`.
 
 - Tombol melayang di kanan bawah membuka popup chat ALTO. Tombol yang sama,
   tombol tutup, atau Escape menutup popup.
+- Ikon chat melayang bersih: tanpa background/blok dan tanpa teks "AI".
+- Panel chat memakai permukaan lebih terang dengan border amber, berbeda dari
+  background aplikasi agar tidak terlihat menyatu.
 - ALTO memakai key Gemini bawaan yang sama dengan key naskah; jika key bawaan
   tidak ada, ALTO memakai Gemini API Key yang diisi pengguna.
 - ALTO bisa mengobrol, memberi saran, menganalisis lampiran, dan menjalankan
@@ -99,7 +102,7 @@ ALTOMEDIA.jks                      # Keystore penandatangan
 keystore.properties                # Kredensial keystore untuk Gradle
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 app/google-services.json           # Konfigurasi Firebase Analytics
-dist/ALTOPRO-1.0.9-release.apk     # Hasil build lokal (tidak di-commit)
+dist/ALTOPRO-1.0.10-release.apk     # Hasil build lokal (tidak di-commit)
 ```
 
 `MainActivity` memuat `assets/index.html` melalui origin virtual
@@ -119,7 +122,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.9-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.10-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
