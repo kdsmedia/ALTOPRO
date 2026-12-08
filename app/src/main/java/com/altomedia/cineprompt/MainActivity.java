@@ -11,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
@@ -27,11 +28,29 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Executor;
+
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
+
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
 
@@ -69,6 +88,7 @@ public class MainActivity extends Activity {
     private byte[] pendingBytes;
     private String pendingFileName;
     private String pendingMimeType;
+    private boolean googleSignInInProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -107,6 +127,130 @@ public class MainActivity extends Activity {
         webView.setDownloadListener(this::handleDownload);
     }
 
+    private InputStream buildIndexResponse() throws IOException {
+        String html;
+        try (InputStream input = getAssets().open("index.html")) {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            int read;
+            while ((read = input.read(chunk)) != -1) {
+                buffer.write(chunk, 0, read);
+            }
+            html = buffer.toString("UTF-8");
+        }
+        String injection = "<script>window.CINEPROMPT_FIREBASE_CONFIG=" + buildFirebaseConfigJson() + ";</script>";
+        int headEnd = html.indexOf("<head>");
+        if (headEnd >= 0) {
+            int insertAt = headEnd + "<head>".length();
+            html = html.substring(0, insertAt) + injection + html.substring(insertAt);
+        }
+        return new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String buildFirebaseConfigJson() {
+        try {
+            JSONObject config = new JSONObject();
+            String projectId = getString(R.string.project_id);
+            config.put("apiKey", getString(R.string.google_api_key));
+            config.put("projectId", projectId);
+            config.put("authDomain", projectId + ".firebaseapp.com");
+            config.put("storageBucket", getString(R.string.google_storage_bucket));
+            config.put("messagingSenderId", getString(R.string.gcm_defaultSenderId));
+            return config.toString();
+        } catch (Exception e) {
+            return "null";
+        }
+    }
+
+    private void startGoogleSignIn() {
+        if (googleSignInInProgress) {
+            return;
+        }
+        final String webClientId;
+        try {
+            webClientId = getString(R.string.default_web_client_id);
+        } catch (Exception e) {
+            notifyGoogleSignInError("Konfigurasi Google tidak ditemukan.");
+            return;
+        }
+        if (webClientId == null || webClientId.isEmpty()) {
+            notifyGoogleSignInError("Konfigurasi Google tidak ditemukan.");
+            return;
+        }
+
+        googleSignInInProgress = true;
+        try {
+            GetGoogleIdOption option = new GetGoogleIdOption.Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(webClientId)
+                    .setAutoSelectEnabled(false)
+                    .build();
+            GetCredentialRequest request = new GetCredentialRequest.Builder()
+                    .addCredentialOption(option)
+                    .build();
+            CredentialManager manager = CredentialManager.create(this);
+            Executor mainExecutor = command -> runOnUiThread(command);
+            manager.getCredentialAsync(this, request, new CancellationSignal(), mainExecutor,
+                    new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                        @Override
+                        public void onResult(GetCredentialResponse result) {
+                            googleSignInInProgress = false;
+                            handleGoogleCredential(result.getCredential());
+                        }
+
+                        @Override
+                        public void onError(GetCredentialException e) {
+                            googleSignInInProgress = false;
+                            notifyGoogleSignInError(describeGoogleSignInError(e));
+                        }
+                    });
+        } catch (Exception e) {
+            googleSignInInProgress = false;
+            notifyGoogleSignInError(e.getMessage() != null ? e.getMessage() : "Login Google gagal.");
+        }
+    }
+
+    private void handleGoogleCredential(Credential credential) {
+        try {
+            GoogleIdTokenCredential googleCredential;
+            if (credential instanceof GoogleIdTokenCredential) {
+                googleCredential = (GoogleIdTokenCredential) credential;
+            } else if (GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+                googleCredential = GoogleIdTokenCredential.createFrom(credential.getData());
+            } else {
+                notifyGoogleSignInError("Kredensial Google tidak dikenali.");
+                return;
+            }
+            String idToken = googleCredential.getIdToken();
+            if (idToken == null || idToken.isEmpty()) {
+                notifyGoogleSignInError("Token Google kosong.");
+                return;
+            }
+            String script = "window.onAltoGoogleSignIn&&window.onAltoGoogleSignIn("
+                    + JSONObject.quote(idToken) + ");";
+            webView.post(() -> webView.evaluateJavascript(script, null));
+        } catch (Exception e) {
+            notifyGoogleSignInError(e.getMessage() != null ? e.getMessage() : "Login Google gagal.");
+        }
+    }
+
+    private String describeGoogleSignInError(GetCredentialException e) {
+        if (e instanceof GetCredentialCancellationException) {
+            return "Login Google dibatalkan.";
+        }
+        if (e instanceof NoCredentialException) {
+            return "Tidak ada akun Google yang tersedia di perangkat.";
+        }
+        String message = e.getMessage();
+        return message != null && !message.isEmpty() ? message : "Login Google gagal.";
+    }
+
+    private void notifyGoogleSignInError(String message) {
+        String script = "window.onAltoGoogleSignInError&&window.onAltoGoogleSignInError("
+                + JSONObject.quote(message) + ");";
+        webView.post(() -> webView.evaluateJavascript(script, null));
+    }
+
     private class AppWebViewClient extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -119,6 +263,9 @@ public class MainActivity extends Activity {
                 if (path.startsWith("/assets/")) {
                     String assetPath = path.substring("/assets/".length());
                     try {
+                        if ("index.html".equals(assetPath)) {
+                            return new WebResourceResponse("text/html", "utf-8", buildIndexResponse());
+                        }
                         InputStream stream = getAssets().open(assetPath);
                         return new WebResourceResponse(guessMimeType(assetPath), "utf-8", stream);
                     } catch (IOException e) {
@@ -217,6 +364,14 @@ public class MainActivity extends Activity {
     }
 
     private class NativeFileBridge {
+        @JavascriptInterface
+        public void signInWithGoogle() {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(MainActivity.this::startGoogleSignIn);
+        }
+
         @JavascriptInterface
         public void saveBase64(String dataUrl, String fileName) {
             if (!APP_HOST.equals(currentHost) || dataUrl == null || !dataUrl.startsWith("data:")) {

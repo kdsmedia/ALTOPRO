@@ -75,6 +75,10 @@ keyPassword=<lihat keystore.properties>
 - Firebase Analytics dikonfigurasi dari `app/google-services.json` (project
   `cineprompt-8a29c`, package `com.altomedia.cineprompt`) melalui plugin
   `com.google.gms.google-services` 4.6.0 dan Firebase BOM 35.2.0.
-- Login Google memakai `signInWithPopup`, yang tidak didukung di WebView.
-  Gunakan API key Gemini/xAI atau mode anonim. Login Google memerlukan alur
-  OAuth khusus (Custom Tabs + deep link) bila dibutuhkan.
+- Login Google di aplikasi Android memakai Credential Manager native dengan
+  web client ID dari `google-services.json`. ID token diteruskan ke Firebase
+  JS Auth melalui `signInWithCredential`. Bila muncul error developer, daftarkan
+  SHA-1 sertifikat rilis di Firebase Console agar Android OAuth client dibuat.
+- Di browser, login Google memakai `signInWithPopup`. Di aplikasi Android,
+  tombol login diarahkan ke Credential Manager native; fallback popup hanya
+  dipakai bila bridge native tidak tersedia.

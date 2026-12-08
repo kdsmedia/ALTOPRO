@@ -2593,6 +2593,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             getAuth,
             GoogleAuthProvider,
             signInWithPopup,
+            signInWithCredential,
             signInWithCustomToken,
             signInAnonymously,
             signOut,
@@ -2733,6 +2734,10 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                         if (window.updateSavedBadgeAndList) window.updateSavedBadgeAndList([]);
                         if (window.showToast) window.showToast('Anda telah keluar dari Akun Google.', 'info');
                     } else {
+                        if (window.AltoNative && typeof window.AltoNative.signInWithGoogle === 'function') {
+                            window.AltoNative.signInWithGoogle();
+                            return;
+                        }
                         const provider = new GoogleAuthProvider();
                         provider.setCustomParameters({ prompt: 'select_account' });
                         const result = await signInWithPopup(auth, provider);
@@ -2763,6 +2768,23 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'projects', projectId);
                 await deleteDoc(docRef);
             }
+        };
+
+        window.onAltoGoogleSignIn = async function (idToken) {
+            try {
+                if (!auth) throw new Error('Firebase Auth belum siap.');
+                const credential = GoogleAuthProvider.credential(idToken);
+                const result = await signInWithCredential(auth, credential);
+                if (result?.user && window.showToast) {
+                    window.showToast(`Berhasil login sebagai ${result.user.displayName || result.user.email}!`, 'success');
+                }
+            } catch (err) {
+                if (window.showToast) window.showToast(err.message || 'Login Google gagal.', 'error');
+            }
+        };
+
+        window.onAltoGoogleSignInError = function (message) {
+            if (window.showToast) window.showToast(message || 'Login Google gagal.', 'error');
         };
     </script>
 </body>
