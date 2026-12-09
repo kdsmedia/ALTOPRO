@@ -456,19 +456,22 @@
                         <div>
                             <label for="imageProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Gambar</label>
                             <select id="imageProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                                <option value="gemini" selected>Gemini</option>
+                                <option value="auto" selected>Otomatis (Gemini + Grok)</option>
+                                <option value="gemini">Gemini</option>
                                 <option value="grok">Grok</option>
                             </select>
                         </div>
                         <div>
                             <label for="videoProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Video</label>
                             <select id="videoProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                                <option value="gemini" selected>Gemini</option>
+                                <option value="auto" selected>Otomatis (Gemini + Grok)</option>
+                                <option value="gemini">Gemini</option>
                                 <option value="grok">Grok</option>
                             </select>
                         </div>
                     </div>
                     <p class="text-[11px] text-zinc-500">Naskah Gemini memakai key bawaan bila kolom Gemini kosong. Gambar dan Video Gemini memerlukan Gemini API Key sendiri. Grok memakai Grok API Key.</p>
+                    <p class="text-[11px] text-zinc-500">Mode Otomatis untuk Gambar/Video memakai Grok lebih dulu, lalu Gemini bila Grok gagal. Pilih Gemini atau Grok untuk mengunci satu provider.</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -626,8 +629,8 @@
         let customUserApiKey = "";
         let customGrokApiKey = "";
         let scriptProvider = "gemini";
-        let imageProvider = "gemini";
-        let videoProvider = "gemini";
+        let imageProvider = "auto";
+        let videoProvider = "auto";
         let selectedGrokModel = "grok-4.7";
         let selectedVeoModel = "gemini-omni-1.2-flash";
 
@@ -688,6 +691,7 @@
                 scriptProvider,
                 imageProvider,
                 videoProvider,
+                mediaAutoDefault: true,
                 activeAiProvider: scriptProvider,
                 selectedGrokModel,
                 selectedVeoModel,
@@ -943,6 +947,22 @@
             return (customGrokApiKey || '').trim();
         }
 
+        function resolveMediaProvider(kind) {
+            const selected = kind === 'image' ? imageProvider : videoProvider;
+            const geminiReady = Boolean(getActiveApiKey());
+            const grokReady = Boolean(getActiveGrokKey());
+            if (selected === 'auto') {
+                if (grokReady) return 'grok';
+                if (geminiReady) return 'gemini';
+                return 'grok';
+            }
+            if (selected === 'grok' && grokReady) return 'grok';
+            if (selected === 'gemini' && geminiReady) return 'gemini';
+            if (grokReady && !geminiReady) return 'grok';
+            if (geminiReady && !grokReady) return 'gemini';
+            return selected;
+        }
+
         function updateApiKeyHeaderUI() {
             const dot = document.getElementById('apiKeyStatusDot');
             const label = document.getElementById('apiKeyBtnLabel');
@@ -1031,8 +1051,8 @@
             customUserApiKey = (inp?.value || '').trim();
             customGrokApiKey = (grokInp?.value || '').trim();
             scriptProvider = ['gemini', 'grok'].includes(scriptSel?.value) ? scriptSel.value : 'gemini';
-            imageProvider = ['gemini', 'grok'].includes(imageSel?.value) ? imageSel.value : 'gemini';
-            videoProvider = ['gemini', 'grok'].includes(videoSel?.value) ? videoSel.value : 'gemini';
+            imageProvider = ['auto', 'gemini', 'grok'].includes(imageSel?.value) ? imageSel.value : 'auto';
+            videoProvider = ['auto', 'gemini', 'grok'].includes(videoSel?.value) ? videoSel.value : 'auto';
             if (grokModSel) selectedGrokModel = grokModSel.value;
             if (veoModSel) selectedVeoModel = veoModSel.value;
 
@@ -1056,6 +1076,8 @@
             }
 
             const missingMedia = [];
+            if (imageProvider === 'auto' && !hasGeminiMedia && !hasGrok) missingMedia.push('Gambar');
+            if (videoProvider === 'auto' && !hasGeminiMedia && !hasGrok) missingMedia.push('Video');
             if (imageProvider === 'gemini' && !hasGeminiMedia) missingMedia.push('Gambar Gemini');
             if (imageProvider === 'grok' && !hasGrok) missingMedia.push('Gambar Grok');
             if (videoProvider === 'gemini' && !hasGeminiMedia) missingMedia.push('Video Gemini');
@@ -1073,8 +1095,8 @@
             customUserApiKey = "";
             customGrokApiKey = "";
             scriptProvider = "gemini";
-            imageProvider = "gemini";
-            videoProvider = "gemini";
+            imageProvider = "auto";
+            videoProvider = "auto";
             const inp = document.getElementById('userApiKeyInput');
             const grokInp = document.getElementById('grokApiKeyInput');
             const scriptSel = document.getElementById('scriptProviderSelect');
@@ -1083,8 +1105,8 @@
             if (inp) inp.value = "";
             if (grokInp) grokInp.value = "";
             if (scriptSel) scriptSel.value = "gemini";
-            if (imageSel) imageSel.value = "gemini";
-            if (videoSel) videoSel.value = "gemini";
+            if (imageSel) imageSel.value = "auto";
+            if (videoSel) videoSel.value = "auto";
             updateApiKeyHeaderUI();
             savePreferences();
             showToast(defaultScriptApiKey
@@ -1578,6 +1600,7 @@
         async function callGeminiImageModel(parts, aspectRatio = '16:9') {
             const geminiKey = getActiveApiKey();
             const grokKey = getActiveGrokKey();
+            const effectiveImageProvider = resolveMediaProvider('image');
             const promptText = String(parts.find(p => p.text)?.text || 'Create one cinematic film image').slice(0, 7000);
             const refs = parts.filter(p => p.inlineData?.data).filter((part, index, list) => {
                 const data = part.inlineData.data;
@@ -1586,7 +1609,7 @@
             const supportedRatios = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
             const safeAspectRatio = supportedRatios.includes(aspectRatio) ? aspectRatio : '16:9';
 
-            if (imageProvider === 'grok') {
+            if (effectiveImageProvider === 'grok') {
                 if (!grokKey) {
                     throw new Error('Pengaturan gambar Grok belum lengkap.');
                 }
@@ -1702,12 +1725,147 @@
             throw new Error(`Semua model gambar gagal.\n${failures.join('\n')}`);
         }
 
+        async function callImageModelWithFallback(parts, aspectRatio = '16:9') {
+            const preferred = resolveMediaProvider('image');
+            const alternate = preferred === 'grok' ? 'gemini' : 'grok';
+            const alternateReady = alternate === 'grok' ? Boolean(getActiveGrokKey()) : Boolean(getActiveApiKey());
+            const attempts = alternateReady ? [preferred, alternate] : [preferred];
+            const originalProvider = imageProvider;
+            let lastError = null;
+            try {
+                for (const provider of attempts) {
+                    imageProvider = provider;
+                    try {
+                        return await callGeminiImageModel(parts, aspectRatio);
+                    } catch (err) {
+                        lastError = err;
+                        console.warn(`[CinePrompt] Gambar ${provider} gagal, mencoba provider lain bila tersedia.`, err?.message || err);
+                    }
+                }
+            } finally {
+                imageProvider = originalProvider;
+            }
+            throw lastError || new Error('Gagal membuat gambar.');
+        }
+
+        async function generateGrokVideoBlob(scene, grokKey) {
+            const refImg = sceneImageStore[scene.sceneNumber];
+            const videoBody = {
+                model: 'grok-imagine-video-1.5',
+                prompt: `${sanitizeForAISafety(scene.videoPrompt)} Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
+                duration: 10,
+                aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
+                resolution: '720p'
+            };
+            if (refImg?.base64) {
+                videoBody.image = {
+                    url: `data:${refImg.mimeType || 'image/jpeg'};base64,${refImg.base64}`
+                };
+            }
+            const startRes = await fetchWithRetry('https://api.x.ai/v1/videos/generations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${grokKey}`
+                },
+                body: JSON.stringify(videoBody)
+            }, 1);
+            const startJson = await startRes.json();
+            const requestId = startJson?.request_id || startJson?.id;
+            if (!requestId) {
+                throw new Error(startJson?.error?.message || 'Endpoint video Grok tidak mengembalikan request_id.');
+            }
+            let videoUrl = '';
+            for (let attempt = 0; attempt < 72; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 5000));
+                const pollRes = await fetchWithRetry(
+                    `https://api.x.ai/v1/videos/${encodeURIComponent(requestId)}`,
+                    { method: 'GET', headers: { 'Authorization': `Bearer ${grokKey}` } },
+                    1
+                );
+                const pollJson = await pollRes.json();
+                const status = String(pollJson?.status || pollJson?.data?.status || '').toLowerCase();
+                videoUrl = pollJson?.video?.url
+                    || pollJson?.data?.video?.url
+                    || pollJson?.video_url
+                    || pollJson?.url
+                    || pollJson?.data?.[0]?.url
+                    || pollJson?.data?.video_url
+                    || '';
+                if (videoUrl) break;
+                if (status === 'failed' || status === 'error' || status === 'expired') {
+                    const pollError = pollJson?.error?.message || pollJson?.error || `Grok gagal membuat video (${status}).`;
+                    throw new Error(String(pollError));
+                }
+            }
+            if (!videoUrl) {
+                throw new Error('Waktu tunggu video Grok habis (6 menit). Coba lagi nanti.');
+            }
+            const dl = await fetch(videoUrl);
+            if (!dl.ok) throw new Error(`Gagal mengunduh video Grok (${dl.status}).`);
+            const blob = await dl.blob();
+            return URL.createObjectURL(blob);
+        }
+
+        async function generateGeminiVideoBlob(scene, geminiKey) {
+            const modelId = selectedVeoModel || 'gemini-omni-1.2-flash';
+            const inputParts = [];
+            const refImg = sceneImageStore[scene.sceneNumber];
+            if (refImg?.base64) {
+                inputParts.push({
+                    type: 'image',
+                    data: refImg.base64,
+                    mime_type: refImg.mimeType || 'image/jpeg'
+                });
+            }
+            inputParts.push({
+                type: 'text',
+                text: `${sanitizeForAISafety(scene.videoPrompt)} Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
+            });
+            const requestBody = {
+                model: modelId,
+                input: inputParts,
+                response_format: {
+                    type: 'video',
+                    aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
+                    resolution: '720p',
+                    duration: '10s'
+                }
+            };
+            const endpoint = geminiKey
+                ? `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(geminiKey)}`
+                : 'https://generativelanguage.googleapis.com/v1beta/interactions';
+            const response = await fetchWithRetry(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            }, 1);
+            const result = await response.json();
+            let videoBase64 = result?.output_video?.data || '';
+            let videoMime = result?.output_video?.mime_type || 'video/mp4';
+            if (!videoBase64 && Array.isArray(result?.steps)) {
+                for (const step of result.steps) {
+                    for (const item of (step.content || [])) {
+                        if (item.type === 'video' && item.data) {
+                            videoBase64 = item.data;
+                            videoMime = item.mime_type || 'video/mp4';
+                        }
+                    }
+                }
+            }
+            if (!videoBase64) {
+                throw new Error(result?.error?.message || result?.message || 'Model video belum mengembalikan data video.');
+            }
+            const byteChars = atob(videoBase64);
+            const byteArray = new Uint8Array(byteChars.length);
+            for (let i = 0; i < byteChars.length; i++) byteArray[i] = byteChars.charCodeAt(i);
+            return URL.createObjectURL(new Blob([byteArray], { type: videoMime }));
+        }
+
         async function generateSceneVideo(sceneNumber) {
             if (!currentGeneratedData) return;
             if (sceneVideoGenerating[sceneNumber]) return;
 
-            const geminiKey = getActiveApiKey();
-            const grokKey = getActiveGrokKey();
             const scene = (currentGeneratedData.scenes || []).find(s => s.sceneNumber === sceneNumber);
             if (!scene) return;
 
@@ -1724,126 +1882,32 @@
             }
 
             try {
-                const useGrokVideo = videoProvider === 'grok';
+                const preferred = resolveMediaProvider('video');
+                const alternate = preferred === 'grok' ? 'gemini' : 'grok';
+                const alternateReady = alternate === 'grok' ? Boolean(getActiveGrokKey()) : Boolean(getActiveApiKey());
+                const attempts = alternateReady ? [preferred, alternate] : [preferred];
                 let videoBlobUrl = '';
+                let lastError = null;
 
-                if (useGrokVideo) {
-                    if (!grokKey) {
-                        throw new Error('Pengaturan video Grok belum lengkap.');
-                    }
-                    const refImg = sceneImageStore[sceneNumber];
-                    const videoBody = {
-                        model: 'grok-imagine-video-1.5',
-                        prompt: `${sanitizeForAISafety(scene.videoPrompt)} Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
-                        duration: 10,
-                        aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
-                        resolution: '720p'
-                    };
-                    if (refImg?.base64) {
-                        videoBody.image = {
-                            url: `data:${refImg.mimeType || 'image/jpeg'};base64,${refImg.base64}`
-                        };
-                    }
-                    const startRes = await fetchWithRetry('https://api.x.ai/v1/videos/generations', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${grokKey}`
-                        },
-                        body: JSON.stringify(videoBody)
-                    }, 1);
-                    const startJson = await startRes.json();
-                    const requestId = startJson?.request_id || startJson?.id;
-                    if (!requestId) {
-                        throw new Error(startJson?.error?.message || 'Endpoint video Grok tidak mengembalikan request_id.');
-                    }
-                    let videoUrl = '';
-                    for (let attempt = 0; attempt < 72; attempt++) {
-                        await new Promise(resolve => setTimeout(resolve, 5000));
-                        const pollRes = await fetchWithRetry(
-                            `https://api.x.ai/v1/videos/${encodeURIComponent(requestId)}`,
-                            { method: 'GET', headers: { 'Authorization': `Bearer ${grokKey}` } },
-                            1
-                        );
-                        const pollJson = await pollRes.json();
-                        const status = String(pollJson?.status || pollJson?.data?.status || '').toLowerCase();
-                        videoUrl = pollJson?.video?.url
-                            || pollJson?.data?.video?.url
-                            || pollJson?.video_url
-                            || pollJson?.url
-                            || pollJson?.data?.[0]?.url
-                            || pollJson?.data?.video_url
-                            || '';
-                        if (videoUrl) break;
-                        if (status === 'failed' || status === 'error' || status === 'expired') {
-                            const pollError = pollJson?.error?.message || pollJson?.error || `Grok gagal membuat video (${status}).`;
-                            throw new Error(String(pollError));
+                for (const provider of attempts) {
+                    try {
+                        if (provider === 'grok') {
+                            const grokKey = getActiveGrokKey();
+                            if (!grokKey) throw new Error('Pengaturan video Grok belum lengkap.');
+                            videoBlobUrl = await generateGrokVideoBlob(scene, grokKey);
+                        } else {
+                            const geminiKey = getActiveApiKey();
+                            if (!geminiKey) throw new Error('Pengaturan video Gemini belum lengkap.');
+                            videoBlobUrl = await generateGeminiVideoBlob(scene, geminiKey);
                         }
+                        break;
+                    } catch (err) {
+                        lastError = err;
+                        console.warn(`[CinePrompt] Video ${provider} gagal, mencoba provider lain bila tersedia.`, err?.message || err);
                     }
-                    if (!videoUrl) {
-                        throw new Error('Waktu tunggu video Grok habis (6 menit). Coba lagi nanti.');
-                    }
-                    const dl = await fetch(videoUrl);
-                    if (!dl.ok) throw new Error(`Gagal mengunduh video Grok (${dl.status}).`);
-                    const blob = await dl.blob();
-                    videoBlobUrl = URL.createObjectURL(blob);
-                } else {
-                    if (!geminiKey) {
-                        throw new Error('Pengaturan video Gemini belum lengkap.');
-                    }
-                    const modelId = selectedVeoModel || 'gemini-omni-1.2-flash';
-                    const inputParts = [];
-                    const refImg = sceneImageStore[sceneNumber];
-                    if (refImg?.base64) {
-                        inputParts.push({
-                            type: 'image',
-                            data: refImg.base64,
-                            mime_type: refImg.mimeType || 'image/jpeg'
-                        });
-                    }
-                    inputParts.push({
-                        type: 'text',
-                        text: `${sanitizeForAISafety(scene.videoPrompt)} Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
-                    });
-                    const requestBody = {
-                        model: modelId,
-                        input: inputParts,
-                        response_format: {
-                            type: 'video',
-                            aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
-                            resolution: '720p',
-                            duration: '10s'
-                        }
-                    };
-                    const endpoint = geminiKey
-                        ? `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(geminiKey)}`
-                        : 'https://generativelanguage.googleapis.com/v1beta/interactions';
-                    const response = await fetchWithRetry(endpoint, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(requestBody)
-                    }, 1);
-                    const result = await response.json();
-                    let videoBase64 = result?.output_video?.data || '';
-                    let videoMime = result?.output_video?.mime_type || 'video/mp4';
-                    if (!videoBase64 && Array.isArray(result?.steps)) {
-                        for (const step of result.steps) {
-                            for (const item of (step.content || [])) {
-                                if (item.type === 'video' && item.data) {
-                                    videoBase64 = item.data;
-                                    videoMime = item.mime_type || 'video/mp4';
-                                }
-                            }
-                        }
-                    }
-                    if (!videoBase64) {
-                        throw new Error(result?.error?.message || result?.message || 'Model video belum mengembalikan data video.');
-                    }
-                    const byteChars = atob(videoBase64);
-                    const byteArray = new Uint8Array(byteChars.length);
-                    for (let i = 0; i < byteChars.length; i++) byteArray[i] = byteChars.charCodeAt(i);
-                    videoBlobUrl = URL.createObjectURL(new Blob([byteArray], { type: videoMime }));
                 }
+
+                if (!videoBlobUrl) throw lastError || new Error('Gagal membuat video.');
 
                 sceneVideoStore[sceneNumber] = videoBlobUrl;
                 if (vidBox) {
@@ -2807,7 +2871,7 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
                     });
                 });
 
-                const imgObj = await callGeminiImageModel(parts, data.aspectRatio || '16:9');
+                const imgObj = await callImageModelWithFallback(parts, data.aspectRatio || '16:9');
                 currentThumbnailDataUrl = `data:${imgObj.mimeType};base64,${imgObj.base64}`;
                 if (box) {
                     box.innerHTML = `<img src="${currentThumbnailDataUrl}" alt="Thumbnail ${safeTitle}" class="w-full h-full object-cover">`;
@@ -2930,7 +2994,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             });
 
             try {
-                const imgObj = await callGeminiImageModel(parts, data.aspectRatio || '16:9');
+                const imgObj = await callImageModelWithFallback(parts, data.aspectRatio || '16:9');
                 const dataUrl = `data:${imgObj.mimeType};base64,${imgObj.base64}`;
                 sceneImageStore[sceneNumber] = imgObj;
 
@@ -4216,9 +4280,14 @@ ACTIONS:
             const p = safeLocalStorageGet(CINEPROMPT_STORAGE.preferences, {});
             if (!p || typeof p !== 'object') return;
             const legacyProvider = p.activeAiProvider === 'grok' ? 'grok' : 'gemini';
+            const mediaAutoMigrated = p.mediaAutoDefault === true;
             scriptProvider = ['gemini', 'grok'].includes(p.scriptProvider) ? p.scriptProvider : legacyProvider;
-            imageProvider = ['gemini', 'grok'].includes(p.imageProvider) ? p.imageProvider : legacyProvider;
-            videoProvider = ['gemini', 'grok'].includes(p.videoProvider) ? p.videoProvider : legacyProvider;
+            imageProvider = ['auto', 'gemini', 'grok'].includes(p.imageProvider)
+                ? (!mediaAutoMigrated && p.imageProvider === 'gemini' ? 'auto' : p.imageProvider)
+                : 'auto';
+            videoProvider = ['auto', 'gemini', 'grok'].includes(p.videoProvider)
+                ? (!mediaAutoMigrated && p.videoProvider === 'gemini' ? 'auto' : p.videoProvider)
+                : 'auto';
             selectedGrokModel = ['grok-4.7', 'grok-4.6', 'grok-4.5'].includes(p.selectedGrokModel)
                 ? p.selectedGrokModel : 'grok-4.7';
             selectedVeoModel = ['gemini-omni-1.2-flash', 'gemini-omni-1.1-flash'].includes(p.selectedVeoModel)
