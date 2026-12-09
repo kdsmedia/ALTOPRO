@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.22";
+    private static final String APP_VERSION = "1.0.23";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
@@ -219,7 +219,8 @@ public class MainActivity extends Activity {
             html = buffer.toString("UTF-8");
         }
         String injection = "<script id=\"cineprompt-native-config\">window.CINEPROMPT_FIREBASE_CONFIG=" + buildFirebaseConfigJson() + ";"
-                + "window.CINEPROMPT_DEFAULT_SCRIPT_API_KEY=" + JSONObject.quote(BuildConfig.DEFAULT_SCRIPT_API_KEY) + ";</script>";
+                + "window.CINEPROMPT_DEFAULT_SCRIPT_API_KEY=" + JSONObject.quote(BuildConfig.DEFAULT_SCRIPT_API_KEY) + ";"
+                + "window.CINEPROMPT_APP_VERSION=" + JSONObject.quote(APP_VERSION) + ";</script>";
         int headEnd = html.indexOf("<head>");
         if (headEnd >= 0) {
             int insertAt = headEnd + "<head>".length();
@@ -499,6 +500,24 @@ public class MainActivity extends Activity {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (ActivityNotFoundException e) {
                     toast(getString(R.string.no_app_for_link));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openPlayStore() {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())));
+                } catch (ActivityNotFoundException e) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+                    } catch (ActivityNotFoundException ignored) {
+                        toast(getString(R.string.no_app_for_link));
+                    }
                 }
             });
         }

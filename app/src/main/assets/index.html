@@ -513,6 +513,32 @@
                     </button>
                     <p class="text-[10px] text-zinc-500">Pesan otomatis berisi paket, layanan, harga, dan ID order. Aplikasi tidak memproses pembayaran; transaksi dilakukan di luar aplikasi melalui chat WhatsApp ALTO.</p>
                 </div>
+
+                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Tentang & Bantuan</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="showAppInfo('about')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Tentang Aplikasi
+                        </button>
+                        <button type="button" onclick="showAppInfo('privacy')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            Kebijakan Privasi
+                        </button>
+                        <button type="button" onclick="showAppInfo('disclaimer')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
+                            Disclaimer
+                        </button>
+                        <button type="button" onclick="rateApp()" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                            Beri Rating
+                        </button>
+                        <button type="button" onclick="contactAdmin()" class="sm:col-span-2 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"></path></svg>
+                            Kontak Admin via WhatsApp
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div class="p-5 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-950">
@@ -527,6 +553,32 @@
                         Simpan API Key
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tentang & Informasi -->
+    <div id="appInfoModal" class="fixed inset-0 z-[60] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-4 pt-16 pb-24" style="position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding-top:64px;padding-bottom:96px;">
+        <div class="w-full max-w-lg rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px);">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 shrink-0 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="appInfoTitle" class="text-lg font-bold text-white break-words">Tentang ALTOPRO</h3>
+                        <p id="appInfoSubtitle" class="text-xs text-zinc-400 break-words">Informasi aplikasi</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleAppInfoModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition" aria-label="Tutup informasi">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="appInfoBody" class="p-5 overflow-y-auto text-sm text-zinc-300 leading-relaxed space-y-3"></div>
+            <div class="p-4 border-t border-zinc-800 flex justify-end bg-zinc-950">
+                <button type="button" onclick="toggleAppInfoModal(false)" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>
@@ -1032,6 +1084,102 @@
                 modal.classList.remove('flex');
                 modal.style.display = 'none';
             }
+        }
+
+        const APP_INFO_CONTENT = {
+            about: () => ({
+                title: 'Tentang ALTOPRO',
+                subtitle: 'CinePrompt AI',
+                html: `
+                    <p>ALTOPRO / CinePrompt AI adalah studio pembuat naskah dan visual film berbasis AI untuk membantu menyusun cerita, adegan, gambar, dan video secara konsisten.</p>
+                    <div class="rounded-xl border border-zinc-800 bg-zinc-900/70 p-3.5 text-xs space-y-2">
+                        <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Versi</span><span class="text-zinc-200 font-semibold">${escapeHtmlText(getAppVersion())}</span></div>
+                        <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Paket</span><span class="text-zinc-200 font-semibold break-all">com.altomedia.cineprompt</span></div>
+                        <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Pengembang</span><span class="text-zinc-200 font-semibold">ALTOMEDIA</span></div>
+                    </div>
+                    <p class="text-xs text-zinc-500">© 2026 ALTOMEDIA. CinePrompt AI menggunakan layanan AI pihak ketiga; hasil dapat berbeda tergantung model dan prompt.</p>
+                `
+            }),
+            privacy: () => ({
+                title: 'Kebijakan Privasi',
+                subtitle: 'CinePrompt AI / ALTOPRO',
+                html: `
+                    <p class="text-xs text-zinc-500">Terakhir diperbarui: Desember 2026.</p>
+                    <p><strong class="text-white">Data yang diproses.</strong> Aplikasi memproses data yang Anda masukkan untuk membuat naskah dan visual film.</p>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>API key yang Anda isi disimpan di memori sesi aplikasi, tidak ditulis ke localStorage, dan dipakai untuk memanggil layanan AI terkait. Isi ulang setelah aplikasi ditutup.</li>
+                        <li>Proyek disimpan secara lokal di perangkat. Jika Anda login dengan Google, proyek dapat disinkronkan ke Firebase.</li>
+                        <li>Prompt, lampiran, dan hasil generasi dikirim ke penyedia AI yang dipilih, yaitu Google Gemini dan/atau xAI Grok.</li>
+                        <li>Aplikasi tidak menjual data pribadi dan tidak meminta data pembayaran di dalam aplikasi.</li>
+                    </ul>
+                    <p><strong class="text-white">Izin perangkat.</strong> Akses file atau foto hanya dipakai saat Anda melampirkan atau mengunduh berkas.</p>
+                    <p><strong class="text-white">Pihak ketiga.</strong> Layanan yang dapat terlibat: Google Gemini, xAI Grok, Firebase, dan Google Play. Penggunaan layanan tersebut mengikuti kebijakan masing-masing penyedia.</p>
+                    <p><strong class="text-white">Kontak.</strong> Pertanyaan tentang privasi dapat disampaikan melalui tombol <strong>Kontak Admin via WhatsApp</strong> di pengaturan.</p>
+                `
+            }),
+            disclaimer: () => ({
+                title: 'Disclaimer',
+                subtitle: 'Ketentuan penggunaan konten AI',
+                html: `
+                    <p><strong class="text-white">Konten AI.</strong> Naskah, gambar, video, dan saran yang dihasilkan AI dapat tidak akurat, tidak lengkap, atau tidak sesuai harapan. Periksa kembali sebelum digunakan.</p>
+                    <p><strong class="text-white">Tanggung jawab pengguna.</strong> Anda bertanggung jawab atas konten yang dimasukkan dan digunakan, termasuk kepatuhan terhadap hak cipta, merek, privasi, dan hukum yang berlaku.</p>
+                    <p><strong class="text-white">Layanan pihak ketiga.</strong> Ketersediaan dan kualitas hasil bergantung pada Google Gemini, xAI Grok, dan layanan pendukung lainnya. ALTOPRO tidak menjamin layanan tersebut selalu tersedia.</p>
+                    <p><strong class="text-white">Tanpa jaminan.</strong> Aplikasi disediakan apa adanya. ALTOPRO tidak menjamin hasil tertentu, keuntungan komersial, atau kelayakan konten untuk tujuan tertentu.</p>
+                `
+            })
+        };
+
+        function getAppVersion() {
+            if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
+            const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
+            return match ? match[1] : '1.0.23';
+        }
+
+        function toggleAppInfoModal(open) {
+            const modal = document.getElementById('appInfoModal');
+            if (!modal) return;
+            if (open) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                modal.style.display = 'flex';
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                modal.style.display = 'none';
+            }
+        }
+
+        function showAppInfo(type) {
+            const entry = APP_INFO_CONTENT[type];
+            if (!entry) return;
+            const data = typeof entry === 'function' ? entry() : entry;
+            const title = document.getElementById('appInfoTitle');
+            const subtitle = document.getElementById('appInfoSubtitle');
+            const body = document.getElementById('appInfoBody');
+            if (title) title.textContent = data.title;
+            if (subtitle) subtitle.textContent = data.subtitle;
+            if (body) body.innerHTML = data.html;
+            toggleAppInfoModal(true);
+        }
+
+        function rateApp() {
+            showToast('Membuka Google Play...', 'info');
+            if (window.AltoNative && typeof window.AltoNative.openPlayStore === 'function') {
+                window.AltoNative.openPlayStore();
+                return;
+            }
+            window.open('https://play.google.com/store/apps/details?id=com.altomedia.cineprompt', '_blank', 'noopener');
+        }
+
+        function contactAdmin() {
+            const message = 'Halo Admin ALTOPRO, saya ingin bertanya tentang aplikasi CinePrompt AI.';
+            const url = buildAltoOrderWhatsAppUrl(message);
+            showToast('Membuka WhatsApp Admin ALTOPRO...', 'success');
+            if (window.AltoNative && typeof window.AltoNative.openWhatsApp === 'function') {
+                window.AltoNative.openWhatsApp(url);
+                return;
+            }
+            window.location.href = url;
         }
 
         function handleGrokModelChange() {
