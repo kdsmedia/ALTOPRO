@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.25 / 26 |
+| Version name / code | 1.0.26 / 27 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.25-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.26-release.apk`.
 
 > **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
 > masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
@@ -153,7 +153,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.0.25-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.0.26-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -178,7 +178,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.25-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.26-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
@@ -208,8 +208,9 @@ keyPassword=<password aman>
   penayangan dan pengukuran iklan.
 - Login Google di aplikasi Android memakai Credential Manager native dengan
   web client ID dari `google-services.json`. ID token diteruskan ke Firebase
-  JS Auth melalui `signInWithCredential`. Bila muncul error developer, daftarkan
-  SHA-1 sertifikat rilis di Firebase Console agar Android OAuth client dibuat.
+  JS Auth melalui `signInWithCredential`. SHA-1 rilis saat ini
+  `57:6A:EB:28:2A:E5:45:7C:20:4F:33:37:34:B4:44:12:71:6E:59:CF`; daftarkan
+  juga SHA-1 Play App Signing bila aplikasi dipasang dari Play Store.
 - Di browser, login Google memakai `signInWithPopup`. Di aplikasi Android,
   tombol login diarahkan ke Credential Manager native; fallback popup hanya
   dipakai bila bridge native tidak tersedia.

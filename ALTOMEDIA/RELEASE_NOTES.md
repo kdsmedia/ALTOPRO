@@ -1,35 +1,29 @@
-# Release Notes — ALTOPRO 1.0.25 (26)
+# Release Notes — ALTOPRO 1.0.26 (27)
 
 ## Ringkasan
 
-Rilis audit dan kesiapan Play Store. Fokus: keamanan signing, izin minimum, privasi, dan kelengkapan halaman Tentang/Bantuan.
+Perbaikan login Google setelah rotasi upload key. Build 1.0.26 mendaftarkan SHA-1 sertifikat release baru di konfigurasi Firebase sehingga Credential Manager dapat menemukan akun Google yang valid.
 
 ## Perubahan
 
-- **Keamanan signing:** upload key baru `ALTOPRO-upload.jks` (RSA 4096, alias `altopro-upload`). Key lama yang pernah masuk repo publik dipensiunkan.
-- **Repo hygiene:** `ALTOMEDIA.jks`, `keystore.properties`, dan file kredensial lain dikeluarkan dari tracking; contoh file disediakan.
-- **Izin minimum:** hanya `INTERNET` dan `WRITE_EXTERNAL_STORAGE` (maks. Android 9). Izin baca media dan notifikasi dihapus.
-- **Backup:** `allowBackup=false`, `dataExtractionRules`, dan `fullBackupContent=false`; data tidak ikut cloud backup/transfer.
-- **Privasi:** Firebase Analytics native dihapus. Advertising ID/AD_ID sekarang hanya dipakai Google AdMob untuk iklan banner/rewarded.
-- **Akun:** tombol **Hapus Akun & Data** di Kebijakan Privasi; menghapus proyek cloud, data lokal, riwayat chat, pengaturan, dan akun Firebase.
-- **Konten AI:** tombol **Laporkan Konten AI** di Disclaimer.
-- **Tentang & Bantuan:** Tentang Aplikasi, Kebijakan Privasi, Disclaimer, Beri Rating, dan Kontak Admin via WhatsApp.
-- **Ikon:** monochrome adaptive icon untuk Android 13+.
-- **Iklan:** banner AdMob native di bawah WebView; rewarded ad pada tombol HASILKAN NASKAH. Generate tetap berjalan jika iklan gagal/timeout.
-- **WebView:** navigasi http/https di luar origin aplikasi dibuka di browser, bukan di WebView; path aset menolak `..`.
-- **Dokumentasi:** README, panduan upload, store listing, data safety, privacy policy, dan halaman hapus akun.
-- **Versi:** 1.0.25 / 26.
+- **Login Google:** `google-services.json` diperbarui dengan SHA-1 release `57:6A:EB:28:2A:E5:45:7C:20:4F:33:37:34:B4:44:12:71:6E:59:CF`.
+- **OAuth client:** client Android baru `995619597884-cmfh2on9dq2jnf2ff21ep8vsb4uabhvt` terdaftar untuk package `com.altomedia.cineprompt`.
+- **Iklan AdMob:** banner native di bawah WebView dan rewarded ad pada tombol HASILKAN NASKAH tetap aktif. Generate tetap berjalan jika iklan gagal, timeout, atau ditutup.
+- **Privasi:** kebijakan privasi dan data safety mencakup Google AdMob/Advertising ID.
+- **Dokumentasi:** README, panduan upload, store listing, audit report, dan paket rilis diperbarui.
+- **Versi:** 1.0.26 / 27.
 
 ## Verifikasi build
 
 - `assembleRelease`: sukses.
 - `bundleRelease`: sukses.
 - `lintRelease`: 0 error.
+- APK: `versionCode 27`, `versionName 1.0.26`, targetSdk 36.
 - APK signature: v2 valid, SHA-256 sertifikat `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2`.
 - AAB: signed, berisi `base/manifest`, `base/dex`, `base/assets/index.html`.
-- Izin final: `INTERNET`, `WRITE_EXTERNAL_STORAGE` (maxSdk 28), `READ_EXTERNAL_STORAGE` (maxSdk 28, implisit).
 
 ## Catatan
 
+- SHA-1 di atas adalah upload key. Jika aplikasi dipasang lewat Play Store, daftarkan juga SHA-1 **App signing key** dari Play Console di Firebase.
+- Build debug memerlukan SHA-1 debug keystore sendiri agar login Google berfungsi.
 - Tidak ada `mapping.txt` karena minify/R8 tidak diaktifkan.
-- Pembelian paket API key via WhatsApp masih ada dan perlu keputusan kebijakan sebelum submit Play Store.

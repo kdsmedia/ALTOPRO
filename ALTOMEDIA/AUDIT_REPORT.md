@@ -1,4 +1,4 @@
-# Audit Report — ALTOPRO 1.0.25 (26)
+# Audit Report — ALTOPRO 1.0.26 (27)
 
 Tanggal audit: 2026-12-09
 Cakupan: source Android/WebView, manifest, signing, dependency, HTML/JS, UI, dan paket rilis.
@@ -20,7 +20,7 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 | Sedang | Tidak ada jalur laporan konten AI | Ditambahkan **Laporkan Konten AI** di Disclaimer. |
 | Sedang | WebView membuka http/https eksternal di dalam WebView | Navigasi eksternal sekarang dibuka di browser; bridge tetap dibatasi ke origin aplikasi. |
 | Rendah | Path aset bisa mengandung `..` | Ditolak dengan 404. |
-| Rendah | Fallback versi di HTML masih 1.0.23 | Diubah ke 1.0.25. |
+| Rendah | Fallback versi di HTML masih 1.0.23 | Diubah ke 1.0.26. |
 | Rendah | Ikon monochrome belum ada | Ditambahkan untuk Android 13+. |
 | Rendah | Warning dependency/kotlin metadata | Tidak memblokir build; dependency dapat diperbarui terpisah. |
 | Sedang | Iklan AdMob ditambahkan | Banner native + rewarded ad; generate tetap berjalan jika iklan gagal/timeout. |
@@ -29,7 +29,7 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 
 - `./gradlew clean assembleRelease bundleRelease lintRelease`: **BUILD SUCCESSFUL**.
 - Lint: **0 error**; warning hanya dependency update, `setJavaScriptEnabled`, dan monochrome v26.
-- APK: `versionCode 26`, `versionName 1.0.25`, targetSdk 36.
+- APK: `versionCode 27`, `versionName 1.0.26`, targetSdk 36.
 - APK signature: v2 valid; SHA-256 sertifikat `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2`.
 - AAB: `jarsigner -verify` exit 0; berisi manifest, dex, dan `base/assets/index.html`.
 - Izin final: `INTERNET`, `WRITE_EXTERNAL_STORAGE`/`READ_EXTERNAL_STORAGE` (maxSdk 28), ditambah izin Google AdMob (`ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_*`, `WAKE_LOCK`, `FOREGROUND_SERVICE`).

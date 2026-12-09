@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "995619597884-cmfh2on9dq2jnf2ff21ep8vsb4uabhvt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.altomedia.cineprompt",
+            "certificate_hash": "576aeb282ae5457c204f333734b44412716e59cf"
+          }
+        },
+        {
           "client_id": "995619597884-nkdbi2gvm364472b9nc4tukqlruu6mqp.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
