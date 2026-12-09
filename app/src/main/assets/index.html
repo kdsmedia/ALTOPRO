@@ -79,12 +79,12 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button id="apiKeyBtn" type="button" onclick="toggleApiKeyModal(true)" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 transition flex items-center justify-center" title="Atur API Key Gemini &amp; Grok" aria-label="Atur API Key Gemini dan Grok">
+                <button id="apiKeyBtn" type="button" onclick="toggleApiKeyModal(true)" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 transition flex items-center justify-center" title="Buka pengaturan mesin AI" aria-label="Buka pengaturan mesin AI">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4"></path>
                     </svg>
                     <span id="apiKeyStatusDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-zinc-950"></span>
-                    <span id="apiKeyBtnLabel" class="hidden">API Key</span>
+                    <span id="apiKeyBtnLabel" class="hidden">Pengaturan</span>
                 </button>
                 <button id="googleAuthBtn" type="button" onclick="handleGoogleAuthAction()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center" title="Login Google" aria-label="Login Google">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
@@ -333,7 +333,7 @@
                     <div class="max-w-md mx-auto space-y-1.5">
                         <h3 class="text-lg font-bold text-white">Siap Memproduksi Film Anda</h3>
                         <p class="text-sm text-zinc-400 leading-relaxed break-words">
-                            Isi sinopsis, pilih durasi dan gaya visual, lalu klik <strong>HASILKAN NASKAH</strong>. Naskah Gemini memakai key bawaan; API Key hanya diperlukan untuk Gambar/Video Gemini atau Grok. Naskah dilengkapi kunci karakter, kostum, lokasi, properti, figuran, waktu, hook, dan arahan kamera. Gambar AI dibuat saat Anda merender thumbnail atau scene.
+                            Isi sinopsis, pilih durasi dan gaya visual, lalu klik <strong>HASILKAN NASKAH</strong>. Naskah dilengkapi kunci karakter, kostum, lokasi, properti, figuran, waktu, hook, dan arahan kamera. Gambar AI dibuat saat Anda merender thumbnail atau scene.
                         </p>
                     </div>
                 </div>
@@ -572,10 +572,10 @@
         <div id="altoChatMessages" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-zinc-900" aria-live="polite"></div>
         <div id="altoChatSuggestions" class="px-3 pb-2 flex flex-wrap gap-2"></div>
         <div class="shrink-0 px-3 pb-2">
-            <button type="button" onclick="toggleAltoPackageMenu()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-bold transition" title="Daftar harga paket API Key Grok" aria-label="Daftar harga paket API Key Grok">
+            <button type="button" onclick="toggleAltoPackageMenu()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-bold transition" title="Daftar harga paket Grok Premium" aria-label="Daftar harga paket Grok Premium">
                 <span class="flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    Daftar Harga API Key Grok
+                    Daftar Harga Grok Premium
                 </span>
                 <span id="altoPackageChevron" class="text-[10px]">▼</span>
             </button>
@@ -969,17 +969,17 @@
                 } else if (hasGrok) {
                     label.textContent = 'Grok Aktif';
                 } else if (hasCustomGemini) {
-                    label.textContent = 'Gemini Key';
+                    label.textContent = 'Gemini Aktif';
                 } else if (hasDefaultScriptKey) {
                     label.textContent = 'Naskah Default';
                 } else {
-                    label.textContent = 'API Key';
+                    label.textContent = 'Pengaturan';
                 }
             }
 
             if (btn) {
                 btn.title = `Naskah: ${scriptProvider.toUpperCase()} • Gambar: ${imageProvider.toUpperCase()} • Video: ${videoProvider.toUpperCase()}`;
-                btn.setAttribute('aria-label', `Atur API Key dan mesin AI. ${btn.title}`);
+                btn.setAttribute('aria-label', `Buka pengaturan mesin AI. ${btn.title}`);
             }
             updateAltoStatus();
         }
@@ -1043,7 +1043,7 @@
             savePreferences();
 
             if (!hasGeminiScript && !hasGeminiMedia && !hasGrok) {
-                showToast('Isi minimal satu API Key: Gemini atau Grok.', 'warning');
+                showToast('Lengkapi pengaturan mesin terlebih dahulu.', 'warning');
                 return;
             }
 
@@ -1051,7 +1051,7 @@
             if (scriptProvider === 'gemini' && !hasGeminiScript) missingScript.push('Naskah Gemini');
             if (scriptProvider === 'grok' && !hasGrok) missingScript.push('Naskah Grok');
             if (missingScript.length) {
-                showToast(`API Key belum diisi untuk: ${missingScript.join(', ')}.`, 'warning');
+                showToast(`Pengaturan belum lengkap untuk: ${missingScript.join(', ')}.`, 'warning');
                 return;
             }
 
@@ -1063,9 +1063,9 @@
 
             toggleApiKeyModal(false);
             if (missingMedia.length) {
-                showToast(`Tersimpan. API Key belum diisi untuk: ${missingMedia.join(', ')}.`, 'warning');
+                showToast(`Tersimpan. Pengaturan belum lengkap untuk: ${missingMedia.join(', ')}.`, 'warning');
             } else {
-                showToast('API Key dan pilihan mesin disimpan.', 'success');
+                showToast('Pengaturan mesin disimpan.', 'success');
             }
         }
 
@@ -1088,8 +1088,8 @@
             updateApiKeyHeaderUI();
             savePreferences();
             showToast(defaultScriptApiKey
-                ? 'API Key tambahan dihapus. Key naskah bawaan tetap aktif.'
-                : 'API Key dihapus. Isi minimal satu key untuk memakai generator.', 'info');
+                ? 'Kunci akses tambahan dihapus. Naskah bawaan tetap aktif.'
+                : 'Kunci akses dihapus. Lengkapi pengaturan untuk memakai generator.', 'info');
         }
 
         // =========================================================================
@@ -1126,12 +1126,12 @@
 
         function isMissingApiKeyError(error) {
             const message = String(error?.message || error || '');
-            return /API Key belum diisi|API Key belum tersedia|API Key tidak tersedia|API key not valid|API_KEY_INVALID|invalid API key|API key expired|API key not found/i.test(message);
+            return /belum lengkap|Kunci akses .* belum tersedia|API Key belum diisi|API Key belum tersedia|API Key tidak tersedia|API key not valid|API_KEY_INVALID|invalid API key|API key expired|API key not found/i.test(message);
         }
 
         function getRenderErrorMessage(error) {
             return isMissingApiKeyError(error)
-                ? 'HARAP MASUKAN APIKEY'
+                ? 'HARAP LENGKAPI PENGATURAN'
                 : String(error?.message || error || 'Terjadi kesalahan.');
         }
 
@@ -1457,7 +1457,7 @@
 
             const key = getScriptApiKey();
             if (!key) {
-                throw new Error('Mesin naskah Gemini dipilih, tetapi Gemini API Key belum diisi.');
+                throw new Error('Pengaturan naskah Gemini belum lengkap.');
             }
             const modelFallbacks = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
             const payload = {
@@ -1525,7 +1525,7 @@
 
         async function callGrokStructuredJSON(promptText, schemaObj, options = {}) {
             const grokKey = getActiveGrokKey();
-            if (!grokKey) throw new Error('Mesin naskah Grok dipilih, tetapi Grok API Key belum diisi.');
+            if (!grokKey) throw new Error('Pengaturan naskah Grok belum lengkap.');
             const url = 'https://api.x.ai/v1/chat/completions';
             const models = [selectedGrokModel || 'grok-4.7', 'grok-4.7', 'grok-4.6', 'grok-4.5', 'grok-4.3']
                 .filter((model, index, list) => model && list.indexOf(model) === index);
@@ -1588,7 +1588,7 @@
 
             if (imageProvider === 'grok') {
                 if (!grokKey) {
-                    throw new Error('Mesin gambar Grok dipilih, tetapi Grok API Key belum diisi.');
+                    throw new Error('Pengaturan gambar Grok belum lengkap.');
                 }
                 const referenceParts = refs.slice(0, 5);
                 const referenceNote = referenceParts.length
@@ -1640,7 +1640,7 @@
             }
 
             if (!geminiKey) {
-                throw new Error('Mesin gambar Gemini dipilih, tetapi Gemini API Key belum diisi.');
+                throw new Error('Pengaturan gambar Gemini belum lengkap.');
             }
 
             const continuityNote = refs.length
@@ -1729,7 +1729,7 @@
 
                 if (useGrokVideo) {
                     if (!grokKey) {
-                        throw new Error('Mesin video Grok dipilih, tetapi Grok API Key belum diisi.');
+                        throw new Error('Pengaturan video Grok belum lengkap.');
                     }
                     const refImg = sceneImageStore[sceneNumber];
                     const videoBody = {
@@ -1789,7 +1789,7 @@
                     videoBlobUrl = URL.createObjectURL(blob);
                 } else {
                     if (!geminiKey) {
-                        throw new Error('Mesin video Gemini dipilih, tetapi Gemini API Key belum diisi.');
+                        throw new Error('Pengaturan video Gemini belum lengkap.');
                     }
                     const modelId = selectedVeoModel || 'gemini-omni-1.2-flash';
                     const inputParts = [];
@@ -1855,11 +1855,11 @@
                 if (vidBox) {
                     const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `generateSceneVideo(${sceneNumber})`;
                     vidBox.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400">${missingKey ? 'HARAP MASUKAN APIKEY' : `Gagal render video: ${escapeHtmlText(err.message)}`}</p>
-                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Isi API Key' : 'Coba Lagi'}</button>
+                        <p class="text-xs text-rose-400">${missingKey ? 'HARAP LENGKAPI PENGATURAN' : `Gagal render video: ${escapeHtmlText(err.message)}`}</p>
+                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Buka Pengaturan' : 'Coba Lagi'}</button>
                     </div>`;
                 }
-                showToast(missingKey ? 'HARAP MASUKAN APIKEY' : (err.message || 'Gagal membuat video adegan.'), 'error');
+                showToast(missingKey ? 'HARAP LENGKAPI PENGATURAN' : (err.message || 'Gagal membuat video adegan.'), 'error');
             } finally {
                 sceneVideoGenerating[sceneNumber] = false;
                 if (genBtn) {
@@ -2814,7 +2814,7 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
                 }
             } catch (err) {
                 if (box) {
-                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'HARAP MASUKAN APIKEY' : `Gagal membuat thumbnail: ${escapeHtmlText(err.message)}`}</p>`;
+                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'HARAP LENGKAPI PENGATURAN' : `Gagal membuat thumbnail: ${escapeHtmlText(err.message)}`}</p>`;
                 }
             }
         }
@@ -2953,8 +2953,8 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                     const missingKey = isMissingApiKeyError(err);
                     const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `enqueueSceneImage(${sceneNumber})`;
                     box.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400 whitespace-pre-line">${missingKey ? 'HARAP MASUKAN APIKEY' : `Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${escapeHtmlText(err.message)}`}</p>
-                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Isi API Key' : 'Coba Lagi'}</button>
+                        <p class="text-xs text-rose-400 whitespace-pre-line">${missingKey ? 'HARAP LENGKAPI PENGATURAN' : `Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${escapeHtmlText(err.message)}`}</p>
+                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Buka Pengaturan' : 'Coba Lagi'}</button>
                     </div>`;
                 }
             }
@@ -3223,7 +3223,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             { label: 'Naskah misteri 3 menit', text: 'Buatkan naskah film misteri 3 menit dengan latar Indonesia.' },
             { label: 'Cara render gambar', text: 'Jelaskan langkah render gambar scene di aplikasi ini.' },
             { label: 'Ganti genre', text: 'Ganti genre ke Komedi Hangat.' },
-            { label: 'Buka API Key', text: 'Buka pengaturan API Key.' }
+            { label: 'Buka Pengaturan', text: 'Buka pengaturan mesin AI.' }
         ];
 
         const API_KEY_PACKAGES = [
@@ -3261,7 +3261,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             const time = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear()
                 + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
             return [
-                'Halo ALTO, saya ingin membeli API Key Grok.',
+                'Halo ALTO, saya ingin membeli paket Grok Premium.',
                 '',
                 'Detail Order:',
                 '• Paket: ' + pkg.days + ' Hari',
@@ -3812,8 +3812,8 @@ FITUR APLIKASI:
 3. Tombol "Generate Naskah": membuat Master Production Bible lalu scene per episode dengan konsistensi karakter, kostum, dan lokasi.
 4. Setelah naskah: render gambar scene, render semua gambar episode, buat video AI per scene, unduh gambar/video.
 5. Proyek tersimpan, unduh naskah TXT, login Google/cloud.
-6. Pengaturan API Key: Gemini dan Grok. Mesin Naskah, Gambar, dan Video bisa dipilih Gemini atau Grok.
-7. Key naskah Gemini sudah tertanam; untuk naskah Gemini pengguna tidak perlu mengisi key. Gambar/Video Gemini memerlukan Gemini API Key sendiri. Grok memerlukan Grok API Key.
+6. Pengaturan mesin: Gemini dan Grok. Mesin Naskah, Gambar, dan Video bisa dipilih Gemini atau Grok.
+7. Naskah Gemini memakai pengaturan bawaan; untuk naskah Gemini pengguna tidak perlu mengisi apa pun. Gambar/Video Gemini memerlukan kunci akses sendiri. Grok memerlukan kunci akses Grok.
 8. Chat ALTO menerima lampiran gambar, PDF, teks, audio, atau video (maks 8 MB per file, 3 file).
 
 NILAI VALID SAAT INI:
@@ -3830,7 +3830,7 @@ ${projectContext}
 
 ATURAN:
 - Jawab dalam Bahasa Indonesia yang ramah, ringkas, dan praktis. Ikuti bahasa pengguna bila berbeda.
-- Jangan pernah menampilkan, mengulang, atau membocorkan API Key.
+- Jangan pernah menampilkan, mengulang, atau membocorkan kunci akses.
 - Jangan mengarang fitur atau nilai yang tidak ada. Gunakan hanya nilai valid di atas.
 - Gunakan bagian "PROYEK YANG SEDANG DIKERJAKAN" sebagai sumber kebenaran tentang proyek yang sedang dibuka. Jawab pertanyaan tentang judul, sinopsis, karakter, lokasi, episode, scene, dan status render berdasarkan data itu.
 - Jangan mengarang detail proyek yang tidak ada. Jika detail scene tidak tercantum karena konteks dipotong, katakan detail itu tidak tersedia di chat dan minta pengguna membuka scene tersebut.
@@ -3872,7 +3872,7 @@ ACTIONS:
 
         async function callAltoAssistant(userText, attachments, history) {
             const key = getChatApiKey();
-            if (!key) throw new Error('Key ALTO belum tersedia. Isi Gemini API Key di pengaturan.');
+            if (!key) throw new Error('Kunci akses ALTO belum tersedia. Buka pengaturan.');
             const models = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
             const contents = (history || []).slice(-20).map(message => ({
                 role: message.role === 'assistant' ? 'model' : 'user',
@@ -4076,11 +4076,11 @@ ACTIONS:
                         : (variable === 'scriptProvider' ? Boolean(getScriptApiKey()) : Boolean(getActiveApiKey()));
                     return keyReady
                         ? `✅ Mesin ${label} diubah ke ${provider.toUpperCase()}.`
-                        : `⚠️ Mesin ${label} diubah ke ${provider.toUpperCase()}, tetapi API Key-nya belum diisi.`;
+                        : `⚠️ Mesin ${label} diubah ke ${provider.toUpperCase()}, tetapi pengaturannya belum lengkap.`;
                 }
                 case 'open_api_settings': {
                     toggleApiKeyModal(true);
-                    return '✅ Pengaturan API Key dibuka.';
+                    return '✅ Pengaturan mesin dibuka.';
                 }
                 case 'generate_script': {
                     const story = (document.getElementById('storyInput')?.value || '').trim();
