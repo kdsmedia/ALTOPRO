@@ -483,8 +483,8 @@
                     <div>
                         <label for="veoModelSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Model Video Gemini</label>
                         <select id="veoModelSelect" onchange="handleVeoModelChange()" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                            <option value="gemini-omni-1.1-flash" selected>Gemini Omni Flash 1.1</option>
-                            <option value="gemini-omni-1.1-eap">Gemini Omni Flash 1.1 (EAP)</option>
+                            <option value="gemini-omni-1.2-flash" selected>Gemini Omni Flash 1.2</option>
+                            <option value="gemini-omni-1.1-flash">Gemini Omni Flash 1.1</option>
                         </select>
                     </div>
                 </div>
@@ -629,7 +629,7 @@
         let imageProvider = "gemini";
         let videoProvider = "gemini";
         let selectedGrokModel = "grok-4.7";
-        let selectedVeoModel = "gemini-omni-1.1-flash";
+        let selectedVeoModel = "gemini-omni-1.2-flash";
 
         let currentGeneratedData = null;
         let progressHideTimer = null;
@@ -1016,7 +1016,7 @@
         }
 
         function handleVeoModelChange() {
-            selectedVeoModel = document.getElementById('veoModelSelect')?.value || 'gemini-omni-1.1-flash';
+            selectedVeoModel = document.getElementById('veoModelSelect')?.value || 'gemini-omni-1.2-flash';
         }
 
         function saveUserApiKey() {
@@ -1433,12 +1433,17 @@
                 const start = Number(options.expectedStart || 0);
                 const end = Number(options.expectedEnd || 0);
                 const scenes = Array.isArray(result?.scenes) ? result.scenes : [];
-                const count = scenes.filter(scene => {
-                    const num = Number(scene?.sceneNumber);
-                    return Number.isFinite(num) && (!start || num >= start) && (!end || num <= end);
-                }).length;
-                if (count < expected) {
-                    const incompleteError = new Error(`Respon tidak lengkap (${count}/${expected} scene).`);
+                const numbers = scenes
+                    .map(scene => Number(scene?.sceneNumber))
+                    .filter(num => Number.isFinite(num) && (!start || num >= start) && (!end || num <= end));
+                const unique = new Set(numbers);
+                const expectedNumbers = [];
+                for (let num = start || 1; num <= (end || start + expected - 1); num++) expectedNumbers.push(num);
+                const missing = expectedNumbers.filter(num => !unique.has(num));
+                if (missing.length || unique.size < expected) {
+                    const incompleteError = new Error(
+                        `Respon tidak lengkap (${unique.size}/${expected} scene${missing.length ? `; hilang: ${missing.slice(0, 8).join(', ')}` : ''}).`
+                    );
                     incompleteError.incomplete = true;
                     throw incompleteError;
                 }
@@ -1447,16 +1452,14 @@
 
         async function callGeminiStructuredJSON(promptText, schemaObj, options = {}) {
             if (scriptProvider === 'grok') {
-                const grokResult = await callGrokStructuredJSON(promptText, schemaObj);
-                assertExpectedScenes(grokResult, options);
-                return grokResult;
+                return await callGrokStructuredJSON(promptText, schemaObj, options);
             }
 
             const key = getScriptApiKey();
             if (!key) {
                 throw new Error('Mesin naskah Gemini dipilih, tetapi Gemini API Key belum diisi.');
             }
-            const modelFallbacks = ['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+            const modelFallbacks = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
             const payload = {
                 contents: [{ role: 'user', parts: [{ text: promptText }] }],
                 generationConfig: {
@@ -1520,42 +1523,66 @@
             throw new Error(failures.join('\n\n') || 'Semua model Gemini gagal memproses permintaan.');
         }
 
-        async function callGrokStructuredJSON(promptText, schemaObj) {
+        async function callGrokStructuredJSON(promptText, schemaObj, options = {}) {
             const grokKey = getActiveGrokKey();
             if (!grokKey) throw new Error('Mesin naskah Grok dipilih, tetapi Grok API Key belum diisi.');
             const url = 'https://api.x.ai/v1/chat/completions';
-            const payload = {
-                model: selectedGrokModel || 'grok-4.7',
-                temperature: 0.7,
-                response_format: { type: 'json_object' },
-                messages: [
-                    {
-                        role: 'system',
-                        content: `Kembalikan HANYA objek JSON valid tanpa markdown fence. Struktur JSON harus mengikuti skema berikut: ${JSON.stringify(schemaObj)}`
-                    },
-                    { role: 'user', content: promptText }
-                ]
-            };
-            const res = await fetchWithRetry(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${grokKey}`
-                },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            const rawText = data?.choices?.[0]?.message?.content;
-            if (!rawText) throw new Error('Respon Grok kosong.');
-            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
-            return JSON.parse(cleaned);
+            const models = [selectedGrokModel || 'grok-4.7', 'grok-4.7', 'grok-4.6', 'grok-4.5', 'grok-4.3']
+                .filter((model, index, list) => model && list.indexOf(model) === index);
+            const failures = [];
+
+            for (let index = 0; index < models.length; index++) {
+                const model = models[index];
+                const payload = {
+                    model,
+                    temperature: 0.3,
+                    response_format: { type: 'json_object' },
+                    messages: [
+                        {
+                            role: 'system',
+                            content: `Kembalikan HANYA objek JSON valid tanpa markdown fence. Struktur JSON harus mengikuti skema berikut: ${JSON.stringify(schemaObj)}`
+                        },
+                        { role: 'user', content: promptText }
+                    ]
+                };
+                try {
+                    const res = await fetchWithRetry(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${grokKey}`
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json();
+                    const rawText = data?.choices?.[0]?.message?.content;
+                    if (!rawText) throw new Error(`Respon Grok ${model} kosong.`);
+                    const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+                    const parsed = JSON.parse(cleaned);
+                    assertExpectedScenes(parsed, options);
+                    return parsed;
+                } catch (error) {
+                    const message = String(error?.message || error);
+                    failures.push(`${model}: ${message}`);
+                    if (error?.quotaExceeded || /401|403|invalid api key|incorrect api key|unauthorized/i.test(message)) {
+                        throw new Error(failures.join('\n\n'));
+                    }
+                    if (index < models.length - 1) {
+                        console.warn(`[CinePrompt] ${model} gagal, mencoba model Grok cadangan berikutnya.`, message);
+                    }
+                }
+            }
+            throw new Error(failures.join('\n\n') || 'Semua model Grok gagal memproses permintaan.');
         }
 
         async function callGeminiImageModel(parts, aspectRatio = '16:9') {
             const geminiKey = getActiveApiKey();
             const grokKey = getActiveGrokKey();
             const promptText = String(parts.find(p => p.text)?.text || 'Create one cinematic film image').slice(0, 7000);
-            const refs = parts.filter(p => p.inlineData?.data).slice(0, 8);
+            const refs = parts.filter(p => p.inlineData?.data).filter((part, index, list) => {
+                const data = part.inlineData.data;
+                return list.findIndex(item => item.inlineData?.data === data) === index;
+            }).slice(0, 8);
             const supportedRatios = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
             const safeAspectRatio = supportedRatios.includes(aspectRatio) ? aspectRatio : '16:9';
 
@@ -1563,15 +1590,35 @@
                 if (!grokKey) {
                     throw new Error('Mesin gambar Grok dipilih, tetapi Grok API Key belum diisi.');
                 }
-                const res = await fetchWithRetry('https://api.x.ai/v1/images/generations', {
+                const referenceParts = refs.slice(0, 5);
+                const referenceNote = referenceParts.length
+                    ? ` Use the attached reference images as locked continuity references for identity, face, hairstyle, exact outfit, building architecture, colors and props. Keep them unchanged; only change camera angle, pose and action.${referenceParts.length > 1 ? ' The references are provided in order as IMAGE_1 to IMAGE_' + referenceParts.length + '.' : ''}`
+                    : '';
+                const body = {
+                    model: 'grok-imagine-image-2.0',
+                    prompt: `${promptText.slice(0, 5000)}${referenceNote}`,
+                    response_format: 'b64_json',
+                    aspect_ratio: safeAspectRatio
+                };
+                if (referenceParts.length === 1) {
+                    const ref = referenceParts[0].inlineData;
+                    body.image = {
+                        type: 'image_url',
+                        url: `data:${ref.mimeType || 'image/jpeg'};base64,${ref.data}`
+                    };
+                } else if (referenceParts.length > 1) {
+                    body.images = referenceParts.map(part => ({
+                        type: 'image_url',
+                        url: `data:${part.inlineData.mimeType || 'image/jpeg'};base64,${part.inlineData.data}`
+                    }));
+                }
+                const endpoint = referenceParts.length
+                    ? 'https://api.x.ai/v1/images/edits'
+                    : 'https://api.x.ai/v1/images/generations';
+                const res = await fetchWithRetry(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${grokKey}` },
-                    body: JSON.stringify({
-                        model: 'grok-imagine-image-2.0',
-                        prompt: promptText.slice(0, 5000),
-                        response_format: 'b64_json',
-                        aspect_ratio: safeAspectRatio
-                    })
+                    body: JSON.stringify(body)
                 });
                 const data = await res.json();
                 const first = data?.data?.[0];
@@ -1596,7 +1643,10 @@
                 throw new Error('Mesin gambar Gemini dipilih, tetapi Gemini API Key belum diisi.');
             }
 
-            const genParts = [{ text: `${promptText}\nAspect ratio: ${safeAspectRatio}.` }];
+            const continuityNote = refs.length
+                ? ` The ${refs.length} attached image(s) are locked continuity references: preserve the same faces, hairstyles, exact outfits, building architecture, colors and props; only change camera angle, pose and action.`
+                : '';
+            const genParts = [{ text: `${promptText}\nAspect ratio: ${safeAspectRatio}.${continuityNote}` }];
             refs.forEach(ref => genParts.push({
                 inlineData: {
                     data: ref.inlineData.data,
@@ -1605,8 +1655,9 @@
             }));
 
             const imageModels = [
-                'gemini-3.1-flash-image',
                 'gemini-3-pro-image',
+                'gemini-3.1-flash-image',
+                'gemini-nano-banana-2.1',
                 'gemini-3.1-flash-lite-image',
                 'gemini-2.5-flash-image'
             ];
@@ -1680,19 +1731,26 @@
                     if (!grokKey) {
                         throw new Error('Mesin video Grok dipilih, tetapi Grok API Key belum diisi.');
                     }
+                    const refImg = sceneImageStore[sceneNumber];
+                    const videoBody = {
+                        model: 'grok-imagine-video-1.5',
+                        prompt: `${sanitizeForAISafety(scene.videoPrompt)} Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
+                        duration: 10,
+                        aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
+                        resolution: '720p'
+                    };
+                    if (refImg?.base64) {
+                        videoBody.image = {
+                            url: `data:${refImg.mimeType || 'image/jpeg'};base64,${refImg.base64}`
+                        };
+                    }
                     const startRes = await fetchWithRetry('https://api.x.ai/v1/videos/generations', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Authorization': `Bearer ${grokKey}`
                         },
-                        body: JSON.stringify({
-                            model: 'grok-imagine-video-1.5',
-                            prompt: sanitizeForAISafety(scene.videoPrompt),
-                            duration: 10,
-                            aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
-                            resolution: '720p'
-                        })
+                        body: JSON.stringify(videoBody)
                     }, 1);
                     const startJson = await startRes.json();
                     const requestId = startJson?.request_id || startJson?.id;
@@ -1703,16 +1761,23 @@
                     for (let attempt = 0; attempt < 72; attempt++) {
                         await new Promise(resolve => setTimeout(resolve, 5000));
                         const pollRes = await fetchWithRetry(
-                            `https://api.x.ai/v1/videos/generations/${encodeURIComponent(requestId)}`,
+                            `https://api.x.ai/v1/videos/${encodeURIComponent(requestId)}`,
                             { method: 'GET', headers: { 'Authorization': `Bearer ${grokKey}` } },
                             1
                         );
                         const pollJson = await pollRes.json();
                         const status = String(pollJson?.status || pollJson?.data?.status || '').toLowerCase();
-                        videoUrl = pollJson?.video_url || pollJson?.url || pollJson?.data?.[0]?.url || pollJson?.data?.video_url || '';
+                        videoUrl = pollJson?.video?.url
+                            || pollJson?.data?.video?.url
+                            || pollJson?.video_url
+                            || pollJson?.url
+                            || pollJson?.data?.[0]?.url
+                            || pollJson?.data?.video_url
+                            || '';
                         if (videoUrl) break;
-                        if (status === 'failed' || status === 'error') {
-                            throw new Error(pollJson?.error?.message || 'Grok gagal membuat video.');
+                        if (status === 'failed' || status === 'error' || status === 'expired') {
+                            const pollError = pollJson?.error?.message || pollJson?.error || `Grok gagal membuat video (${status}).`;
+                            throw new Error(String(pollError));
                         }
                     }
                     if (!videoUrl) {
@@ -1726,7 +1791,7 @@
                     if (!geminiKey) {
                         throw new Error('Mesin video Gemini dipilih, tetapi Gemini API Key belum diisi.');
                     }
-                    const modelId = selectedVeoModel || 'gemini-omni-1.1-flash';
+                    const modelId = selectedVeoModel || 'gemini-omni-1.2-flash';
                     const inputParts = [];
                     const refImg = sceneImageStore[sceneNumber];
                     if (refImg?.base64) {
@@ -1738,7 +1803,7 @@
                     }
                     inputParts.push({
                         type: 'text',
-                        text: `${sanitizeForAISafety(scene.videoPrompt)} Create a continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character, costume, location and prop continuity. Aim for a scene length of about 8–10 seconds.`
+                        text: `${sanitizeForAISafety(scene.videoPrompt)} Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
                     });
                     const requestBody = {
                         model: modelId,
@@ -1746,10 +1811,8 @@
                         response_format: {
                             type: 'video',
                             aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
-                            resolution: '720p'
-                        },
-                        generation_config: {
-                            video_config: { task: refImg?.base64 ? 'image_to_video' : 'text_to_video' }
+                            resolution: '720p',
+                            duration: '10s'
                         }
                     };
                     const endpoint = geminiKey
@@ -2419,10 +2482,9 @@ INSTRUKSI TIAP SCENE:
                 }
 
                 const batchResults = new Array(totalBatches);
-                let nextBatchIndex = 0;
-                const workerCount = Math.min(3, totalBatches);
+                const completedBatchScenes = [];
 
-                async function runSceneBatch(batch) {
+                async function runSceneBatch(batch, previousScenes) {
                     const firstEpisode = batch.episodes[0];
                     const previousEpisode = firstEpisode.episodeNumber > 1
                         ? bible.episodeOutlines[firstEpisode.episodeNumber - 2]
@@ -2435,7 +2497,7 @@ INSTRUKSI TIAP SCENE:
                     activeBatches++;
                     currentBatchSceneCount = batch.sceneCount;
                     refreshBatchProgress();
-                    const scenes = await runBatch(batch.start, batch.end, [], previousEpisodeHint);
+                    const scenes = await runBatch(batch.start, batch.end, previousScenes, previousEpisodeHint);
                     completedScenes += batch.sceneCount;
                     completedBatches++;
                     activeBatches = Math.max(0, activeBatches - 1);
@@ -2443,14 +2505,13 @@ INSTRUKSI TIAP SCENE:
                     return scenes;
                 }
 
-                const workers = Array.from({ length: workerCount }, async () => {
-                    while (true) {
-                        const index = nextBatchIndex++;
-                        if (index >= totalBatches) return;
-                        batchResults[index] = await runSceneBatch(sceneBatches[index]);
-                    }
-                });
-                await Promise.all(workers);
+                for (let index = 0; index < totalBatches; index++) {
+                    const batch = sceneBatches[index];
+                    const previousScenes = completedBatchScenes.slice(-3);
+                    const scenes = await runSceneBatch(batch, previousScenes);
+                    batchResults[index] = scenes;
+                    completedBatchScenes.push(...scenes);
+                }
 
                 const allScenes = batchResults.flat().filter(Boolean).sort((a, b) => a.sceneNumber - b.sceneNumber);
 
@@ -2842,7 +2903,8 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
 2. LOCATION, BUILDING & PROPS LOCK: ${lockedLocationText}. Keep the exact same house/room architecture, wall colors, roof shape, door and window positions, floor/street color, and background props from the attached location reference image. Only camera angle (${scene.cameraShot}) and character poses change.
 3. TIME OF DAY: ${scene.timeOfDay}.
 4. ACTION IN THIS FRAME: ${sanitizeForAISafety(scene.actionDescription)}.
-5. SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
+5. CONTINUITY FROM PREVIOUS SCENE: ${sanitizeForAISafety(scene.continuityNote || 'Keep the same positions, wardrobe, props and lighting direction as the previous scene.')}.
+6. SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
 
             const parts = [{ text: promptText }];
 
@@ -2854,16 +2916,16 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             }
             presentChars.forEach(cName => {
                 const cKey = normalizeKey(cName);
+                const uploadedMatch = uploadedCastPhotos.find(u =>
+                    normalizeKey(u.name).includes(cKey) || cKey.includes(normalizeKey(u.name))
+                );
+                if (uploadedMatch) {
+                    parts.push({ inlineData: { mimeType: uploadedMatch.mimeType, data: uploadedMatch.base64 } });
+                    return;
+                }
                 const cAnchor = characterAnchorStore[cKey];
                 if (cAnchor?.img) {
                     parts.push({ inlineData: { mimeType: cAnchor.img.mimeType, data: cAnchor.img.base64 } });
-                } else {
-                    const uploadedMatch = uploadedCastPhotos.find(u =>
-                        normalizeKey(u.name).includes(cKey) || cKey.includes(normalizeKey(u.name))
-                    );
-                    if (uploadedMatch) {
-                        parts.push({ inlineData: { mimeType: uploadedMatch.mimeType, data: uploadedMatch.base64 } });
-                    }
                 }
             });
 
@@ -4158,8 +4220,8 @@ ACTIONS:
             videoProvider = ['gemini', 'grok'].includes(p.videoProvider) ? p.videoProvider : legacyProvider;
             selectedGrokModel = ['grok-4.7', 'grok-4.6', 'grok-4.5'].includes(p.selectedGrokModel)
                 ? p.selectedGrokModel : 'grok-4.7';
-            selectedVeoModel = ['gemini-omni-1.1-flash', 'gemini-omni-1.1-eap'].includes(p.selectedVeoModel)
-                ? p.selectedVeoModel : 'gemini-omni-1.1-flash';
+            selectedVeoModel = ['gemini-omni-1.2-flash', 'gemini-omni-1.1-flash'].includes(p.selectedVeoModel)
+                ? p.selectedVeoModel : 'gemini-omni-1.2-flash';
             const fields = {
                 countrySelect: p.country,
                 dialogueLanguageSelect: p.language,
