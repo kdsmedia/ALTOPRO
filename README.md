@@ -8,29 +8,31 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.23 / 24 |
+| Version name / code | 1.0.24 / 25 |
 | Min SDK / Target SDK | 24 / 36 |
-| Keystore | `ALTOMEDIA.jks` |
-| Key alias | `kdsmedia` |
+| Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
+| Key alias | `altopro-upload` |
 | Masa berlaku kunci | 10.000 hari |
-| Subject sertifikat | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
-| SHA-256 sertifikat | `4E:8B:20:85:8B:3F:35:68:93:1F:E9:8C:68:6F:C4:0E:DA:C4:94:14:AD:15:AE:96:9B:84:30:6B:C1:F7:B5:1D` |
+| Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
+| SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/ALTOPRO-1.0.23-release.apk`.
+APK release bertanda tangan: `dist/ALTOPRO-1.0.24-release.apk`.
 
-> **Peringatan keamanan:** repositori ini menyertakan private key
-> (`ALTOMEDIA.jks`) dan password keystore (`keystore.properties`). Siapa pun
-> yang memiliki keduanya dapat menandatangani update atas nama aplikasi ini.
-> Jaga repositori tetap privat dan batasi akses.
+> **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
+> masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
+> untuk rilis baru. Upload key baru disimpan di luar repo, di
+> `/workspace/project/ALTOPRO-secure/`, dengan permission terbatas. Jangan
+> commit `keystore.properties`, `*.jks`, atau file kredensial lain.
 
 ## Perizinan
 
 - `INTERNET` — memuat aplikasi, API Gemini/Grok, Firebase, dan aset CDN.
-- `READ_EXTERNAL_STORAGE` (Android 12 ke bawah), `READ_MEDIA_IMAGES`, dan
-  `READ_MEDIA_VIDEO` — memilih/membaca foto pemeran dan menyimpan hasil.
-- `WRITE_EXTERNAL_STORAGE` (Android 9 ke bawah) — menyimpan unduhan ke folder
-  Downloads.
-- `POST_NOTIFICATIONS` (Android 13+) — menampilkan notifikasi unduhan.
+- `WRITE_EXTERNAL_STORAGE` (hanya Android 9 ke bawah) — menyimpan unduhan ke
+  folder Downloads saat MediaStore belum tersedia. Izin diminta saat pengguna
+  benar-benar menyimpan file. Manifest gabungan juga memuat
+  `READ_EXTERNAL_STORAGE` dengan `maxSdkVersion=28` untuk perangkat lama.
+- Tidak ada izin baca media modern atau notifikasi. Pemilih file memakai sistem
+  `ACTION_GET_CONTENT`, sehingga akses foto diberikan per file oleh pengguna.
 
 ## Dua API Key & Pemilihan Mesin
 
@@ -67,6 +69,10 @@ APK release bertanda tangan: `dist/ALTOPRO-1.0.23-release.apk`.
 - Bagian **Tentang & Bantuan** berada di dalam modal Pengaturan API Key.
 - Berisi **Tentang Aplikasi**, **Kebijakan Privasi**, **Disclaimer**,
   **Beri Rating**, dan **Kontak Admin via WhatsApp**.
+- **Kebijakan Privasi** menyediakan **Hapus Akun & Data** untuk menghapus
+  proyek cloud, data lokal, riwayat chat, pengaturan, dan akun Firebase.
+- **Disclaimer** menyediakan **Laporkan Konten AI** untuk melaporkan konten
+  yang tidak pantas.
 - Tentang, Privasi, dan Disclaimer dibuka dalam modal informasi dengan gaya yang
   sama seperti modal pengaturan.
 - Beri Rating membuka Google Play untuk paket `com.altomedia.cineprompt`.
@@ -128,12 +134,17 @@ app/src/main/
 ├── assets/index.html              # Aplikasi web CinePrompt AI
 ├── java/com/altomedia/cineprompt/MainActivity.java
 └── res/                           # Ikon, tema, string
-ALTOMEDIA.jks                      # Keystore penandatangan
-keystore.properties                # Kredensial keystore untuk Gradle
+app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
-app/google-services.json           # Konfigurasi Firebase Analytics
-dist/ALTOPRO-1.0.23-release.apk     # Hasil build lokal (tidak di-commit)
+keystore.properties                # Kredensial signing (lokal, tidak di-commit)
+../ALTOPRO-secure/                 # Upload key baru (di luar repo)
+dist/ALTOPRO-1.0.24-release.apk     # Hasil build lokal (tidak di-commit)
+dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
+ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
+
+Paket rilis untuk Play Store ada di `ALTOMEDIA/`: AAB, APK uji, dokumen
+kebijakan, metadata listing, screenshot, grafik, dan ZIP paket lengkap.
 
 `MainActivity` memuat `assets/index.html` melalui origin virtual
 `https://appassets.androidplatform.net/` (bukan `file://`), sehingga
@@ -152,32 +163,33 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.23-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.24-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
 sendiri.
 
-Konfigurasi signing dibaca dari `keystore.properties` yang disertakan:
+Konfigurasi signing dibaca dari `keystore.properties` lokal yang tidak
+di-commit. Contoh tersedia di `keystore.properties.example`:
 
 ```properties
-storeFile=ALTOMEDIA.jks
-storePassword=<lihat keystore.properties>
-keyAlias=kdsmedia
-keyPassword=<lihat keystore.properties>
+storeFile=../ALTOPRO-secure/ALTOPRO-upload.jks
+storePassword=<password aman>
+keyAlias=altopro-upload
+keyPassword=<password aman>
 ```
 
 ## Catatan
 
-- `ALTOMEDIA.jks` dan `keystore.properties` adalah identitas penandatangan dan
-  disertakan di repositori ini atas permintaan pemilik aplikasi. Jangan jadikan
-  repositori publik atau bagikan file tersebut; siapa pun yang memilikinya
-  dapat menandatangani update atas nama aplikasi ini.
+- Upload key baru dan `keystore.properties` berada di luar repo. Backup
+  keduanya di tempat aman; tanpa key itu update Play Store tidak bisa
+  ditandatangani. Jangan commit atau membagikannya.
 - Aplikasi memerlukan koneksi internet (Tailwind CDN, Google Fonts, Gemini/xAI,
   dan Firebase).
-- Firebase Analytics dikonfigurasi dari `app/google-services.json` (project
-  `cineprompt-8a29c`, package `com.altomedia.cineprompt`) melalui plugin
-  `com.google.gms.google-services` 4.6.0 dan Firebase BOM 35.2.0.
+- Firebase Auth/Firestore dikonfigurasi dari `app/google-services.json`
+  (project `cineprompt-8a29c`, package `com.altomedia.cineprompt`) melalui
+  plugin `com.google.gms.google-services` 4.6.0. Firebase Analytics native
+  tidak dipakai, sehingga tidak ada izin AD_ID atau pelacakan iklan.
 - Login Google di aplikasi Android memakai Credential Manager native dengan
   web client ID dari `google-services.json`. ID token diteruskan ke Firebase
   JS Auth melalui `signInWithCredential`. Bila muncul error developer, daftarkan

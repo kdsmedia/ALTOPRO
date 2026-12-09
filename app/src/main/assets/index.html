@@ -1108,13 +1108,17 @@
                     <p><strong class="text-white">Data yang diproses.</strong> Aplikasi memproses data yang Anda masukkan untuk membuat naskah dan visual film.</p>
                     <ul class="list-disc pl-5 space-y-1.5">
                         <li>API key yang Anda isi disimpan di memori sesi aplikasi, tidak ditulis ke localStorage, dan dipakai untuk memanggil layanan AI terkait. Isi ulang setelah aplikasi ditutup.</li>
-                        <li>Proyek disimpan secara lokal di perangkat. Jika Anda login dengan Google, proyek dapat disinkronkan ke Firebase.</li>
+                        <li>Proyek dan riwayat chat disimpan secara lokal di perangkat. Jika Anda login dengan Google, proyek dapat disinkronkan ke Firebase.</li>
                         <li>Prompt, lampiran, dan hasil generasi dikirim ke penyedia AI yang dipilih, yaitu Google Gemini dan/atau xAI Grok.</li>
                         <li>Aplikasi tidak menjual data pribadi dan tidak meminta data pembayaran di dalam aplikasi.</li>
                     </ul>
                     <p><strong class="text-white">Izin perangkat.</strong> Akses file atau foto hanya dipakai saat Anda melampirkan atau mengunduh berkas.</p>
                     <p><strong class="text-white">Pihak ketiga.</strong> Layanan yang dapat terlibat: Google Gemini, xAI Grok, Firebase, dan Google Play. Penggunaan layanan tersebut mengikuti kebijakan masing-masing penyedia.</p>
                     <p><strong class="text-white">Kontak.</strong> Pertanyaan tentang privasi dapat disampaikan melalui tombol <strong>Kontak Admin via WhatsApp</strong> di pengaturan.</p>
+                    <button type="button" onclick="confirmDeleteAccount()" class="w-full px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
+                        Hapus Akun & Data
+                    </button>
+                    <p class="text-[11px] text-zinc-500">Menghapus proyek cloud, proyek lokal, riwayat chat, pengaturan, dan akun Firebase. Akun Google Anda tidak dihapus. Anda juga dapat menghapus proyek satu per satu dari daftar Proyek Tersimpan.</p>
                 `
             }),
             disclaimer: () => ({
@@ -1125,6 +1129,10 @@
                     <p><strong class="text-white">Tanggung jawab pengguna.</strong> Anda bertanggung jawab atas konten yang dimasukkan dan digunakan, termasuk kepatuhan terhadap hak cipta, merek, privasi, dan hukum yang berlaku.</p>
                     <p><strong class="text-white">Layanan pihak ketiga.</strong> Ketersediaan dan kualitas hasil bergantung pada Google Gemini, xAI Grok, dan layanan pendukung lainnya. ALTOPRO tidak menjamin layanan tersebut selalu tersedia.</p>
                     <p><strong class="text-white">Tanpa jaminan.</strong> Aplikasi disediakan apa adanya. ALTOPRO tidak menjamin hasil tertentu, keuntungan komersial, atau kelayakan konten untuk tujuan tertentu.</p>
+                    <button type="button" onclick="reportAiContent()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition">
+                        Laporkan Konten AI
+                    </button>
+                    <p class="text-[11px] text-zinc-500">Laporkan konten yang tidak pantas atau tidak sesuai agar dapat ditinjau.</p>
                 `
             })
         };
@@ -1132,7 +1140,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.23';
+            return match ? match[1] : '1.0.24';
         }
 
         function toggleAppInfoModal(open) {
@@ -1171,15 +1179,60 @@
             window.open('https://play.google.com/store/apps/details?id=com.altomedia.cineprompt', '_blank', 'noopener');
         }
 
-        function contactAdmin() {
-            const message = 'Halo Admin ALTOPRO, saya ingin bertanya tentang aplikasi CinePrompt AI.';
+        function openAdminWhatsApp(message, toastMessage) {
             const url = buildAltoOrderWhatsAppUrl(message);
-            showToast('Membuka WhatsApp Admin ALTOPRO...', 'success');
+            showToast(toastMessage, 'success');
             if (window.AltoNative && typeof window.AltoNative.openWhatsApp === 'function') {
                 window.AltoNative.openWhatsApp(url);
                 return;
             }
             window.location.href = url;
+        }
+
+        function contactAdmin() {
+            openAdminWhatsApp(
+                'Halo Admin ALTOPRO, saya ingin bertanya tentang aplikasi CinePrompt AI.',
+                'Membuka WhatsApp Admin ALTOPRO...'
+            );
+        }
+
+        function reportAiContent() {
+            openAdminWhatsApp(
+                'Halo Admin ALTOPRO, saya ingin melaporkan konten AI yang tidak sesuai atau tidak pantas.',
+                'Membuka WhatsApp Admin ALTOPRO...'
+            );
+        }
+
+        function clearLocalAppData() {
+            [CINEPROMPT_STORAGE.projects, CINEPROMPT_STORAGE.preferences, ALTO_CHAT_STORAGE]
+                .forEach(key => localStorage.removeItem(key));
+        }
+
+        async function confirmDeleteAccount() {
+            const confirmed = window.confirm(
+                'Hapus akun dan semua data ALTOPRO? Proyek cloud, proyek lokal, riwayat chat, dan pengaturan akan dihapus. Tindakan ini tidak dapat dibatalkan.'
+            );
+            if (!confirmed) return;
+
+            let cloudError = null;
+            try {
+                if (window.cloudStorageBridge && typeof window.cloudStorageBridge.deleteAccountData === 'function') {
+                    await window.cloudStorageBridge.deleteAccountData();
+                }
+            } catch (error) {
+                cloudError = error;
+            }
+
+            clearLocalAppData();
+            localStorage.clear();
+            sessionStorage.clear();
+
+            if (cloudError) {
+                showToast('Data lokal dihapus, tetapi akun cloud belum terhapus: ' + (cloudError.message || cloudError), 'warning');
+                return;
+            }
+            showToast('Akun dan data ALTOPRO telah dihapus.', 'success');
+            setTimeout(() => window.location.reload(), 900);
         }
 
         function handleGrokModelChange() {
@@ -4654,6 +4707,10 @@ ACTIONS:
         window.handleVeoModelChange = handleVeoModelChange;
         window.saveUserApiKey = saveUserApiKey;
         window.clearUserApiKey = clearUserApiKey;
+        window.contactAdmin = contactAdmin;
+        window.reportAiContent = reportAiContent;
+        window.confirmDeleteAccount = confirmDeleteAccount;
+        window.clearLocalAppData = clearLocalAppData;
         window.fillExampleStory = fillExampleStory;
         window.updateDurationEpisodePreview = updateDurationEpisodePreview;
         window.toggleCustomLanguageInput = toggleCustomLanguageInput;
@@ -4716,6 +4773,7 @@ ACTIONS:
             signInWithCustomToken,
             signInAnonymously,
             signOut,
+            deleteUser,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
@@ -4724,6 +4782,7 @@ ACTIONS:
             setDoc,
             deleteDoc,
             collection,
+            getDocs,
             onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -4886,6 +4945,17 @@ ACTIONS:
                 if (!currentUser || currentUser.isAnonymous || !db) return;
                 const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'projects', projectId);
                 await deleteDoc(docRef);
+            },
+            async deleteAccountData() {
+                if (!auth || !currentUser) {
+                    throw new Error('Tidak ada akun yang sedang login.');
+                }
+                if (db && !currentUser.isAnonymous) {
+                    const projectsRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'projects');
+                    const snapshot = await getDocs(projectsRef);
+                    await Promise.all(snapshot.docs.map(item => deleteDoc(item.ref)));
+                }
+                await deleteUser(currentUser);
             }
         };
 

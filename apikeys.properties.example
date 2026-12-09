@@ -1,0 +1,2 @@
+# Optional build-time Gemini key. Never commit apikeys.properties.
+defaultScriptApiKey=CHANGE_ME

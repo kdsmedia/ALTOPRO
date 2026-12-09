@@ -41,11 +41,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
+import androidx.annotation.RequiresApi;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
@@ -64,11 +63,10 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.23";
+    private static final String APP_VERSION = "1.0.24";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
-    private static final int REQUEST_APP_PERMISSIONS = 1003;
 
     private static final String DOWNLOAD_BRIDGE_JS =
             "(function(){"
@@ -115,7 +113,6 @@ public class MainActivity extends Activity {
         setContentView(rootLayout);
         applySystemBarInsets();
         configureWebView();
-        requestAppPermissions();
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
@@ -123,10 +120,6 @@ public class MainActivity extends Activity {
     }
 
     private int getStatusBarFallbackHeight() {
-        int resourceId = getResources().getIdentifier("status_bar_height", "dimen", "android");
-        if (resourceId > 0) {
-            return getResources().getDimensionPixelSize(resourceId);
-        }
         return Math.round(24 * getResources().getDisplayMetrics().density);
     }
 
@@ -182,29 +175,6 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new AppWebViewClient());
         webView.setWebChromeClient(new AppWebChromeClient());
         webView.setDownloadListener(this::handleDownload);
-    }
-
-    private void requestAppPermissions() {
-        List<String> permissions = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            addPermissionIfMissing(permissions, Manifest.permission.POST_NOTIFICATIONS);
-            addPermissionIfMissing(permissions, Manifest.permission.READ_MEDIA_IMAGES);
-            addPermissionIfMissing(permissions, Manifest.permission.READ_MEDIA_VIDEO);
-        } else {
-            addPermissionIfMissing(permissions, Manifest.permission.READ_EXTERNAL_STORAGE);
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-                addPermissionIfMissing(permissions, Manifest.permission.WRITE_EXTERNAL_STORAGE);
-            }
-        }
-        if (!permissions.isEmpty()) {
-            requestPermissions(permissions.toArray(new String[0]), REQUEST_APP_PERMISSIONS);
-        }
-    }
-
-    private void addPermissionIfMissing(List<String> permissions, String permission) {
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-            permissions.add(permission);
-        }
     }
 
     private InputStream buildIndexResponse() throws IOException {
@@ -344,6 +314,9 @@ public class MainActivity extends Activity {
                 }
                 if (path.startsWith("/assets/")) {
                     String assetPath = path.substring("/assets/".length());
+                    if (assetPath.contains("..") || assetPath.startsWith("/")) {
+                        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null);
+                    }
                     try {
                         if ("index.html".equals(assetPath)) {
                             return new WebResourceResponse("text/html", "utf-8", buildIndexResponse());
@@ -371,7 +344,11 @@ public class MainActivity extends Activity {
                 return true;
             }
             if ("http".equals(scheme) || "https".equals(scheme)) {
-                return false;
+                if (APP_HOST.equals(host)) {
+                    return false;
+                }
+                openExternally(uri);
+                return true;
             }
             openExternally(uri);
             return true;
@@ -589,6 +566,7 @@ public class MainActivity extends Activity {
         ioExecutor.execute(() -> writeToPublicDownloads(bytes, safeName, mimeType));
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private void saveBytesToMediaStore(byte[] bytes, String fileName, String mimeType) {
         Uri uri = null;
         try {
@@ -625,9 +603,6 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_APP_PERMISSIONS) {
-            return;
-        }
         if (requestCode != REQUEST_STORAGE_PERMISSION || pendingBytes == null) {
             return;
         }

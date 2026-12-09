@@ -10,5 +10,9 @@
 .cxx
 
 /apikeys.properties
+/keystore.properties
+*.jks
+*.keystore
+/ALTOPRO-secure/
 
 /dist/

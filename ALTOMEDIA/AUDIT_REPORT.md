@@ -1,0 +1,52 @@
+# Audit Report — ALTOPRO 1.0.24 (25)
+
+Tanggal audit: 2026-12-09
+Cakupan: source Android/WebView, manifest, signing, dependency, HTML/JS, UI, dan paket rilis.
+
+## Ringkasan
+
+Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos uji browser. Ada dua hal yang bukan bug teknis tetapi menghambat atau berisiko saat submit Play Store: **kebijakan pembelian API key** dan **key lama yang masih ada di riwayat repo publik sampai perubahan di-push**.
+
+## Temuan dan tindakan
+
+| Tingkat | Temuan | Status |
+| --- | --- | --- |
+| Kritis | `ALTOMEDIA.jks` dan `keystore.properties` pernah dilacak di repo publik | Key lama dianggap compromised; key baru dibuat di luar repo; file dihapus dari index. **Belum di-push**, jadi riwayat remote masih memuat key lama. |
+| Tinggi | Penjualan paket API key Grok Premium via WhatsApp | **Belum diperbaiki**; perlu keputusan produk/kebijakan (Play Billing, hapus alur, atau pengecualian). |
+| Sedang | Izin baca media/notifikasi diminta di awal | Dihapus; hanya INTERNET + WRITE/READ maxSdk 28. |
+| Sedang | Firebase Analytics native membawa AD_ID dan pelacakan | Dependency dihapus; AD_ID hilang; APK mengecil. |
+| Sedang | Backup cloud dapat menyalin data proyek | `allowBackup=false`, `dataExtractionRules`, `fullBackupContent=false`. |
+| Sedang | Tidak ada penghapusan akun untuk kebijakan Play | Ditambahkan **Hapus Akun & Data**; menghapus proyek cloud/lokal, chat, pengaturan, akun Firebase. |
+| Sedang | Tidak ada jalur laporan konten AI | Ditambahkan **Laporkan Konten AI** di Disclaimer. |
+| Sedang | WebView membuka http/https eksternal di dalam WebView | Navigasi eksternal sekarang dibuka di browser; bridge tetap dibatasi ke origin aplikasi. |
+| Rendah | Path aset bisa mengandung `..` | Ditolak dengan 404. |
+| Rendah | Fallback versi di HTML masih 1.0.23 | Diubah ke 1.0.24. |
+| Rendah | Ikon monochrome belum ada | Ditambahkan untuk Android 13+. |
+| Rendah | Warning dependency/kotlin metadata | Tidak memblokir build; dependency dapat diperbarui terpisah. |
+
+## Verifikasi
+
+- `./gradlew clean assembleRelease bundleRelease lintRelease`: **BUILD SUCCESSFUL**.
+- Lint: **0 error**; warning hanya dependency update, `setJavaScriptEnabled`, dan monochrome v26.
+- APK: `versionCode 25`, `versionName 1.0.24`, targetSdk 36.
+- APK signature: v2 valid; SHA-256 sertifikat `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2`.
+- AAB: `jarsigner -verify` exit 0; berisi manifest, dex, dan `base/assets/index.html`.
+- Izin final: `INTERNET`, `WRITE_EXTERNAL_STORAGE` (maxSdk 28), `READ_EXTERNAL_STORAGE` (maxSdk 28, implisit).
+- Tidak ada `.jks`, `keystore.properties`, `apikeys.properties`, atau `local.properties` di APK/AAB.
+- JS: semua blok script lolos `node --check`.
+- UI: Puppeteer menguji modal pengaturan, Tentang/Privasi/Disclaimer, rating, WhatsApp, chat, kunci API tidak tersimpan, penghapusan data lokal, dan tidak ada nomor admin yang terlihat di DOM. Hasil `ok: true`, tanpa page error.
+
+## Batas pengujian
+
+- Tidak ada panggilan AI live (Gemini/Grok) karena kuota/kredensial.
+- Tidak ada uji di perangkat fisik/emulator Android; verifikasi native terbatas pada build, lint, manifest, dan signature.
+- Firestore rules dan login Google end-to-end belum diuji dari Play build.
+- Review Play Store tidak dapat dijalankan dari sini.
+
+## Sebelum submit
+
+1. Push penghapusan secret ke repo dan rotasi/revoke key lama; jika Play Console sudah punya upload key lama, reset upload key.
+2. Putuskan kebijakan pembelian API key.
+3. Host `privacy.html` dan `delete-account.html`.
+4. Isi email/URL placeholder di store listing.
+5. Uji internal track di perangkat nyata.
