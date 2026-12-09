@@ -9,6 +9,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,6 +17,7 @@ import android.os.CancellationSignal;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
@@ -60,7 +62,7 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.14";
+    private static final String APP_VERSION = "1.0.15";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
@@ -101,12 +103,26 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF09090B);
         setContentView(webView);
+        applySystemBarInsets();
         configureWebView();
         requestAppPermissions();
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
         }
+    }
+
+    private void applySystemBarInsets() {
+        if (Build.VERSION.SDK_INT < 35) {
+            return;
+        }
+        // Android 15+ draws app content behind the status bar; keep the header below it.
+        webView.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
+            view.setPadding(0, bars.top, 0, 0);
+            return insets;
+        });
+        webView.requestApplyInsets();
     }
 
     private void configureWebView() {
