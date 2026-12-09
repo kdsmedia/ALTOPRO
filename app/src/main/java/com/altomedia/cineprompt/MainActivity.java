@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.20";
+    private static final String APP_VERSION = "1.0.21";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
@@ -478,6 +478,25 @@ public class MainActivity extends Activity {
                 return;
             }
             runOnUiThread(MainActivity.this::startGoogleSignIn);
+        }
+
+        @JavascriptInterface
+        public void openWhatsApp(String url) {
+            if (!APP_HOST.equals(currentHost) || url == null) {
+                return;
+            }
+            Uri uri = Uri.parse(url);
+            String host = uri.getHost();
+            if (!"wa.me".equals(host) && !"api.whatsapp.com".equals(host)) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (ActivityNotFoundException e) {
+                    toast(getString(R.string.no_app_for_link));
+                }
+            });
         }
 
         @JavascriptInterface

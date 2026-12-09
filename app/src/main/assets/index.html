@@ -558,7 +558,7 @@
     </button>
 
     <!-- Panel Chat ALTO -->
-    <section id="altoChatPanel" class="fixed bottom-24 right-3 left-3 sm:left-auto sm:right-6 sm:w-[430px] z-40 hidden flex-col h-[70vh] sm:h-[600px] max-h-[78vh] min-h-[340px] rounded-2xl bg-zinc-900 border border-amber-500/25 shadow-2xl shadow-black/70 ring-1 ring-white/5 overflow-hidden">
+    <section id="altoChatPanel" class="fixed inset-0 z-50 hidden flex-col w-full h-full max-h-none min-h-0 rounded-none bg-zinc-900 border-0 shadow-2xl shadow-black/70 ring-1 ring-white/5 overflow-hidden" style="position:fixed;inset:0;width:100%;height:100%;max-height:none;border-radius:0;z-index:50;display:none;">
         <header class="shrink-0 p-4 border-b border-zinc-700/70 flex items-center gap-3 bg-gradient-to-r from-amber-500/15 via-zinc-900 to-zinc-900">
             <svg class="w-7 h-7 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.84L3 21l1.16-3.48A7.93 7.93 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
             <div class="flex-1 min-w-0">
@@ -3498,13 +3498,21 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             ].join('\n');
         }
 
-        const ALTO_ORDER_WHATSAPP_URL = '';
+        const ALTO_ORDER_WHATSAPP_NUMBER = ['62', '8581', '0107', '464'].join('');
+
+        function buildAltoOrderWhatsAppUrl(message) {
+            return `https://wa.me/${ALTO_ORDER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        }
 
         function orderApiKeyPackage(scope) {
             const pkg = getApiKeyPackage(scope);
             const message = buildApiKeyOrderMessage(pkg);
-            const url = ALTO_ORDER_WHATSAPP_URL || ('https://wa.me/?text=' + encodeURIComponent(message));
+            const url = buildAltoOrderWhatsAppUrl(message);
             showToast('Membuka WhatsApp dengan detail order...', 'success');
+            if (window.AltoNative && typeof window.AltoNative.openWhatsApp === 'function') {
+                window.AltoNative.openWhatsApp(url);
+                return;
+            }
             window.location.href = url;
         }
 
@@ -3674,9 +3682,11 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             altoChatOpen = next;
             const fab = document.getElementById('altoChatFab');
             if (fab) fab.classList.toggle('hidden', next);
+            document.body.style.overflow = next ? 'hidden' : '';
             if (next) {
                 panel.classList.remove('hidden');
                 panel.classList.add('flex');
+                panel.style.display = 'flex';
                 updateApiKeyPackageInfo('alto');
                 renderAltoChat();
                 setTimeout(() => {
@@ -3686,6 +3696,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             } else {
                 panel.classList.add('hidden');
                 panel.classList.remove('flex');
+                panel.style.display = 'none';
             }
         }
 
