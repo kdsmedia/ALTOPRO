@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.21";
+    private static final String APP_VERSION = "1.0.22";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
@@ -133,22 +133,26 @@ public class MainActivity extends Activity {
     private void applySystemBarInsets() {
         final int extraGap = Math.round(12 * getResources().getDisplayMetrics().density);
         rootLayout.setPadding(0, extraGap, 0, 0);
-        // Android 15+ draws app content behind the status bar. Pad the container below the
-        // status bar plus a small breathing gap so the header never sits too high.
+        // Android 15+ draws app content behind system bars. Pad the container below the
+        // status bar and above the navigation bar so headers and chat inputs stay visible.
         rootLayout.setOnApplyWindowInsetsListener((view, insets) -> {
             int topInset;
+            int bottomInset;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 topInset = bars.top;
+                bottomInset = bars.bottom;
             } else {
                 topInset = insets.getSystemWindowInsetTop();
+                bottomInset = insets.getSystemWindowInsetBottom();
             }
             if (topInset == 0 && Build.VERSION.SDK_INT >= 35) {
                 topInset = getStatusBarFallbackHeight();
             }
             int topPadding = topInset + extraGap;
-            if (view.getPaddingTop() != topPadding) {
-                view.setPadding(0, topPadding, 0, 0);
+            int bottomPadding = bottomInset + extraGap;
+            if (view.getPaddingTop() != topPadding || view.getPaddingBottom() != bottomPadding) {
+                view.setPadding(0, topPadding, 0, bottomPadding);
             }
             return insets;
         });
