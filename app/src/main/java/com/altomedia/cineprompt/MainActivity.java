@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.11";
+    private static final String APP_VERSION = "1.0.14";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
@@ -310,6 +310,14 @@ public class MainActivity extends Activity {
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
             String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if ("whatsapp".equals(scheme)
+                    || ("https".equals(scheme) && host != null
+                    && ("wa.me".equals(host) || "api.whatsapp.com".equals(host)
+                    || host.endsWith(".whatsapp.com")))) {
+                openExternally(uri);
+                return true;
+            }
             if ("http".equals(scheme) || "https".equals(scheme)) {
                 return false;
             }

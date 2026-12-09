@@ -488,6 +488,27 @@
                         </select>
                     </div>
                 </div>
+
+                <div class="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Daftar Harga Paket API Key Grok</div>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">Pilih durasi untuk melihat harga. Transaksi dilakukan di luar aplikasi melalui WhatsApp ALTO.</p>
+                        </div>
+                        <span class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300">GROK PREMIUM</span>
+                    </div>
+                    <select id="apiKeyPackageSelect" onchange="updateApiKeyPackageInfo('apiKey')" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-2.5 outline-none">
+                        <option value="7">7 Hari — Rp 126.000</option>
+                        <option value="15">15 Hari — Rp 270.000</option>
+                        <option value="30" selected>30 Hari — Rp 540.000</option>
+                    </select>
+                    <div id="apiKeyPackageInfo" class="rounded-lg bg-zinc-900/80 border border-zinc-800 px-3 py-2 text-[11px] text-zinc-400"></div>
+                    <button type="button" onclick="orderApiKeyPackage('apiKey')" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        Pesan via WhatsApp
+                    </button>
+                    <p class="text-[10px] text-zinc-500">Pesan otomatis berisi paket, layanan, harga, dan ID order. Aplikasi tidak memproses pembayaran; transaksi di luar aplikasi. Tujuan WhatsApp: 6285810107464.</p>
+                </div>
             </div>
 
             <div class="p-5 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-950">
@@ -528,7 +549,7 @@
     </div>
 
     <!-- Tombol Chat ALTO -->
-    <button id="altoChatFab" type="button" onclick="toggleAltoChat()" class="fixed bottom-5 right-5 z-40 bg-transparent border-0 p-2 text-amber-400 hover:text-amber-300 hover:scale-110 active:scale-95 transition drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] focus-visible:outline-none focus-visible:drop-shadow-[0_0_10px_rgba(251,191,36,0.9)]" title="Chat dengan ALTO" aria-label="Buka chat ALTO">
+    <button id="altoChatFab" type="button" onclick="toggleAltoChat()" class="fixed bottom-24 right-5 z-40 bg-transparent border-0 p-2 text-amber-400 hover:text-amber-300 hover:scale-110 active:scale-95 transition drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] focus-visible:outline-none focus-visible:drop-shadow-[0_0_10px_rgba(251,191,36,0.9)]" title="Chat dengan ALTO" aria-label="Buka chat ALTO">
         <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.84L3 21l1.16-3.48A7.93 7.93 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
     </button>
 
@@ -550,6 +571,27 @@
         </header>
         <div id="altoChatMessages" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-zinc-900" aria-live="polite"></div>
         <div id="altoChatSuggestions" class="px-3 pb-2 flex flex-wrap gap-2"></div>
+        <div class="shrink-0 px-3 pb-2">
+            <button type="button" onclick="toggleAltoPackageMenu()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-bold transition" title="Daftar harga paket API Key Grok" aria-label="Daftar harga paket API Key Grok">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Daftar Harga API Key Grok
+                </span>
+                <span id="altoPackageChevron" class="text-[10px]">▼</span>
+            </button>
+            <div id="altoPackageMenu" class="hidden mt-2 p-3 rounded-xl bg-zinc-950/80 border border-zinc-700/70 space-y-2">
+                <select id="altoPackageSelect" onchange="updateApiKeyPackageInfo('alto')" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-500 text-sm text-zinc-100 p-2.5 outline-none">
+                    <option value="7">7 Hari — Rp 126.000</option>
+                    <option value="15">15 Hari — Rp 270.000</option>
+                    <option value="30" selected>30 Hari — Rp 540.000</option>
+                </select>
+                <div id="altoPackageInfo" class="rounded-lg bg-zinc-900/80 border border-zinc-800 px-3 py-2 text-[11px] text-zinc-400"></div>
+                <button type="button" onclick="orderApiKeyPackage('alto')" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    Pesan via WhatsApp
+                </button>
+            </div>
+        </div>
         <div id="altoAttachmentPreview" class="px-3 pb-2 hidden flex flex-wrap gap-2"></div>
         <div class="shrink-0 p-3 border-t border-zinc-700/70 bg-zinc-800/40">
             <div class="flex items-end gap-2">
@@ -960,6 +1002,7 @@
                 if (videoSel) videoSel.value = videoProvider;
                 if (grokModSel) grokModSel.value = selectedGrokModel;
                 if (veoModSel) veoModSel.value = selectedVeoModel;
+                updateApiKeyPackageInfo('apiKey');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             } else {
@@ -3121,6 +3164,74 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             { label: 'Buka API Key', text: 'Buka pengaturan API Key.' }
         ];
 
+        const API_KEY_PACKAGES = [
+            { days: 7, price: 126000, description: 'Akses penuh Grok Premium selama 7 hari.' },
+            { days: 15, price: 270000, description: 'Akses penuh Grok Premium selama 15 hari.' },
+            { days: 30, price: 540000, description: 'Akses penuh Grok Premium selama 30 hari.' }
+        ];
+
+        function formatRupiah(value) {
+            return 'Rp ' + Number(value).toLocaleString('id-ID');
+        }
+
+        function getApiKeyPackage(scope) {
+            const selectId = scope === 'alto' ? 'altoPackageSelect' : 'apiKeyPackageSelect';
+            const days = Number(document.getElementById(selectId)?.value || 7);
+            return API_KEY_PACKAGES.find(pkg => pkg.days === days) || API_KEY_PACKAGES[0];
+        }
+
+        function updateApiKeyPackageInfo(scope) {
+            const pkg = getApiKeyPackage(scope);
+            const infoId = scope === 'alto' ? 'altoPackageInfo' : 'apiKeyPackageInfo';
+            const info = document.getElementById(infoId);
+            if (!info) return;
+            info.innerHTML = '<div class="flex items-center justify-between gap-2">'
+                + '<span class="font-bold text-amber-300">' + pkg.days + ' Hari</span>'
+                + '<strong class="text-zinc-100">' + formatRupiah(pkg.price) + '</strong>'
+                + '</div><p class="mt-1">' + pkg.description
+                + ' Harga = US$30 × ' + pkg.days + '/30 × Rp18.000.</p>';
+        }
+
+        function buildApiKeyOrderMessage(pkg) {
+            const now = new Date();
+            const pad = value => String(value).padStart(2, '0');
+            const orderId = 'CP-' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate())
+                + '-' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+            const time = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear()
+                + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+            return [
+                'Halo ALTO, saya ingin membeli API Key Grok.',
+                '',
+                'Detail Order:',
+                '• Paket: ' + pkg.days + ' Hari',
+                '• Layanan: Grok Premium (The X Subscription)',
+                '• Harga: ' + formatRupiah(pkg.price),
+                '• ID Order: ' + orderId,
+                '• Aplikasi: CinePrompt AI',
+                '• Waktu: ' + time,
+                '',
+                'Mohon info pembayaran dan pengiriman API key. Terima kasih.'
+            ].join('\n');
+        }
+
+        function orderApiKeyPackage(scope) {
+            const pkg = getApiKeyPackage(scope);
+            const message = buildApiKeyOrderMessage(pkg);
+            const url = 'https://wa.me/6285810107464?text=' + encodeURIComponent(message);
+            showToast('Membuka WhatsApp dengan detail order...', 'success');
+            window.location.href = url;
+        }
+
+        function toggleAltoPackageMenu() {
+            const menu = document.getElementById('altoPackageMenu');
+            const chevron = document.getElementById('altoPackageChevron');
+            if (!menu) return;
+            const open = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            if (chevron) chevron.textContent = open ? '▲' : '▼';
+            if (open) updateApiKeyPackageInfo('alto');
+        }
+
         const ALTO_RESPONSE_SCHEMA = {
             type: 'OBJECT',
             properties: {
@@ -3275,9 +3386,12 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             if (!panel) return;
             const next = typeof open === 'boolean' ? open : !altoChatOpen;
             altoChatOpen = next;
+            const fab = document.getElementById('altoChatFab');
+            if (fab) fab.classList.toggle('hidden', next);
             if (next) {
                 panel.classList.remove('hidden');
                 panel.classList.add('flex');
+                updateApiKeyPackageInfo('alto');
                 renderAltoChat();
                 setTimeout(() => {
                     scrollAltoToBottom();
@@ -4081,6 +4195,9 @@ ACTIONS:
 
         // Ekspos seluruh handler ke global window agar selalu terbaca oleh event onclick inline
         window.toggleApiKeyModal = toggleApiKeyModal;
+        window.updateApiKeyPackageInfo = updateApiKeyPackageInfo;
+        window.orderApiKeyPackage = orderApiKeyPackage;
+        window.toggleAltoPackageMenu = toggleAltoPackageMenu;
         window.handleGrokModelChange = handleGrokModelChange;
         window.handleVeoModelChange = handleVeoModelChange;
         window.saveUserApiKey = saveUserApiKey;
