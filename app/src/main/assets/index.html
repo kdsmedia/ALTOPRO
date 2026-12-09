@@ -507,7 +507,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                         Pesan via WhatsApp
                     </button>
-                    <p class="text-[10px] text-zinc-500">Pesan otomatis berisi paket, layanan, harga, dan ID order. Aplikasi tidak memproses pembayaran; transaksi di luar aplikasi. Tujuan WhatsApp: 6285810107464.</p>
+                    <p class="text-[10px] text-zinc-500">Pesan otomatis berisi paket, layanan, harga, dan ID order. Aplikasi tidak memproses pembayaran; transaksi dilakukan di luar aplikasi melalui chat WhatsApp ALTO.</p>
                 </div>
             </div>
 
@@ -3227,9 +3227,9 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
         ];
 
         const API_KEY_PACKAGES = [
-            { days: 7, price: 126000, description: 'Akses penuh Grok Premium selama 7 hari.' },
-            { days: 15, price: 270000, description: 'Akses penuh Grok Premium selama 15 hari.' },
-            { days: 30, price: 540000, description: 'Akses penuh Grok Premium selama 30 hari.' }
+            { days: 7, price: 126000, description: 'Akses penuh Grok Premium.' },
+            { days: 15, price: 270000, description: 'Akses penuh Grok Premium.' },
+            { days: 30, price: 540000, description: 'Akses penuh Grok Premium.' }
         ];
 
         function formatRupiah(value) {
@@ -3250,8 +3250,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             info.innerHTML = '<div class="flex items-center justify-between gap-2">'
                 + '<span class="font-bold text-amber-300">' + pkg.days + ' Hari</span>'
                 + '<strong class="text-zinc-100">' + formatRupiah(pkg.price) + '</strong>'
-                + '</div><p class="mt-1">' + pkg.description
-                + ' Harga = US$30 × ' + pkg.days + '/30 × Rp18.000.</p>';
+                + '</div><p class="mt-1">' + pkg.description + '</p>';
         }
 
         function buildApiKeyOrderMessage(pkg) {
@@ -3276,10 +3275,12 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             ].join('\n');
         }
 
+        const ALTO_ORDER_WHATSAPP_URL = '';
+
         function orderApiKeyPackage(scope) {
             const pkg = getApiKeyPackage(scope);
             const message = buildApiKeyOrderMessage(pkg);
-            const url = 'https://wa.me/6285810107464?text=' + encodeURIComponent(message);
+            const url = ALTO_ORDER_WHATSAPP_URL || ('https://wa.me/?text=' + encodeURIComponent(message));
             showToast('Membuka WhatsApp dengan detail order...', 'success');
             window.location.href = url;
         }

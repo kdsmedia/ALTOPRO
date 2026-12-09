@@ -30,6 +30,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
@@ -62,7 +63,7 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.15";
+    private static final String APP_VERSION = "1.0.17";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
@@ -89,6 +90,7 @@ public class MainActivity extends Activity {
                     + "})();";
 
     private WebView webView;
+    private FrameLayout rootLayout;
     private ValueCallback<Uri[]> filePathCallback;
     private String currentHost = APP_HOST;
 
@@ -102,7 +104,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF09090B);
-        setContentView(webView);
+        rootLayout = new FrameLayout(this);
+        rootLayout.setBackgroundColor(0xFF09090B);
+        rootLayout.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(rootLayout);
         applySystemBarInsets();
         configureWebView();
         requestAppPermissions();
@@ -112,17 +119,38 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void applySystemBarInsets() {
-        if (Build.VERSION.SDK_INT < 35) {
-            return;
+    private int getStatusBarFallbackHeight() {
+        int resourceId = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        if (resourceId > 0) {
+            return getResources().getDimensionPixelSize(resourceId);
         }
-        // Android 15+ draws app content behind the status bar; keep the header below it.
-        webView.setOnApplyWindowInsetsListener((view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-            view.setPadding(0, bars.top, 0, 0);
+        return Math.round(24 * getResources().getDisplayMetrics().density);
+    }
+
+    private void applySystemBarInsets() {
+        final int extraGap = Math.round(12 * getResources().getDisplayMetrics().density);
+        rootLayout.setPadding(0, extraGap, 0, 0);
+        // Android 15+ draws app content behind the status bar. Pad the container below the
+        // status bar plus a small breathing gap so the header never sits too high.
+        rootLayout.setOnApplyWindowInsetsListener((view, insets) -> {
+            int topInset;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                topInset = bars.top;
+            } else {
+                topInset = insets.getSystemWindowInsetTop();
+            }
+            if (topInset == 0 && Build.VERSION.SDK_INT >= 35) {
+                topInset = getStatusBarFallbackHeight();
+            }
+            int topPadding = topInset + extraGap;
+            if (view.getPaddingTop() != topPadding) {
+                view.setPadding(0, topPadding, 0, 0);
+            }
             return insets;
         });
-        webView.requestApplyInsets();
+        rootLayout.requestApplyInsets();
+        rootLayout.post(rootLayout::requestApplyInsets);
     }
 
     private void configureWebView() {
