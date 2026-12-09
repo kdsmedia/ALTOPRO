@@ -44,6 +44,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -63,7 +64,7 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.0.19";
+    private static final String APP_VERSION = "1.0.20";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
@@ -88,6 +89,8 @@ public class MainActivity extends Activity {
                     + "originalClick.call(this);"
                     + "};"
                     + "})();";
+
+    private final Executor ioExecutor = Executors.newSingleThreadExecutor();
 
     private WebView webView;
     private FrameLayout rootLayout;
@@ -528,25 +531,7 @@ public class MainActivity extends Activity {
     private void saveBytes(byte[] bytes, String fileName, String mimeType) {
         String safeName = sanitizeFileName(fileName);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            try {
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
-                values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
-                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                if (uri == null) {
-                    throw new IOException("MediaStore insert failed");
-                }
-                try (OutputStream stream = getContentResolver().openOutputStream(uri)) {
-                    if (stream == null) {
-                        throw new IOException("MediaStore stream unavailable");
-                    }
-                    stream.write(bytes);
-                }
-                toast(getString(R.string.file_saved, "Downloads/" + safeName));
-            } catch (Exception e) {
-                saveToAppDirectory(bytes, safeName);
-            }
+            ioExecutor.execute(() -> saveBytesToMediaStore(bytes, safeName, mimeType));
             return;
         }
 
@@ -559,7 +544,40 @@ public class MainActivity extends Activity {
                     REQUEST_STORAGE_PERMISSION);
             return;
         }
-        writeToPublicDownloads(bytes, safeName, mimeType);
+        ioExecutor.execute(() -> writeToPublicDownloads(bytes, safeName, mimeType));
+    }
+
+    private void saveBytesToMediaStore(byte[] bytes, String fileName, String mimeType) {
+        Uri uri = null;
+        try {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+            values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+            values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) {
+                throw new IOException("MediaStore insert failed");
+            }
+            try (OutputStream stream = getContentResolver().openOutputStream(uri)) {
+                if (stream == null) {
+                    throw new IOException("MediaStore stream unavailable");
+                }
+                stream.write(bytes);
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            getContentResolver().update(uri, done, null, null);
+            toastOnUi(getString(R.string.file_saved, "Downloads/" + fileName));
+        } catch (Exception e) {
+            if (uri != null) {
+                try {
+                    getContentResolver().delete(uri, null, null);
+                } catch (Exception ignored) {
+                }
+            }
+            saveToAppDirectory(bytes, fileName);
+        }
     }
 
     @Override
@@ -572,9 +590,14 @@ public class MainActivity extends Activity {
             return;
         }
         if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            writeToPublicDownloads(pendingBytes, pendingFileName, pendingMimeType);
+            byte[] bytes = pendingBytes;
+            String fileName = pendingFileName;
+            String mimeType = pendingMimeType;
+            ioExecutor.execute(() -> writeToPublicDownloads(bytes, fileName, mimeType));
         } else {
-            saveToAppDirectory(pendingBytes, pendingFileName);
+            byte[] bytes = pendingBytes;
+            String fileName = pendingFileName;
+            ioExecutor.execute(() -> saveToAppDirectory(bytes, fileName));
         }
         pendingBytes = null;
         pendingFileName = null;
@@ -588,7 +611,7 @@ public class MainActivity extends Activity {
             writeFile(target, bytes);
             android.media.MediaScannerConnection.scanFile(
                     this, new String[]{target.getAbsolutePath()}, new String[]{mimeType}, null);
-            toast(getString(R.string.file_saved, "Downloads/" + target.getName()));
+            toastOnUi(getString(R.string.file_saved, "Downloads/" + target.getName()));
         } catch (IOException e) {
             saveToAppDirectory(bytes, fileName);
         }
@@ -602,9 +625,9 @@ public class MainActivity extends Activity {
         File target = uniqueFile(directory, fileName);
         try {
             writeFile(target, bytes);
-            toast(getString(R.string.file_saved, target.getAbsolutePath()));
+            toastOnUi(getString(R.string.file_saved, target.getAbsolutePath()));
         } catch (IOException e) {
-            toast(getString(R.string.file_save_failed));
+            toastOnUi(getString(R.string.file_save_failed));
         }
     }
 
@@ -676,6 +699,10 @@ public class MainActivity extends Activity {
 
     private void toast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    private void toastOnUi(String message) {
+        runOnUiThread(() -> toast(message));
     }
 
     @Override

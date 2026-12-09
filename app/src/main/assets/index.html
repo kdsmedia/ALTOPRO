@@ -348,6 +348,7 @@
                                     <span id="metaBadgeDuration" class="max-w-full px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 break-words"></span>
                                     <span id="metaBadgeLanguage" class="max-w-full px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700 break-words"></span>
                                     <span id="metaBadgeRatio" class="max-w-full px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700 break-words"></span>
+                                    <span id="metaBadgeValidation" class="hidden max-w-full px-2.5 py-0.5 rounded-full text-xs font-semibold border break-words"></span>
                                 </div>
                                 <h2 id="movieTitleDisplay" class="text-xl sm:text-2xl font-extrabold text-white pt-1 break-words"></h2>
                                 <p id="movieSynopsisDisplay" class="text-sm text-zinc-300 leading-relaxed break-words"></p>
@@ -1481,7 +1482,10 @@
             if (!key) {
                 throw new Error('Pengaturan naskah Gemini belum lengkap.');
             }
-            const modelFallbacks = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+            const isBiblePrompt = /master production bible/i.test(promptText);
+            const modelFallbacks = isBiblePrompt
+                ? ['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
+                : ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
             const payload = {
                 contents: [{ role: 'user', parts: [{ text: promptText }] }],
                 generationConfig: {
@@ -1503,8 +1507,10 @@
                 const url = key
                     ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`
                     : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 90000);
                 try {
-                    const res = await fetchWithRetry(url, requestOptions, 2);
+                    const res = await fetchWithRetry(url, { ...requestOptions, signal: controller.signal }, 1);
                     const data = await res.json();
                     const candidate = data?.candidates?.[0];
                     const finishReason = candidate?.finishReason || 'unknown';
@@ -1540,6 +1546,8 @@
                         throw new Error(failures.join('\n\n'));
                     }
                     console.warn(`[CinePrompt] ${model} gagal, mencoba model cadangan berikutnya.`, message);
+                } finally {
+                    clearTimeout(timeoutId);
                 }
             }
             throw new Error(failures.join('\n\n') || 'Semua model Gemini gagal memproses permintaan.');
@@ -2179,6 +2187,121 @@
             };
         }
 
+        const TIME_OF_DAY_RANK = { subuh: 0, pagi: 1, siang: 2, sore: 3, senja: 3, malam: 4 };
+        function getTimeOfDayRank(value) {
+            const key = normalizeKey(value);
+            if (!key) return null;
+            if (key.includes('subuh') || key.includes('dini')) return 0;
+            if (key.includes('pagi')) return 1;
+            if (key.includes('siang')) return 2;
+            if (key.includes('sore') || key.includes('senja')) return 3;
+            if (key.includes('malam')) return 4;
+            return null;
+        }
+
+        function isFallbackScene(scene) {
+            return /beraktivitas di .*melanjutkan alur/i.test(String(scene?.actionDescription || ''))
+                && /kita harus menjaga arah langkah kita bersama/i.test(String(scene?.dialog || ''));
+        }
+
+        function isPlaceholderDialog(value) {
+            const text = String(value || '').trim();
+            return !text || /^\[(tanpa dialog|hening|suasana)/i.test(text);
+        }
+
+        function validateSceneContinuity(scenes, bible, blueprint, dialogueLanguage, fallbackBatchCount = 0) {
+            const errors = [];
+            const warnings = [];
+            const list = Array.isArray(scenes) ? scenes : [];
+            const totalExpected = Number(blueprint?.totalScenes || list.length);
+            if (list.length !== totalExpected) {
+                errors.push(`Jumlah scene ${list.length}, seharusnya ${totalExpected}.`);
+            }
+            const characterNames = new Set((bible?.characters || []).map(c => normalizeKey(c.name)).filter(Boolean));
+            const locationNames = new Set((bible?.locations || []).map(l => normalizeKey(l.locationName)).filter(Boolean));
+            const dialogSeen = new Map();
+            const actionSeen = new Map();
+            let previousEpisode = null;
+            let previousTimeRank = null;
+
+            list.forEach((scene, index) => {
+                const sceneNo = Number(scene?.sceneNumber) || index + 1;
+                const expectedNo = index + 1;
+                if (sceneNo !== expectedNo) {
+                    errors.push(`Scene ${sceneNo} tidak berurutan; seharusnya ${expectedNo}.`);
+                }
+                if (!String(scene?.locationName || '').trim()) {
+                    errors.push(`Scene ${sceneNo} tidak memiliki lokasi.`);
+                } else if (locationNames.size && !locationNames.has(normalizeKey(scene.locationName))) {
+                    warnings.push(`Scene ${sceneNo} memakai lokasi di luar daftar terkunci: ${scene.locationName}.`);
+                }
+
+                const present = Array.isArray(scene?.charactersPresent) ? scene.charactersPresent : [];
+                if (!present.length) {
+                    errors.push(`Scene ${sceneNo} tidak menyebut pemeran.`);
+                }
+                present.forEach(name => {
+                    if (characterNames.size && !characterNames.has(normalizeKey(name))) {
+                        warnings.push(`Scene ${sceneNo} memakai pemeran di luar daftar: ${name}.`);
+                    }
+                });
+
+                ['timeOfDay', 'actionDescription', 'dialog', 'continuityNote', 'videoPrompt'].forEach(field => {
+                    if (!String(scene?.[field] || '').trim()) {
+                        errors.push(`Scene ${sceneNo} kosong pada ${field}.`);
+                    }
+                });
+
+                if (isFallbackScene(scene)) {
+                    errors.push(`Scene ${sceneNo} masih memakai template fallback, bukan hasil AI.`);
+                }
+
+                const dialogKey = normalizeKey(scene?.dialog);
+                if (!isPlaceholderDialog(scene?.dialog) && dialogKey) {
+                    if (!dialogSeen.has(dialogKey)) dialogSeen.set(dialogKey, []);
+                    dialogSeen.get(dialogKey).push(sceneNo);
+                }
+                const actionKey = normalizeKey(scene?.actionDescription);
+                if (actionKey) {
+                    if (!actionSeen.has(actionKey)) actionSeen.set(actionKey, []);
+                    actionSeen.get(actionKey).push(sceneNo);
+                }
+
+                const episode = Number(scene?.episodeNumber) || 1;
+                const timeRank = getTimeOfDayRank(scene?.timeOfDay);
+                if (timeRank != null) {
+                    if (previousEpisode === episode && previousTimeRank != null && timeRank < previousTimeRank) {
+                        const transitionText = `${scene?.transition || ''} ${scene?.continuityNote || ''}`;
+                        if (!/kilas balik|flashback|mundur|sebelumnya/i.test(transitionText)) {
+                            warnings.push(`Scene ${sceneNo} memundurkan waktu (${scene.timeOfDay}) tanpa transisi kilas balik.`);
+                        }
+                    }
+                    previousTimeRank = timeRank;
+                }
+                previousEpisode = episode;
+
+                if (index > 0 && !/scene\s*\d+/i.test(String(scene?.continuityNote || ''))) {
+                    warnings.push(`Scene ${sceneNo} belum menyebut scene sebelumnya di continuityNote.`);
+                }
+            });
+
+            dialogSeen.forEach((sceneNos, key) => {
+                if (sceneNos.length > 1) {
+                    errors.push(`Dialog identik dipakai di Scene ${sceneNos.join(', ')}: "${key.slice(0, 60)}".`);
+                }
+            });
+            actionSeen.forEach((sceneNos, key) => {
+                if (sceneNos.length > 1) {
+                    errors.push(`Aksi identik dipakai di Scene ${sceneNos.join(', ')}: "${key.slice(0, 60)}".`);
+                }
+            });
+            if (fallbackBatchCount > 0) {
+                errors.push(`${fallbackBatchCount} batch memakai fallback, bukan hasil AI.`);
+            }
+
+            return { ok: errors.length === 0, errors, warnings, checkedScenes: list.length };
+        }
+
         async function generateMovieScenes() {
             const genBtn = document.getElementById('generateBtn');
             if (genBtn?.disabled) return;
@@ -2584,6 +2707,8 @@ INSTRUKSI TIAP SCENE:
                     const scene = allScenes[i];
                     if (!scene.continuityNote || /^Scene pembuka/i.test(scene.continuityNote)) {
                         scene.continuityNote = `Melanjutkan Scene ${previousScene.sceneNumber} (${previousScene.locationName}, ${previousScene.timeOfDay}) tanpa lompatan waktu atau posisi.`;
+                    } else if (!/scene\s*\d+/i.test(String(scene.continuityNote))) {
+                        scene.continuityNote = `Melanjutkan Scene ${previousScene.sceneNumber} (${previousScene.locationName}, ${previousScene.timeOfDay}) tanpa lompatan waktu atau posisi. ${scene.continuityNote}`;
                     }
                     if (!scene.transition || /^Opening Cut$/i.test(String(scene.transition))) {
                         scene.transition = `Match Cut dari Scene ${previousScene.sceneNumber}`;
@@ -2591,6 +2716,21 @@ INSTRUKSI TIAP SCENE:
                 }
 
                 setProgress(95, 'Menampilkan hasil produksi & menyiapkan Thumbnail Resmi...', { softCap: 98 });
+
+                const continuityReport = validateSceneContinuity(
+                    allScenes,
+                    bible,
+                    blueprint,
+                    dialogueLanguage,
+                    fallbackBatchCount
+                );
+                if (!continuityReport.ok) {
+                    const details = continuityReport.errors.slice(0, 3).join(' ');
+                    throw new Error(`Naskah gagal validasi kesinambungan. ${details}`);
+                }
+                if (continuityReport.warnings.length) {
+                    console.warn('[CinePrompt] Peringatan kesinambungan:', continuityReport.warnings);
+                }
 
                 currentGeneratedData = {
                     id: 'proj_' + Date.now(),
@@ -2608,6 +2748,7 @@ INSTRUKSI TIAP SCENE:
                     locations: bible.locations || [],
                     episodeOutlines: bible.episodeOutlines || [],
                     scenes: allScenes,
+                    validation: continuityReport,
                     createdAt: new Date().toISOString()
                 };
 
@@ -2646,6 +2787,24 @@ INSTRUKSI TIAP SCENE:
             document.getElementById('metaBadgeDuration').textContent = `${bp.totalMinutes} Menit • ${bp.episodesCount} Episode • ${data.scenes.length} Scene`;
             document.getElementById('metaBadgeLanguage').textContent = `Dialog: ${data.dialogueLanguage}`;
             document.getElementById('metaBadgeRatio').textContent = `Rasio ${data.aspectRatio} • ${data.characterStyle}`;
+            const validationBadge = document.getElementById('metaBadgeValidation');
+            if (validationBadge) {
+                const warnings = Array.isArray(data.validation?.warnings) ? data.validation.warnings : [];
+                if (data.validation) {
+                    validationBadge.textContent = warnings.length
+                        ? `Validasi: ${warnings.length} catatan`
+                        : 'Validasi: OK';
+                    validationBadge.title = warnings.length
+                        ? warnings.join('\n')
+                        : 'Urutan scene, lokasi, pemeran, waktu, dialog, dan aksi lolos validasi.';
+                    validationBadge.className = warnings.length
+                        ? 'max-w-full px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 break-words'
+                        : 'max-w-full px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 break-words';
+                    validationBadge.classList.remove('hidden');
+                } else {
+                    validationBadge.classList.add('hidden');
+                }
+            }
             document.getElementById('movieTitleDisplay').textContent = data.title;
             document.getElementById('movieSynopsisDisplay').textContent = data.synopsis;
 
