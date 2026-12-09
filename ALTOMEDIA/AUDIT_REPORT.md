@@ -1,4 +1,4 @@
-# Audit Report — ALTOPRO 1.0.24 (25)
+# Audit Report — ALTOPRO 1.0.25 (26)
 
 Tanggal audit: 2026-12-09
 Cakupan: source Android/WebView, manifest, signing, dependency, HTML/JS, UI, dan paket rilis.
@@ -13,28 +13,30 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 | --- | --- | --- |
 | Kritis | `ALTOMEDIA.jks` dan `keystore.properties` pernah dilacak di repo publik | Key lama dianggap compromised; key baru dibuat di luar repo; file dihapus dari index. **Belum di-push**, jadi riwayat remote masih memuat key lama. |
 | Tinggi | Penjualan paket API key Grok Premium via WhatsApp | **Belum diperbaiki**; perlu keputusan produk/kebijakan (Play Billing, hapus alur, atau pengecualian). |
-| Sedang | Izin baca media/notifikasi diminta di awal | Dihapus; hanya INTERNET + WRITE/READ maxSdk 28. |
-| Sedang | Firebase Analytics native membawa AD_ID dan pelacakan | Dependency dihapus; AD_ID hilang; APK mengecil. |
+| Sedang | Izin baca media/notifikasi diminta di awal | Dihapus; izin aplikasi tinggal INTERNET + WRITE/READ maxSdk 28, ditambah izin AdMob. |
+| Sedang | Firebase Analytics native membawa AD_ID dan pelacakan | Dependency dihapus; AD_ID sekarang hanya dari Google AdMob untuk iklan. |
 | Sedang | Backup cloud dapat menyalin data proyek | `allowBackup=false`, `dataExtractionRules`, `fullBackupContent=false`. |
 | Sedang | Tidak ada penghapusan akun untuk kebijakan Play | Ditambahkan **Hapus Akun & Data**; menghapus proyek cloud/lokal, chat, pengaturan, akun Firebase. |
 | Sedang | Tidak ada jalur laporan konten AI | Ditambahkan **Laporkan Konten AI** di Disclaimer. |
 | Sedang | WebView membuka http/https eksternal di dalam WebView | Navigasi eksternal sekarang dibuka di browser; bridge tetap dibatasi ke origin aplikasi. |
 | Rendah | Path aset bisa mengandung `..` | Ditolak dengan 404. |
-| Rendah | Fallback versi di HTML masih 1.0.23 | Diubah ke 1.0.24. |
+| Rendah | Fallback versi di HTML masih 1.0.23 | Diubah ke 1.0.25. |
 | Rendah | Ikon monochrome belum ada | Ditambahkan untuk Android 13+. |
 | Rendah | Warning dependency/kotlin metadata | Tidak memblokir build; dependency dapat diperbarui terpisah. |
+| Sedang | Iklan AdMob ditambahkan | Banner native + rewarded ad; generate tetap berjalan jika iklan gagal/timeout. |
 
 ## Verifikasi
 
 - `./gradlew clean assembleRelease bundleRelease lintRelease`: **BUILD SUCCESSFUL**.
 - Lint: **0 error**; warning hanya dependency update, `setJavaScriptEnabled`, dan monochrome v26.
-- APK: `versionCode 25`, `versionName 1.0.24`, targetSdk 36.
+- APK: `versionCode 26`, `versionName 1.0.25`, targetSdk 36.
 - APK signature: v2 valid; SHA-256 sertifikat `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2`.
 - AAB: `jarsigner -verify` exit 0; berisi manifest, dex, dan `base/assets/index.html`.
-- Izin final: `INTERNET`, `WRITE_EXTERNAL_STORAGE` (maxSdk 28), `READ_EXTERNAL_STORAGE` (maxSdk 28, implisit).
+- Izin final: `INTERNET`, `WRITE_EXTERNAL_STORAGE`/`READ_EXTERNAL_STORAGE` (maxSdk 28), ditambah izin Google AdMob (`ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_*`, `WAKE_LOCK`, `FOREGROUND_SERVICE`).
 - Tidak ada `.jks`, `keystore.properties`, `apikeys.properties`, atau `local.properties` di APK/AAB.
 - JS: semua blok script lolos `node --check`.
 - UI: Puppeteer menguji modal pengaturan, Tentang/Privasi/Disclaimer, rating, WhatsApp, chat, kunci API tidak tersimpan, penghapusan data lokal, dan tidak ada nomor admin yang terlihat di DOM. Hasil `ok: true`, tanpa page error.
+- Reward ad fallback diuji di browser: bridge tidak tersedia, unavailable, rewarded, dan dismissed semuanya menyelesaikan promise; generate tetap berjalan saat iklan unavailable.
 
 ## Batas pengujian
 

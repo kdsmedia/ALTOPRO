@@ -27,8 +27,8 @@ android {
         applicationId 'com.altomedia.cineprompt'
         minSdk 24
         targetSdk 36
-        versionCode 25
-        versionName '1.0.24'
+        versionCode 26
+        versionName '1.0.25'
         buildConfigField "String", "DEFAULT_SCRIPT_API_KEY", "\"${escapedDefaultScriptApiKey}\""
     }
 
@@ -76,6 +76,7 @@ android {
 }
 
 dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.0'

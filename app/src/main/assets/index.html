@@ -1110,10 +1110,11 @@
                         <li>API key yang Anda isi disimpan di memori sesi aplikasi, tidak ditulis ke localStorage, dan dipakai untuk memanggil layanan AI terkait. Isi ulang setelah aplikasi ditutup.</li>
                         <li>Proyek dan riwayat chat disimpan secara lokal di perangkat. Jika Anda login dengan Google, proyek dapat disinkronkan ke Firebase.</li>
                         <li>Prompt, lampiran, dan hasil generasi dikirim ke penyedia AI yang dipilih, yaitu Google Gemini dan/atau xAI Grok.</li>
+                        <li>Aplikasi menampilkan iklan melalui Google AdMob. AdMob dapat memproses ID perangkat, data penggunaan, dan data diagnostik untuk menayangkan serta mengukur iklan.</li>
                         <li>Aplikasi tidak menjual data pribadi dan tidak meminta data pembayaran di dalam aplikasi.</li>
                     </ul>
                     <p><strong class="text-white">Izin perangkat.</strong> Akses file atau foto hanya dipakai saat Anda melampirkan atau mengunduh berkas.</p>
-                    <p><strong class="text-white">Pihak ketiga.</strong> Layanan yang dapat terlibat: Google Gemini, xAI Grok, Firebase, dan Google Play. Penggunaan layanan tersebut mengikuti kebijakan masing-masing penyedia.</p>
+                    <p><strong class="text-white">Pihak ketiga.</strong> Layanan yang dapat terlibat: Google Gemini, xAI Grok, Firebase, Google AdMob, dan Google Play. Penggunaan layanan tersebut mengikuti kebijakan masing-masing penyedia.</p>
                     <p><strong class="text-white">Kontak.</strong> Pertanyaan tentang privasi dapat disampaikan melalui tombol <strong>Kontak Admin via WhatsApp</strong> di pengaturan.</p>
                     <button type="button" onclick="confirmDeleteAccount()" class="w-full px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
                         Hapus Akun & Data
@@ -1140,7 +1141,52 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.24';
+            return match ? match[1] : '1.0.25';
+        }
+
+        const rewardAdWaiters = new Map();
+        window.onAltoRewardAdResult = function (requestId, status) {
+            const waiter = rewardAdWaiters.get(requestId);
+            if (!waiter) return;
+            if (status === 'shown') {
+                waiter.onShown();
+                return;
+            }
+            rewardAdWaiters.delete(requestId);
+            waiter.resolve(status);
+        };
+
+        function requestRewardedAd() {
+            return new Promise(resolve => {
+                if (!window.AltoNative || typeof window.AltoNative.showRewardedAd !== 'function') {
+                    resolve('unavailable');
+                    return;
+                }
+                const requestId = 'reward_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+                let timer = null;
+                const waiter = {
+                    onShown: () => {
+                        if (timer) {
+                            clearTimeout(timer);
+                            timer = null;
+                        }
+                    },
+                    resolve: status => resolve(status)
+                };
+                rewardAdWaiters.set(requestId, waiter);
+                timer = setTimeout(() => {
+                    if (rewardAdWaiters.delete(requestId)) {
+                        waiter.resolve('timeout');
+                    }
+                }, 8000);
+                try {
+                    window.AltoNative.showRewardedAd(requestId);
+                } catch (error) {
+                    if (rewardAdWaiters.delete(requestId)) {
+                        waiter.resolve('unavailable');
+                    }
+                }
+            });
         }
 
         function toggleAppInfoModal(open) {
@@ -2505,7 +2551,7 @@
             return { ok: errors.length === 0, errors, warnings, checkedScenes: list.length };
         }
 
-        async function generateMovieScenes() {
+        async function generateMovieScenes(showAd = true) {
             const genBtn = document.getElementById('generateBtn');
             if (genBtn?.disabled) return;
             const rawStory = (document.getElementById('storyInput')?.value || '').trim();
@@ -2513,6 +2559,15 @@
                 showToast('Silakan tulis ide cerita atau sinopsis film terlebih dahulu.', 'warning');
                 document.getElementById('storyInput')?.focus();
                 return;
+            }
+
+            if (genBtn) genBtn.disabled = true;
+            try {
+                if (showAd) await requestRewardedAd();
+            } catch (error) {
+                console.warn('Reward ad unavailable', error);
+            } finally {
+                if (genBtn) genBtn.disabled = false;
             }
 
             const safeStory = sanitizeForAISafety(rawStory);
@@ -4525,7 +4580,7 @@ ACTIONS:
                     const generateBtn = document.getElementById('generateBtn');
                     if (generateBtn?.disabled) return '⚠️ Generator naskah sedang berjalan.';
                     if (typeof generateMovieScenes !== 'function') return '⚠️ Generator naskah tidak tersedia.';
-                    generateMovieScenes();
+                    generateMovieScenes(false);
                     return '✅ Generator naskah dijalankan. Tutup chat untuk melihat progres.';
                 }
                 case 'generate_scene_image': {

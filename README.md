@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.24 / 25 |
+| Version name / code | 1.0.25 / 26 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/ALTOPRO-1.0.24-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.25-release.apk`.
 
 > **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
 > masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
@@ -33,6 +33,21 @@ APK release bertanda tangan: `dist/ALTOPRO-1.0.24-release.apk`.
   `READ_EXTERNAL_STORAGE` dengan `maxSdkVersion=28` untuk perangkat lama.
 - Tidak ada izin baca media modern atau notifikasi. Pemilih file memakai sistem
   `ACTION_GET_CONTENT`, sehingga akses foto diberikan per file oleh pengguna.
+- Google AdMob dapat menambahkan `ACCESS_NETWORK_STATE` dan `AD_ID` lewat
+  manifest merger untuk penayangan dan pengukuran iklan.
+
+## Iklan (Google AdMob)
+
+- **App ID:** `ca-app-pub-6881903056221433~7371285481`
+- **Banner:** `ca-app-pub-6881903056221433/3641417320`, native `AdView` di bawah
+  WebView. Banner disembunyikan otomatis jika gagal dimuat, sehingga tidak
+  menyisakan ruang kosong.
+- **Rewarded:** `ca-app-pub-6881903056221433/2913165729`, diminta saat tombol
+  **HASILKAN NASKAH** ditekan. Generate tetap berjalan normal jika iklan gagal,
+  timeout, atau ditutup.
+- Build debug memakai unit tes Google; build release memakai unit produksi.
+- Play Console **Data safety** harus mendeklarasikan Advertising ID/device ID
+  dan data penggunaan yang diproses AdMob.
 
 ## Dua API Key & Pemilihan Mesin
 
@@ -138,7 +153,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/ALTOPRO-1.0.24-release.apk     # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.0.25-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -163,7 +178,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.24-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.25-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
@@ -189,7 +204,8 @@ keyPassword=<password aman>
 - Firebase Auth/Firestore dikonfigurasi dari `app/google-services.json`
   (project `cineprompt-8a29c`, package `com.altomedia.cineprompt`) melalui
   plugin `com.google.gms.google-services` 4.6.0. Firebase Analytics native
-  tidak dipakai, sehingga tidak ada izin AD_ID atau pelacakan iklan.
+  tidak dipakai. Advertising ID/AD_ID sekarang hanya dipakai Google AdMob untuk
+  penayangan dan pengukuran iklan.
 - Login Google di aplikasi Android memakai Credential Manager native dengan
   web client ID dari `google-services.json`. ID token diteruskan ke Firebase
   JS Auth melalui `signInWithCredential`. Bila muncul error developer, daftarkan

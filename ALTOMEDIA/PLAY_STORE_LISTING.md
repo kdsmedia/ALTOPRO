@@ -2,10 +2,10 @@
 
 ## Status paket
 
-- Versi: **1.0.24** (versionCode **25**)
+- Versi: **1.0.25** (versionCode **26**)
 - Package: `com.altomedia.cineprompt`
-- Artifact utama: `ALTOPRO-1.0.24-release.aab`
-- APK uji: `ALTOPRO-1.0.24-release.apk`
+- Artifact utama: `ALTOPRO-1.0.25-release.aab`
+- APK uji: `ALTOPRO-1.0.25-release.apk`
 - Min SDK: 24 (Android 7.0)
 - Target SDK: 36 (Android 16)
 - Upload key: `ALTOPRO-upload.jks` (alias `altopro-upload`, di luar repo)
@@ -29,8 +29,9 @@
 | Situs web | `[ISI URL SITUS, OPSIONAL]` |
 | Kebijakan privasi | `[ISI URL PUBLIK privacy.html]` |
 | Hapus akun | `[ISI URL PUBLIK delete-account.html]` |
-| Ads | Tidak ada iklan |
+| Ads | **Ya** — banner AdMob + rewarded AdMob |
 | Pembelian dalam aplikasi | Tidak memakai Google Play Billing (lihat blocker) |
+| Advertising ID | **Ya**, dipakai Google AdMob |
 
 ## Deskripsi lengkap
 
@@ -51,6 +52,7 @@ Catatan:
 • Anda bertanggung jawab atas konten yang dimasukkan dan digunakan.
 • Aplikasi memerlukan koneksi internet dan layanan pihak ketiga (Google Gemini, xAI Grok, Firebase).
 • Login Google bersifat opsional. Tanpa login, proyek disimpan lokal di perangkat.
+• Aplikasi menampilkan iklan melalui Google AdMob; iklan dapat dilewati/ditutup dan fitur generate tetap berjalan.
 • Gunakan tombol Laporkan Konten AI di dalam Disclaimer untuk melaporkan konten yang tidak pantas.
 ```
 
@@ -67,18 +69,18 @@ Catatan:
 | Screenshot 4 | `screenshots/phone-04-about-modal.png` | 1170×2532 | Modal Tentang |
 | Screenshot 5 | `screenshots/phone-05-chat.png` | 1170×2532 | Chat ALTO |
 
-Screenshot diambil dari build 1.0.24. Jika UI berubah, ambil ulang agar sama dengan build yang diunggah.
+Screenshot diambil dari build 1.0.25. Jika UI berubah, ambil ulang agar sama dengan build yang diunggah.
 
 ## Data safety — jawaban yang disarankan
 
-Jawab sesuai perilaku aktual build. Build 1.0.24:
+Jawab sesuai perilaku aktual build. Build 1.0.25:
 
 - **Mengumpulkan data?** Ya.
 - **Membagikan data?** Ya, untuk memproses permintaan pengguna ke penyedia AI dan menyimpan proyek cloud.
 - **Enkripsi saat transit?** Ya (HTTPS).
 - **Penghapusan data?** Ya, tersedia di aplikasi dan melalui tautan `delete-account.html`.
-- **Advertising ID / analytics?** Tidak. Firebase Analytics native sudah dihapus.
-- **Iklan?** Tidak.
+- **Advertising ID / analytics?** Ya untuk Advertising ID/device ID melalui Google AdMob. Tidak memakai Firebase Analytics native.
+- **Iklan?** Ya: banner dan rewarded ad Google AdMob.
 
 | Tipe data | Dikumpulkan | Dibagikan | Opsional | Tujuan |
 | --- | --- | --- | --- | --- |
@@ -88,8 +90,9 @@ Jawab sesuai perilaku aktual build. Build 1.0.24:
 | Foto/video | Ya, jika dilampirkan | Ya, ke Gemini/xAI | Ya | Fungsi aplikasi |
 | File/dokumen | Ya, jika dilampirkan | Ya, ke Gemini/xAI | Ya | Fungsi aplikasi |
 | Konten buatan pengguna (naskah, prompt, chat) | Ya | Ya, ke Gemini/xAI/Firebase | Ya | Fungsi aplikasi |
-| Riwayat pencarian/aplikasi | Tidak memakai analytics | Tidak | — | — |
-| ID perangkat/iklan | Tidak memakai Advertising ID | Tidak | — | — |
+| Riwayat pencarian/aplikasi | Ya, interaksi iklan | Ya, ke Google AdMob | Ya | Iklan |
+| ID perangkat/iklan | Ya, Advertising ID/device ID | Ya, ke Google AdMob | Ya | Iklan dan pengukuran |
+| Diagnostik | Ya, metadata iklan | Ya, ke Google AdMob | Ya | Iklan dan keamanan |
 
 Catatan: data yang dikirim ke Gemini/xAI tunduk pada kebijakan retensi masing-masing penyedia. Jangan menyatakan data dihapus dari pihak ketiga jika penyedia menyimpannya sesuai kebijakan mereka.
 
@@ -103,7 +106,7 @@ Catatan: data yang dikirim ke Gemini/xAI tunduk pada kebijakan retensi masing-ma
 ## App content — deklarasi
 
 - **Privacy policy:** isi URL publik dari `privacy.html`.
-- **Ads:** Tidak.
+- **Ads:** Ya. Deklarasikan banner dan rewarded AdMob.
 - **App access:** Tidak ada login wajib. Login Google hanya untuk sinkronisasi cloud.
 - **Content rating:** selesaikan kuesioner; sediakan alasan untuk UGC/AI.
 - **Target audience:** 13+; bukan aplikasi anak.
@@ -114,7 +117,7 @@ Catatan: data yang dikirim ke Gemini/xAI tunduk pada kebijakan retensi masing-ma
 - **AI-generated content:** Ya. Jelaskan bahwa aplikasi menghasilkan naskah/gambar/video AI, ada disclaimer, dan tombol Laporkan Konten AI.
 - **Account deletion:** Ya. Tautkan `delete-account.html` dan jelaskan alur di aplikasi.
 - **Data safety:** isi sesuai tabel di atas.
-- **Advertising ID:** Tidak.
+- **Advertising ID:** Ya, untuk Google AdMob.
 
 ## Checklist sebelum menekan Submit
 
@@ -122,8 +125,8 @@ Catatan: data yang dikirim ke Gemini/xAI tunduk pada kebijakan retensi masing-ma
 - [ ] Host `privacy.html` dan `delete-account.html` di URL HTTPS publik.
 - [ ] Selesaikan keputusan pembelian API key (Play Billing / hapus / pengecualian).
 - [ ] Upload AAB ke track Internal testing; instal dari Play dan uji login, render, simpan, unduh, hapus akun.
-- [ ] Pastikan versi di Play Console = 1.0.24 (25).
+- [ ] Pastikan versi di Play Console = 1.0.25 (26).
 - [ ] Upload screenshot dan feature graphic di atas.
 - [ ] Isi data safety dan content rating.
-- [ ] Tinjau kebijakan AI-generated content dan UGC.
+- [ ] Tinjau kebijakan AI-generated content, UGC, dan rewarded ads AdMob.
 - [ ] Jangan unggah keystore/password ke Play Console atau repo.

@@ -1,4 +1,4 @@
-# Release Notes — ALTOPRO 1.0.24 (25)
+# Release Notes — ALTOPRO 1.0.25 (26)
 
 ## Ringkasan
 
@@ -10,14 +10,15 @@ Rilis audit dan kesiapan Play Store. Fokus: keamanan signing, izin minimum, priv
 - **Repo hygiene:** `ALTOMEDIA.jks`, `keystore.properties`, dan file kredensial lain dikeluarkan dari tracking; contoh file disediakan.
 - **Izin minimum:** hanya `INTERNET` dan `WRITE_EXTERNAL_STORAGE` (maks. Android 9). Izin baca media dan notifikasi dihapus.
 - **Backup:** `allowBackup=false`, `dataExtractionRules`, dan `fullBackupContent=false`; data tidak ikut cloud backup/transfer.
-- **Privasi:** Firebase Analytics native dan Advertising ID dihapus. APK lebih kecil dan tidak memuat izin AD_ID.
+- **Privasi:** Firebase Analytics native dihapus. Advertising ID/AD_ID sekarang hanya dipakai Google AdMob untuk iklan banner/rewarded.
 - **Akun:** tombol **Hapus Akun & Data** di Kebijakan Privasi; menghapus proyek cloud, data lokal, riwayat chat, pengaturan, dan akun Firebase.
 - **Konten AI:** tombol **Laporkan Konten AI** di Disclaimer.
 - **Tentang & Bantuan:** Tentang Aplikasi, Kebijakan Privasi, Disclaimer, Beri Rating, dan Kontak Admin via WhatsApp.
 - **Ikon:** monochrome adaptive icon untuk Android 13+.
+- **Iklan:** banner AdMob native di bawah WebView; rewarded ad pada tombol HASILKAN NASKAH. Generate tetap berjalan jika iklan gagal/timeout.
 - **WebView:** navigasi http/https di luar origin aplikasi dibuka di browser, bukan di WebView; path aset menolak `..`.
 - **Dokumentasi:** README, panduan upload, store listing, data safety, privacy policy, dan halaman hapus akun.
-- **Versi:** 1.0.24 / 25.
+- **Versi:** 1.0.25 / 26.
 
 ## Verifikasi build
 

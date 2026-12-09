@@ -15,9 +15,10 @@ Kontak privasi: gunakan tombol **Kontak Admin via WhatsApp** di dalam aplikasi a
 - **Konten pengguna.** Ide cerita, prompt, naskah, data karakter/lokasi, gambar, video, lampiran, dan riwayat chat yang Anda buat atau masukkan.
 - **Proyek.** Data proyek disimpan secara lokal di perangkat. Jika Anda login dengan Google, proyek dapat disinkronkan ke Firebase.
 - **API key.** API key Gemini/Grok yang Anda isi disimpan di memori sesi aplikasi, tidak ditulis ke localStorage, dan dipakai untuk memanggil layanan AI terkait. Isi ulang setelah aplikasi ditutup.
-- **Data teknis.** Koneksi ke layanan AI, Firebase, dan Google Play dapat memproses alamat IP serta metadata permintaan sesuai kebijakan penyedia masing-masing.
+- **Data teknis.** Koneksi ke layanan AI, Firebase, Google AdMob, dan Google Play dapat memproses alamat IP, ID perangkat, Advertising ID, serta metadata permintaan sesuai kebijakan penyedia masing-masing.
+- **Iklan.** Aplikasi menampilkan banner dan rewarded ad melalui Google AdMob. AdMob dapat memproses ID perangkat/iklan, data penggunaan, dan diagnostik untuk menayangkan serta mengukur iklan.
 
-Aplikasi tidak memakai Firebase Analytics native, tidak menampilkan iklan, dan tidak meminta Advertising ID.
+Aplikasi tidak memakai Firebase Analytics native.
 
 ## 3. Tujuan pemrosesan
 
@@ -43,9 +44,10 @@ Data dapat diproses oleh:
 - **Google Gemini** untuk pembuatan naskah/gambar/video;
 - **xAI Grok** jika Anda memilih mesin Grok;
 - **Firebase/Google** untuk autentikasi dan penyimpanan proyek cloud;
+- **Google AdMob** untuk penayangan dan pengukuran iklan;
 - **Google Play** untuk distribusi aplikasi.
 
-Pemrosesan oleh pihak ketiga mengikuti kebijakan privasi masing-masing penyedia. Kami tidak menjual data pribadi.
+Pemrosesan oleh pihak ketiga mengikuti kebijakan privasi masing-masing penyedia. Kebijakan iklan Google tersedia di https://policies.google.com/technologies/ads. Kami tidak menjual data pribadi.
 
 ## 6. Keamanan
 
