@@ -1,4 +1,4 @@
-# Audit Report — ALTOPRO 1.0.31 (32)
+# Audit Report — ALTOPRO 1.0.32 (33)
 
 Tanggal audit: 2026-12-09
 Cakupan: source Android/WebView, manifest, signing, dependency, HTML/JS, UI, dan paket rilis.
@@ -20,7 +20,7 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 | Sedang | Tidak ada jalur laporan konten AI | Ditambahkan **Laporkan Konten AI** di Disclaimer. |
 | Sedang | WebView membuka http/https eksternal di dalam WebView | Navigasi eksternal sekarang dibuka di browser; bridge tetap dibatasi ke origin aplikasi. |
 | Rendah | Path aset bisa mengandung `..` | Ditolak dengan 404. |
-| Rendah | Fallback versi di HTML masih 1.0.23 | Diubah ke 1.0.31. |
+| Rendah | Fallback versi di HTML masih 1.0.23 | Diubah ke 1.0.32. |
 | Rendah | Ikon monochrome belum ada | Ditambahkan untuk Android 13+. |
 | Rendah | Warning dependency/kotlin metadata | Tidak memblokir build; dependency dapat diperbarui terpisah. |
 | Sedang | Iklan AdMob ditambahkan | Banner native + rewarded ad; generate tetap berjalan jika iklan gagal/timeout. |
@@ -29,12 +29,12 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 
 - `./gradlew clean assembleRelease bundleRelease lintRelease`: **BUILD SUCCESSFUL**.
 - Lint: **0 error**; warning hanya dependency update, `setJavaScriptEnabled`, dan monochrome v26.
-- APK: `versionCode 32`, `versionName 1.0.31`, targetSdk 36.
+- APK: `versionCode 33`, `versionName 1.0.32`, targetSdk 36.
 - APK signature: v2 valid; SHA-256 sertifikat `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2`.
 - AAB: `jarsigner -verify` exit 0; berisi manifest, dex, dan `base/assets/index.html`.
 - Ekspresi pemeran: `test_expression.js` lulus; fallback mengisi `expression`/`bodyLanguage` dari dialog dan aksi, prompt Grok/Gemini yang ditangkap memuat ekspresi + dialog, dan kartu scene menampilkan panel **Ekspresi & Performa**.
-- AAB 1.0.31 memuat `performanceDirection`, `bodyLanguage`, `buildScenePerformancePrompt`, `buildVideoTimeline`, dan `buildSceneVideoPrompt` di `base/assets/index.html`.
-- Video: `test_video_prompt.js` dan `test_video_qc.js` lulus; 8 baris dialog tetap berada di bawah 9,6 detik, prompt dibatasi 5.200 karakter, scene hening menghasilkan 3 beat, video rusak ditolak, video hitam ditolak QC, dan video bergerak lolos QC.
+- AAB 1.0.32 memuat `performanceDirection`, `bodyLanguage`, `buildScenePerformancePrompt`, `buildVideoTimeline`, dan `buildSceneVideoPrompt` di `base/assets/index.html`.
+- Video: `test_video_prompt.js` dan `test_video_qc.js` lulus; 8 baris dialog tetap berada di bawah 9,6 detik, prompt dibatasi 5.200 karakter, scene hening menghasilkan 3 beat, prompt memuat first-frame lock + gerakan kamera, video rusak ditolak, video hitam ditolak QC, dan video bergerak lolos QC.
 - Izin final: `INTERNET`, `WRITE_EXTERNAL_STORAGE`/`READ_EXTERNAL_STORAGE` (maxSdk 28), ditambah izin Google AdMob (`ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_*`, `WAKE_LOCK`, `FOREGROUND_SERVICE`).
 - Tidak ada `.jks`, `keystore.properties`, `apikeys.properties`, atau `local.properties` di APK/AAB.
 - JS: semua blok script lolos `node --check`.

@@ -1148,7 +1148,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.31';
+            return match ? match[1] : '1.0.32';
         }
 
         const rewardAdWaiters = new Map();
@@ -2032,7 +2032,10 @@
         const MAX_VIDEO_PROMPT_CHARS = 5200;
         function splitActionIntoBeats(text, count) {
             const sentences = (String(text || '').match(/[^.!?]+[.!?]*/g) || []).map(part => part.trim()).filter(Boolean);
-            if (sentences.length >= count) return sentences.slice(0, count);
+            if (sentences.length >= count) {
+                if (sentences.length === count) return sentences;
+                return [...sentences.slice(0, count - 1), sentences.slice(count - 1).join(' ')];
+            }
             const words = String(text || '').trim().split(/\s+/).filter(Boolean);
             if (!words.length) return ['Establish the scene and hold the emotional tone.'];
             const chunks = [];
@@ -2109,13 +2112,23 @@
         function trimPromptSentence(text) {
             return String(text || '').trim().replace(/[.!?]+$/, '');
         }
+        function inferCameraMovement(scene) {
+            const text = `${scene?.cameraShot || ''} ${scene?.shotCategory || ''}`.toLowerCase();
+            if (/close|detail|macro/.test(text)) return 'slow push-in with minimal shake';
+            if (/wide|establish|extreme/.test(text)) return 'slow dolly-in or gentle lateral drift';
+            if (/track|follow/.test(text)) return 'smooth tracking move that keeps the subject centered';
+            if (/low angle|high angle|tilt/.test(text)) return 'slow tilt with a stable horizon';
+            return 'subtle handheld drift with stable framing';
+        }
         function buildSceneVideoPrompt(scene, options = {}) {
             const lockText = [scene?.characterLock, scene?.propLock, scene?.locationLock].filter(Boolean).join(' | ');
             const styleText = String(scene?.videoPrompt || '').trim();
             const sections = {
                 shot: 'ONE CONTINUOUS 10-SECOND CINEMATIC SHOT. NO CUTS, NO TRANSITIONS, NO SPLIT SCREEN.',
                 scene: `SCENE ${String(scene?.sceneNumber || '').padStart(3, '0')}: ${scene?.locationName || 'Location'} — ${scene?.timeOfDay || 'Time of day'}.`,
+                firstFrame: 'FIRST FRAME LOCK: The opening frame must match the supplied reference image exactly. Start from that face, pose, costume, prop placement, background and lighting, then animate forward without reframing or relighting.',
                 camera: `CAMERA: ${scene?.cameraShot || 'Medium Shot'}${scene?.shotCategory && scene.shotCategory !== scene.cameraShot ? ` / ${scene.shotCategory}` : ''}.`,
+                movement: `CAMERA MOVEMENT: ${inferCameraMovement(scene)}. Keep the horizon and framing stable; no whip pans, no zoom pumping, no crash zooms.`,
                 action: `ACTION: ${sanitizeForAISafety(trimPromptSentence(scene?.actionDescription || 'Hold the scene with natural motion'))}.`,
                 performance: `PERFORMANCE: ${sanitizeForAISafety(trimPromptSentence(buildSceneExpressionPrompt(scene)))}.`,
                 timeline: `DIALOGUE TIMELINE — speak each line at the stated time; mouth, eyes, breathing and body must match the words:\n${sanitizeForAISafety(formatVideoTimeline(scene))}`,
@@ -2124,11 +2137,11 @@
                 rules: 'HARD RULES: Keep the exact same faces, hairstyles, costumes, held props, room architecture and lighting direction. No extra characters. No morphing, no costume changes, no location changes. No text, subtitles, captions, logos or watermarks. Use natural lip movement, eye contact, breathing and micro-expressions that match the dialogue and action.'
             };
             const ordered = options.simplified
-                ? [sections.shot, sections.scene, sections.action, sections.performance, sections.timeline, sections.rules]
-                : [sections.shot, sections.scene, sections.camera, sections.action, sections.performance, sections.timeline, sections.locks, sections.style, sections.rules];
+                ? [sections.shot, sections.scene, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.rules]
+                : [sections.shot, sections.scene, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.locks, sections.style, sections.rules];
             let prompt = ordered.filter(Boolean).join('\n');
             if (prompt.length > MAX_VIDEO_PROMPT_CHARS && !options.simplified) {
-                prompt = [sections.shot, sections.scene, sections.action, sections.performance, sections.timeline, sections.locks, sections.rules].filter(Boolean).join('\n');
+                prompt = [sections.shot, sections.scene, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.locks, sections.rules].filter(Boolean).join('\n');
             }
             return limitVideoPrompt(prompt);
         }
@@ -2360,13 +2373,13 @@
             const cuts = diffs.filter(value => value > 55).length;
             return {
                 ...metadata,
-                ok: sampled >= 2 ? (!black && !frozen) : true,
+                ok: sampled >= 2 ? (!black && !frozen && cuts < 2) : true,
                 analyzed: sampled >= 2,
                 sampled,
                 black,
                 frozen,
                 cuts,
-                reason: black ? 'frame terlalu gelap' : frozen ? 'video tampak beku' : ''
+                reason: black ? 'frame terlalu gelap' : frozen ? 'video tampak beku' : cuts >= 2 ? 'terdeteksi cut' : ''
             };
         }
 
@@ -2422,6 +2435,9 @@
                             const geminiKey = getActiveApiKey();
                             if (!geminiKey) throw new Error('Pengaturan video Gemini belum lengkap.');
                             candidateUrl = await generateGeminiVideoBlob(scene, geminiKey, { simplified: attempt.simplified });
+                        }
+                        if (vidBox) {
+                            vidBox.innerHTML = `<div class="p-5 text-center space-y-2"><div class="w-6 h-6 mx-auto border-2 border-fuchsia-400 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-fuchsia-300 font-semibold">Memeriksa kualitas video...</p></div>`;
                         }
                         const meta = await analyzeVideoQuality(candidateUrl);
                         if (!meta || !meta.ok) {
