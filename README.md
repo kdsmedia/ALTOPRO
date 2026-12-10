@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.29 / 30 |
+| Version name / code | 1.0.30 / 31 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.29-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.30-release.apk`.
 
 > **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
 > masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
@@ -62,6 +62,8 @@ APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.29-release.apk`.
 - Kunci kontinuitas: `characterLock` mengunci wajah/rambut, kostum, dan suara; `propLock` mengunci bentuk/warna/posisi properti sekitar dan yang dipegang; `locationLock` mengunci arsitektur lokasi. `locationChanged` hanya true jika cerita benar-benar pindah lokasi.
 - Dialog disimpan sebagai `dialogueLines` (`speaker`, `line`, `expression`, `bodyLanguage`); validator menolak pembicara yang tidak ada di `charactersPresent` agar dialog tidak tertukar.
 - Ekspresi pemeran: setiap baris dialog wajib punya `expression` dan `bodyLanguage` yang cocok dengan isi kalimat serta aksi. `performanceDirection` menjelaskan busur ekspresi 10 detik; prompt gambar dan video mengirim arahan ini agar mimik, tatapan, napas, dan gestur mengikuti adegan.
+- Timeline video: dialog dibagi ke jendela waktu 10 detik berdasarkan panjang kalimat; prompt video memuat urutan aksi, ekspresi, dan dialog per detik agar model tidak menebak urutan adegan.
+- Validasi video: durasi dan resolusi hasil render diperiksa; jika video tidak valid, aplikasi mencoba ulang dengan prompt ringkas sebelum pindah provider.
 - Prompt gambar dan video ikut mengirim ketiga lock tersebut, ditambah arahan ekspresi per dialog; audit episode memeriksa pelanggaran lock dan ekspresi sebelum validasi akhir.
 - Validasi ketat memeriksa urutan scene, cakupan beat, lokasi, pemeran, waktu, dialog formal, dan aksi/dialog duplikat. Generate berhenti dengan pesan jelas bila hasil AI tidak lolos validasi atau masih memakai fallback.
 - Gambar memakai referensi karakter/lokasi dan `images/edits` Grok; video memakai frame gambar scene sebagai input image-to-video.
@@ -160,7 +162,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.0.29-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.0.30-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -185,7 +187,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.29-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.30-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key

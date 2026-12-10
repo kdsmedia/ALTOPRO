@@ -706,6 +706,7 @@
         let currentThumbnailDataUrl = "";
         let sceneImageStore = {};
         let sceneVideoStore = {};
+        let sceneVideoMetaStore = {};
         let sceneVideoGenerating = {};
         let locationAnchorStore = {};
         let characterAnchorStore = {};
@@ -1147,7 +1148,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.29';
+            return match ? match[1] : '1.0.30';
         }
 
         const rewardAdWaiters = new Map();
@@ -2028,12 +2029,115 @@
             return `${buildSceneExpressionPrompt(scene)} ${dialogueDirections ? `Dialogue performance: ${dialogueDirections}. ` : ''}Characters must visibly speak each line with natural lip movement and emotional timing that matches the words. Do not render subtitles, captions, letters, or on-screen text.`;
         }
 
-        async function generateGrokVideoBlob(scene, grokKey) {
+        const MAX_VIDEO_PROMPT_CHARS = 5200;
+        function splitActionIntoBeats(text, count) {
+            const sentences = (String(text || '').match(/[^.!?]+[.!?]*/g) || []).map(part => part.trim()).filter(Boolean);
+            if (sentences.length >= count) return sentences.slice(0, count);
+            const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+            if (!words.length) return ['Establish the scene and hold the emotional tone.'];
+            const chunks = [];
+            const per = Math.max(1, Math.ceil(words.length / count));
+            for (let i = 0; i < count; i++) {
+                const chunk = words.slice(i * per, (i + 1) * per).join(' ').trim();
+                if (chunk) chunks.push(chunk);
+            }
+            return chunks.length ? chunks : [String(text).trim()];
+        }
+        function estimateSpeechSeconds(line) {
+            const words = String(line || '').trim().split(/\s+/).filter(Boolean).length;
+            return Math.max(1.1, Math.min(4.5, words / 2.6));
+        }
+        function buildVideoTimeline(scene) {
+            const lines = (Array.isArray(scene?.dialogueLines) ? scene.dialogueLines : [])
+                .filter(item => item && item.speaker && item.line);
+            const actionText = String(scene?.actionDescription || '').trim();
+            const leadIn = 0.4;
+            const tail = 0.4;
+            const available = 10 - leadIn - tail;
+            const beats = [];
+            if (lines.length) {
+                const durations = lines.map(item => estimateSpeechSeconds(item.line));
+                const total = durations.reduce((sum, value) => sum + value, 0);
+                const scale = total > available ? available / total : 1;
+                const actionBeats = splitActionIntoBeats(actionText, lines.length);
+                let cursor = leadIn;
+                lines.forEach((item, index) => {
+                    const duration = Math.max(0.8, durations[index] * scale);
+                    const end = Math.min(10 - tail, cursor + duration);
+                    beats.push({
+                        startSecond: Number(cursor.toFixed(2)),
+                        endSecond: Number(end.toFixed(2)),
+                        speaker: item.speaker,
+                        line: item.line,
+                        expression: item.expression || inferExpressionFromText(item.line),
+                        bodyLanguage: item.bodyLanguage || inferBodyLanguageFromText(item.line),
+                        action: actionBeats[index] || actionText
+                    });
+                    cursor = end;
+                });
+            } else {
+                const actionBeats = splitActionIntoBeats(actionText, 3);
+                const duration = available / actionBeats.length;
+                actionBeats.forEach((action, index) => {
+                    beats.push({
+                        startSecond: Number((leadIn + index * duration).toFixed(2)),
+                        endSecond: Number((leadIn + (index + 1) * duration).toFixed(2)),
+                        speaker: '',
+                        line: '',
+                        expression: inferExpressionFromText(action),
+                        bodyLanguage: inferBodyLanguageFromText(action),
+                        action
+                    });
+                });
+            }
+            return { leadIn, tail, beats };
+        }
+        function formatVideoTimeline(scene) {
+            return buildVideoTimeline(scene).beats.map(beat => {
+                const window = `${beat.startSecond.toFixed(1)}s-${beat.endSecond.toFixed(1)}s`;
+                const dialogue = beat.speaker ? `${beat.speaker}: "${beat.line}"` : 'No dialogue';
+                return `[${window}] ${dialogue} | expression: ${beat.expression} | body: ${beat.bodyLanguage} | action: ${beat.action}`;
+            }).join('\n');
+        }
+        function limitVideoPrompt(text, max = MAX_VIDEO_PROMPT_CHARS) {
+            const value = String(text || '').trim();
+            if (value.length <= max) return value;
+            const cut = value.slice(0, max);
+            const lastSpace = cut.lastIndexOf(' ');
+            return `${lastSpace > 0 ? cut.slice(0, lastSpace) : cut}\n[Prompt dipadatkan agar model fokus pada aksi, dialog, dan ekspresi.]`;
+        }
+        function trimPromptSentence(text) {
+            return String(text || '').trim().replace(/[.!?]+$/, '');
+        }
+        function buildSceneVideoPrompt(scene, options = {}) {
+            const lockText = [scene?.characterLock, scene?.propLock, scene?.locationLock].filter(Boolean).join(' | ');
+            const styleText = String(scene?.videoPrompt || '').trim();
+            const sections = {
+                shot: 'ONE CONTINUOUS 10-SECOND CINEMATIC SHOT. NO CUTS, NO TRANSITIONS, NO SPLIT SCREEN.',
+                scene: `SCENE ${String(scene?.sceneNumber || '').padStart(3, '0')}: ${scene?.locationName || 'Location'} — ${scene?.timeOfDay || 'Time of day'}.`,
+                camera: `CAMERA: ${scene?.cameraShot || 'Medium Shot'}${scene?.shotCategory && scene.shotCategory !== scene.cameraShot ? ` / ${scene.shotCategory}` : ''}.`,
+                action: `ACTION: ${sanitizeForAISafety(trimPromptSentence(scene?.actionDescription || 'Hold the scene with natural motion'))}.`,
+                performance: `PERFORMANCE: ${sanitizeForAISafety(trimPromptSentence(buildSceneExpressionPrompt(scene)))}.`,
+                timeline: `DIALOGUE TIMELINE — speak each line at the stated time; mouth, eyes, breathing and body must match the words:\n${sanitizeForAISafety(formatVideoTimeline(scene))}`,
+                locks: `CONTINUITY LOCKS: ${sanitizeForAISafety(trimPromptSentence(lockText || 'Keep the same faces, hair, costumes, props, architecture and lighting as the reference frame'))}.`,
+                style: styleText ? `CINEMATIC STYLE: ${sanitizeForAISafety(trimPromptSentence(styleText))}.` : '',
+                rules: 'HARD RULES: Keep the exact same faces, hairstyles, costumes, held props, room architecture and lighting direction. No extra characters. No morphing, no costume changes, no location changes. No text, subtitles, captions, logos or watermarks. Use natural lip movement, eye contact, breathing and micro-expressions that match the dialogue and action.'
+            };
+            const ordered = options.simplified
+                ? [sections.shot, sections.scene, sections.action, sections.performance, sections.timeline, sections.rules]
+                : [sections.shot, sections.scene, sections.camera, sections.action, sections.performance, sections.timeline, sections.locks, sections.style, sections.rules];
+            let prompt = ordered.filter(Boolean).join('\n');
+            if (prompt.length > MAX_VIDEO_PROMPT_CHARS && !options.simplified) {
+                prompt = [sections.shot, sections.scene, sections.action, sections.performance, sections.timeline, sections.locks, sections.rules].filter(Boolean).join('\n');
+            }
+            return limitVideoPrompt(prompt);
+        }
+
+        async function generateGrokVideoBlob(scene, grokKey, options = {}) {
             const refImg = sceneImageStore[scene.sceneNumber];
-            const lockText = [scene.characterLock, scene.propLock, scene.locationLock].filter(Boolean).join(' | ');
             const videoBody = {
                 model: 'grok-imagine-video-1.5',
-                prompt: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}${sanitizeForAISafety(buildScenePerformancePrompt(scene))} Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
+                prompt: buildSceneVideoPrompt(scene, options),
                 duration: 10,
                 aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
                 resolution: '720p'
@@ -2088,7 +2192,7 @@
             return URL.createObjectURL(blob);
         }
 
-        async function generateGeminiVideoBlob(scene, geminiKey) {
+        async function generateGeminiVideoBlob(scene, geminiKey, options = {}) {
             const modelId = selectedVeoModel || 'gemini-omni-1.2-flash';
             const inputParts = [];
             const refImg = sceneImageStore[scene.sceneNumber];
@@ -2099,10 +2203,9 @@
                     mime_type: refImg.mimeType || 'image/jpeg'
                 });
             }
-            const lockText = [scene.characterLock, scene.propLock, scene.locationLock].filter(Boolean).join(' | ');
             inputParts.push({
                 type: 'text',
-                text: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}${sanitizeForAISafety(buildScenePerformancePrompt(scene))} Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
+                text: buildSceneVideoPrompt(scene, options)
             });
             const requestBody = {
                 model: modelId,
@@ -2144,6 +2247,31 @@
             return URL.createObjectURL(new Blob([byteArray], { type: videoMime }));
         }
 
+        function probeVideoMetadata(url) {
+            return new Promise(resolve => {
+                const video = document.createElement('video');
+                let settled = false;
+                const finish = meta => {
+                    if (settled) return;
+                    settled = true;
+                    video.removeAttribute('src');
+                    video.load();
+                    resolve(meta);
+                };
+                video.preload = 'metadata';
+                video.muted = true;
+                video.playsInline = true;
+                video.onloadedmetadata = () => finish({
+                    duration: Number(video.duration),
+                    width: Number(video.videoWidth) || 0,
+                    height: Number(video.videoHeight) || 0
+                });
+                video.onerror = () => finish(null);
+                setTimeout(() => finish(null), 10000);
+                video.src = url;
+            });
+        }
+
         async function generateSceneVideo(sceneNumber) {
             if (!currentGeneratedData) return;
             if (sceneVideoGenerating[sceneNumber]) return;
@@ -2167,33 +2295,50 @@
                 const preferred = resolveMediaProvider('video');
                 const alternate = preferred === 'grok' ? 'gemini' : 'grok';
                 const alternateReady = alternate === 'grok' ? Boolean(getActiveGrokKey()) : Boolean(getActiveApiKey());
-                const attempts = alternateReady ? [preferred, alternate] : [preferred];
+                const providers = alternateReady ? [preferred, alternate] : [preferred];
+                const attempts = providers.flatMap(provider => [
+                    { provider, simplified: false },
+                    { provider, simplified: true }
+                ]);
                 let videoBlobUrl = '';
+                let videoMeta = null;
                 let lastError = null;
 
-                for (const provider of attempts) {
+                for (const attempt of attempts) {
                     try {
-                        if (provider === 'grok') {
+                        let candidateUrl = '';
+                        if (attempt.provider === 'grok') {
                             const grokKey = getActiveGrokKey();
                             if (!grokKey) throw new Error('Pengaturan video Grok belum lengkap.');
-                            videoBlobUrl = await generateGrokVideoBlob(scene, grokKey);
+                            candidateUrl = await generateGrokVideoBlob(scene, grokKey, { simplified: attempt.simplified });
                         } else {
                             const geminiKey = getActiveApiKey();
                             if (!geminiKey) throw new Error('Pengaturan video Gemini belum lengkap.');
-                            videoBlobUrl = await generateGeminiVideoBlob(scene, geminiKey);
+                            candidateUrl = await generateGeminiVideoBlob(scene, geminiKey, { simplified: attempt.simplified });
                         }
+                        const meta = await probeVideoMetadata(candidateUrl);
+                        if (!meta || !Number.isFinite(meta.duration) || meta.duration < 2) {
+                            URL.revokeObjectURL(candidateUrl);
+                            throw new Error('Video hasil render tidak valid atau kurang dari 2 detik.');
+                        }
+                        videoBlobUrl = candidateUrl;
+                        videoMeta = meta;
                         break;
                     } catch (err) {
                         lastError = err;
-                        console.warn(`[CinePrompt] Video ${provider} gagal, mencoba provider lain bila tersedia.`, err?.message || err);
+                        console.warn(`[CinePrompt] Video ${attempt.provider}${attempt.simplified ? ' (prompt ringkas)' : ''} gagal, mencoba opsi berikutnya.`, err?.message || err);
                     }
                 }
 
                 if (!videoBlobUrl) throw lastError || new Error('Gagal membuat video.');
 
                 sceneVideoStore[sceneNumber] = videoBlobUrl;
+                sceneVideoMetaStore[sceneNumber] = videoMeta;
                 if (vidBox) {
-                    vidBox.innerHTML = `<video src="${videoBlobUrl}" controls autoplay loop class="w-full max-h-[380px] rounded-xl bg-black"></video>`;
+                    const metaText = videoMeta
+                        ? `<p class="mt-2 text-[11px] text-purple-300">${videoMeta.duration.toFixed(1)} detik${videoMeta.width ? ` • ${videoMeta.width}×${videoMeta.height}` : ''}</p>`
+                        : '';
+                    vidBox.innerHTML = `<div class="w-full"><video src="${videoBlobUrl}" controls autoplay loop class="w-full max-h-[380px] rounded-xl bg-black"></video>${metaText}</div>`;
                 }
                 showToast(`Video Scene ${String(sceneNumber).padStart(3, '0')} selesai dirender!`, 'success');
             } catch (err) {
@@ -3090,6 +3235,7 @@ Kembalikan HANYA JSON dengan bentuk:
 
             sceneImageStore = {};
             sceneVideoStore = {};
+            sceneVideoMetaStore = {};
             sceneVideoGenerating = {};
             locationAnchorStore = {};
             characterAnchorStore = {};
@@ -3907,6 +4053,17 @@ INSTRUKSI TIAP SCENE:
                                     `).join('')}
                                 </div>
 
+                                <div class="p-3 rounded-xl bg-zinc-950 border border-fuchsia-500/25 space-y-1">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-300">Timeline Video 10 Detik</div>
+                                    ${buildVideoTimeline(sc).beats.map(beat => `
+                                        <p class="text-[11px] text-zinc-400 leading-relaxed break-words">
+                                            <span class="text-fuchsia-200 font-semibold">${beat.startSecond.toFixed(1)}s–${beat.endSecond.toFixed(1)}s</span>
+                                            ${beat.speaker ? `<span class="text-zinc-200">${escapeHtmlText(beat.speaker)}: “${escapeHtmlText(beat.line)}”</span>` : '<span class="text-zinc-500">Tanpa dialog</span>'}
+                                            <span class="text-zinc-500">• ${escapeHtmlText(beat.action)}</span>
+                                        </p>
+                                    `).join('')}
+                                </div>
+
                                 <div class="p-3 rounded-xl bg-zinc-950 border border-amber-500/25 space-y-1">
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Dialog (${data.dialogueLanguage})</div>
                                     <p class="text-zinc-100 font-medium italic break-words whitespace-pre-line">${formatDialogForDisplay(sc.dialog)}</p>
@@ -4343,6 +4500,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             if (!found) return;
             sceneImageStore = {};
             sceneVideoStore = {};
+            sceneVideoMetaStore = {};
             sceneVideoGenerating = {};
             locationAnchorStore = {};
             characterAnchorStore = {};
