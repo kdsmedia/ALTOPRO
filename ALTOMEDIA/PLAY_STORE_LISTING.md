@@ -2,10 +2,10 @@
 
 ## Status paket
 
-- Versi: **1.0.28** (versionCode **29**)
+- Versi: **1.0.29** (versionCode **30**)
 - Package: `com.altomedia.cineprompt`
-- Artifact utama: `ALTOPRO-1.0.28-release.aab`
-- APK uji: `ALTOPRO-1.0.28-release.apk`
+- Artifact utama: `ALTOPRO-1.0.29-release.aab`
+- APK uji: `ALTOPRO-1.0.29-release.apk`
 - Min SDK: 24 (Android 7.0)
 - Target SDK: 36 (Android 16)
 - Upload key: `ALTOPRO-upload.jks` (alias `altopro-upload`, di luar repo)
@@ -43,6 +43,7 @@ Fitur utama:
 • Pilihan mesin Gemini atau Grok untuk naskah, gambar, dan video.
 • Render gambar scene dengan referensi karakter dan lokasi.
 • Render video dari frame gambar scene.
+• Ekspresi dan gestur pemeran mengikuti aksi serta dialog setiap scene.
 • Proyek tersimpan, riwayat chat ALTO, dan sinkronisasi cloud opsional.
 • ALTO, asisten chat yang bisa membantu ide cerita, mengatur genre/durasi, dan menjalankan perintah aplikasi.
 • Pengaturan API key, kebijakan privasi, disclaimer, rating, dan kontak admin di dalam aplikasi.
@@ -69,11 +70,11 @@ Catatan:
 | Screenshot 4 | `screenshots/phone-04-about-modal.png` | 1170×2532 | Modal Tentang |
 | Screenshot 5 | `screenshots/phone-05-chat.png` | 1170×2532 | Chat ALTO |
 
-Screenshot diambil dari build 1.0.28. Jika UI berubah, ambil ulang agar sama dengan build yang diunggah.
+Screenshot diambil dari build 1.0.29. Jika UI berubah, ambil ulang agar sama dengan build yang diunggah.
 
 ## Data safety — jawaban yang disarankan
 
-Jawab sesuai perilaku aktual build. Build 1.0.28:
+Jawab sesuai perilaku aktual build. Build 1.0.29:
 
 - **Mengumpulkan data?** Ya.
 - **Membagikan data?** Ya, untuk memproses permintaan pengguna ke penyedia AI dan menyimpan proyek cloud.
@@ -125,7 +126,7 @@ Catatan: data yang dikirim ke Gemini/xAI tunduk pada kebijakan retensi masing-ma
 - [ ] Host `privacy.html` dan `delete-account.html` di URL HTTPS publik.
 - [ ] Selesaikan keputusan pembelian API key (Play Billing / hapus / pengecualian).
 - [ ] Upload AAB ke track Internal testing; instal dari Play dan uji login, render, simpan, unduh, hapus akun.
-- [ ] Pastikan versi di Play Console = 1.0.28 (29).
+- [ ] Pastikan versi di Play Console = 1.0.29 (30).
 - [ ] Upload screenshot dan feature graphic di atas.
 - [ ] Isi data safety dan content rating.
 - [ ] Tinjau kebijakan AI-generated content, UGC, dan rewarded ads AdMob.

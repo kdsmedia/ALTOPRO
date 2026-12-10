@@ -1147,7 +1147,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.28';
+            return match ? match[1] : '1.0.29';
         }
 
         const rewardAdWaiters = new Map();
@@ -2011,12 +2011,29 @@
             throw lastError || new Error('Gagal membuat gambar.');
         }
 
+        function buildSceneExpressionPrompt(scene) {
+            const lines = Array.isArray(scene?.dialogueLines) ? scene.dialogueLines : [];
+            const direction = String(scene?.performanceDirection || '').trim()
+                || buildFallbackPerformanceDirection(lines, scene?.actionDescription || '');
+            const cues = lines
+                .filter(item => item && item.speaker)
+                .map(item => `${item.speaker}: ${item.expression || inferExpressionFromText(item.line)} (${item.bodyLanguage || inferBodyLanguageFromText(item.line)})`)
+                .join(' | ');
+            return `FACIAL EXPRESSION & BODY LANGUAGE: ${direction}${cues ? ` Per-character expression cues: ${cues}.` : ''} Expressions must match the action, emotional beat, and dialogue; use precise micro-expressions, eye contact, breathing, and natural body language.`;
+        }
+
+        function buildScenePerformancePrompt(scene) {
+            const lines = Array.isArray(scene?.dialogueLines) ? scene.dialogueLines : [];
+            const dialogueDirections = formatPerformanceCues(lines);
+            return `${buildSceneExpressionPrompt(scene)} ${dialogueDirections ? `Dialogue performance: ${dialogueDirections}. ` : ''}Characters must visibly speak each line with natural lip movement and emotional timing that matches the words. Do not render subtitles, captions, letters, or on-screen text.`;
+        }
+
         async function generateGrokVideoBlob(scene, grokKey) {
             const refImg = sceneImageStore[scene.sceneNumber];
             const lockText = [scene.characterLock, scene.propLock, scene.locationLock].filter(Boolean).join(' | ');
             const videoBody = {
                 model: 'grok-imagine-video-1.5',
-                prompt: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
+                prompt: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}${sanitizeForAISafety(buildScenePerformancePrompt(scene))} Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
                 duration: 10,
                 aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
                 resolution: '720p'
@@ -2085,7 +2102,7 @@
             const lockText = [scene.characterLock, scene.propLock, scene.locationLock].filter(Boolean).join(' | ');
             inputParts.push({
                 type: 'text',
-                text: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
+                text: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}${sanitizeForAISafety(buildScenePerformancePrompt(scene))} Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
             });
             const requestBody = {
                 model: modelId,
@@ -2500,24 +2517,85 @@
             return fuzzy || String(name || '').trim();
         }
 
-        function normalizeDialogueLines(rawLines, dialogText, present, chars) {
+        const EXPRESSION_RULES = [
+            { re: /tidak takut|berani|menantang|tidak mau kalah/i, expression: 'tegas dan menantang: dagu terangkat, mata tajam, rahang mengeras', body: 'berdiri tegak, bahu terbuka, tatapan tidak mundur' },
+            { re: /marah|kesal|geram|bentak|berteriak|mengancam|memarahi/i, expression: 'marah dan tegang: alis berkerut, mata menyala, rahang mengeras, bibir menekan', body: 'tubuh condong ke depan, tangan mengepal, gerakan tegas' },
+            { re: /takut|cemas|khawatir|panik|gemetar|ngeri/i, expression: 'takut dan cemas: mata membelalak, bibir bergetar, napas pendek', body: 'bahu menegang, tangan mencari pegangan, langkah mundur hati-hati' },
+            { re: /sedih|menangis|kecewa|pilu|hancur|putus asa/i, expression: 'sedih: mata berkaca-kaca, sudut mulut turun, pandangan kosong', body: 'bahu turun, kepala menunduk, tangan menutup wajah' },
+            { re: /senang|tersenyum|gembira|bahagia|tertawa|lega/i, expression: 'senang: mata berbinar, senyum tulus, otot wajah rileks', body: 'bahu rileks, tangan terbuka, langkah ringan' },
+            { re: /kaget|terkejut|heran|bingung|tidak percaya/i, expression: 'terkejut: mata membelalak, alis terangkat, mulut sedikit terbuka', body: 'tubuh tersentak, kepala mundur, tangan terangkat' },
+            { re: /curiga|waspada|hati-hati|menyelidik/i, expression: 'waspada: mata menyipit, alis sedikit turun, tatapan tajam', body: 'tubuh siaga, kepala sedikit menoleh, tangan siap' },
+            { re: /malu|ragu|gugup|salah tingkah/i, expression: 'gugup: pandangan berkedip, pipi memanas, senyum tipis canggung', body: 'tangan gelisah, berat badan berpindah, kepala sedikit menunduk' },
+            { re: /tegas|serius|tenang|yakin|berwibawa/i, expression: 'tegas dan tenang: tatapan mantap, alis stabil, ekspresi terkendali', body: 'berdiri tegak, bahu sejajar, gestur singkat dan jelas' },
+            { re: /rindu|sayang|haru|hangat/i, expression: 'haru: mata lembut, senyum tipis, tatapan hangat', body: 'tubuh sedikit condong ke arah lawan bicara, tangan terbuka' }
+        ];
+        const BODY_RULES = [
+            { re: /membuka pintu|menggeser pintu|masuk|keluar|gerbang/i, body: 'tangan di gagang pintu, bahu sedikit menegang, langkah hati-hati' },
+            { re: /melangkah|berjalan|bergegas|berlari|mengejar/i, body: 'langkah mantap, berat badan condong ke arah gerak, pandangan ke depan' },
+            { re: /duduk|bersandar|berlutut/i, body: 'duduk condong, tangan bertumpu, bahu rileks' },
+            { re: /berdiri|menghadap|menatap/i, body: 'berdiri tegak, jarak aman, kontak mata terarah' },
+            { re: /memegang|menggenggam|menyentuh|meraih/i, body: 'tangan menggenggam objek dengan hati-hati, pandangan sesekali ke objek' },
+            { re: /menoleh|melihat|mengamati/i, body: 'kepala sedikit menoleh, alis bereaksi, pandangan mengikuti objek' },
+            { re: /menangis|menyeka|menutup wajah/i, body: 'bahu bergetar, tangan menyeka wajah, kepala menunduk' },
+            { re: /tertawa|tersenyum/i, body: 'bahu rileks, senyum muncul di mata, gestur terbuka' },
+            { re: /mundur|menjauh|menghindar/i, body: 'berat badan bergeser ke belakang, tangan siap menahan, langkah kecil' }
+        ];
+        function matchExpression(text) {
+            const source = String(text || '').toLowerCase();
+            const match = EXPRESSION_RULES.find(rule => rule.re.test(source));
+            return match ? match.expression : '';
+        }
+        function matchBodyLanguage(text) {
+            const source = String(text || '').toLowerCase();
+            const match = BODY_RULES.find(rule => rule.re.test(source));
+            return match ? match.body : '';
+        }
+        function inferExpressionFromText(text) {
+            return matchExpression(text) || 'fokus dan waspada: mata mengikuti lawan bicara, ekspresi terkendali, napas stabil';
+        }
+        function inferBodyLanguageFromText(text) {
+            return matchBodyLanguage(text) || 'gestur tangan terbuka dan natural, bahu rileks, kontak mata dengan lawan bicara';
+        }
+        function buildFallbackPerformanceDirection(lines, actionText) {
+            const cues = (Array.isArray(lines) ? lines : [])
+                .filter(item => item && item.speaker && item.expression)
+                .map(item => `${item.speaker}: ${item.expression}`);
+            if (cues.length) return `Perubahan ekspresi mengikuti dialog — ${cues.join(' | ')}.`;
+            return `Ekspresi utama adegan: ${inferExpressionFromText(actionText)}.`;
+        }
+        function formatPerformanceCues(lines) {
+            return (Array.isArray(lines) ? lines : [])
+                .map(item => `${item.speaker} [${item.expression || inferExpressionFromText(item.line)} | ${item.bodyLanguage || inferBodyLanguageFromText(item.line)}]: "${item.line}"`)
+                .join('\n');
+        }
+
+        function normalizeDialogueLines(rawLines, dialogText, present, chars, actionText = '') {
             const lines = [];
+            const enrich = (speaker, line, source = {}) => {
+                const expression = String(source.expression || source.emotion || source.facialExpression || '').trim()
+                    || matchExpression(line) || matchExpression(actionText)
+                    || inferExpressionFromText(line);
+                const bodyLanguage = String(source.bodyLanguage || source.body || source.gesture || source.action || '').trim()
+                    || matchBodyLanguage(line) || matchBodyLanguage(actionText)
+                    || inferBodyLanguageFromText(line);
+                lines.push({ speaker, line, expression, bodyLanguage });
+            };
             (Array.isArray(rawLines) ? rawLines : []).forEach(item => {
                 if (!item || typeof item !== 'object') return;
                 const speaker = canonicalSpeakerName(item.speaker ?? item.name ?? item.character, present, chars);
                 const line = stripDialogueQuotes(item.line ?? item.text ?? item.dialog);
-                if (speaker && line) lines.push({ speaker, line });
+                if (speaker && line) enrich(speaker, line, item);
             });
             if (!lines.length && !isPlaceholderDialog(dialogText)) {
                 const parsed = parseDialogueText(dialogText);
                 parsed.forEach(item => {
                     const speaker = canonicalSpeakerName(item.speaker, present, chars);
-                    if (speaker && item.line) lines.push({ speaker, line: item.line });
+                    if (speaker && item.line) enrich(speaker, item.line, item);
                 });
                 if (!lines.length) {
                     const speaker = present[0] || chars[0]?.name || 'Tokoh Utama';
                     const line = stripDialogueQuotes(dialogText);
-                    if (line) lines.push({ speaker, line });
+                    if (line) enrich(speaker, line);
                 }
             }
             return lines;
@@ -2579,8 +2657,11 @@
             const effectiveLocationChanged = previousScene
                 ? normalizeKey(locationName) !== normalizeKey(previousScene.locationName)
                 : true;
-            const dialogueLines = normalizeDialogueLines(raw.dialogueLines, raw.dialog, present, chars);
+            const actionText = String(raw.actionDescription || raw.action || '').trim();
+            const dialogueLines = normalizeDialogueLines(raw.dialogueLines, raw.dialog, present, chars, actionText);
             const dialog = dialogueLines.length ? formatDialogueLines(dialogueLines) : String(raw.dialog || '').trim();
+            const performanceDirection = String(raw.performanceDirection || raw.emotionalBeat || raw.expressionArc || '').trim()
+                || buildFallbackPerformanceDirection(dialogueLines, actionText);
             const continuityNote = String(raw.continuityNote || '').trim() || (previousScene
                 ? `Melanjutkan Scene ${previousScene.sceneNumber} (${previousScene.locationName}, ${previousScene.timeOfDay}) tanpa lompatan waktu atau posisi.`
                 : 'Scene pembuka; tetapkan posisi awal karakter dan properti.');
@@ -2607,6 +2688,7 @@
                 propLock,
                 locationLock,
                 dialogueLines,
+                performanceDirection,
                 dialog,
                 storyBeatId,
                 plotPurpose,
@@ -2728,7 +2810,7 @@
                     }
                 });
 
-                ['timeOfDay', 'actionDescription', 'dialog', 'continuityNote', 'videoPrompt', 'storyBeatId', 'plotPurpose', 'dialogueIntent', 'characterLock', 'propLock', 'locationLock'].forEach(field => {
+                ['timeOfDay', 'actionDescription', 'dialog', 'performanceDirection', 'continuityNote', 'videoPrompt', 'storyBeatId', 'plotPurpose', 'dialogueIntent', 'characterLock', 'propLock', 'locationLock'].forEach(field => {
                     if (!String(scene?.[field] || '').trim()) {
                         errors.push(`Scene ${sceneNo} kosong pada ${field}.`);
                     }
@@ -2742,9 +2824,16 @@
                     dialogueLines.forEach((entry, lineIndex) => {
                         const speaker = String(entry?.speaker || '').trim();
                         const line = String(entry?.line || '').trim();
+                        const expression = String(entry?.expression || '').trim();
+                        const bodyLanguage = String(entry?.bodyLanguage || '').trim();
                         if (!speaker || !line) {
                             errors.push(`Scene ${sceneNo} dialogueLines[${lineIndex}] kosong pada speaker/line.`);
                             return;
+                        }
+                        if (!expression || !bodyLanguage) {
+                            errors.push(`Scene ${sceneNo} dialogueLines[${lineIndex}] belum punya expression/bodyLanguage yang cocok dengan dialog.`);
+                        } else if (/^(natural|biasa|netral|normal|ekspresi biasa)$/i.test(expression)) {
+                            warnings.push(`Scene ${sceneNo} dialogueLines[${lineIndex}] memakai ekspresi generik; perlu detail mikro yang cocok dengan dialog.`);
                         }
                         if (presentKeys.size && !presentKeys.has(normalizeKey(speaker))) {
                             errors.push(`Scene ${sceneNo} menukar/menugaskan dialog ke ${speaker} yang tidak ada di charactersPresent.`);
@@ -2867,6 +2956,7 @@
                 storyBeatId: scene.storyBeatId,
                 plotPurpose: scene.plotPurpose,
                 dialogueLines: scene.dialogueLines,
+                performanceDirection: scene.performanceDirection,
                 dialog: scene.dialog,
                 dialogueIntent: scene.dialogueIntent,
                 continuityNote: scene.continuityNote,
@@ -2903,9 +2993,10 @@ TUGAS:
 7. Pertahankan characterLock, propLock, dan locationLock. Jangan mengubah bentuk/warna/posisi properti, pakaian, atau lokasi jika masih di adegan yang sama.
 8. "storyBeatId" harus salah satu ID beat di atas. "plotPurpose" menjelaskan perubahan cerita. "dialogueIntent" menjelaskan tujuan/isi tersembunyi dialog.
 9. Jika tidak ada revisi yang diperlukan, kembalikan array revisions kosong.
+10. Setiap dialogueLines wajib punya "expression" dan "bodyLanguage" yang cocok dengan isi kalimat serta actionDescription. Perbaiki ekspresi generik menjadi detail mikro (mata, alis, mulut, rahang, napas, bahu, tangan). "performanceDirection" wajib menjelaskan busur ekspresi 10 detik dan siapa bereaksi terhadap siapa.
 
 Kembalikan HANYA JSON dengan bentuk:
-{ "issues": [ { "sceneNumber": 1, "problem": "..." } ], "revisions": [ { "sceneNumber": 1, "storyBeatId": "E1-B1", "plotPurpose": "...", "dialogueIntent": "...", "dialogueLines": [ { "speaker": "NAMA", "line": "..." } ], "actionDescription": "...", "dialog": "...", "characterLock": "...", "propLock": "...", "locationLock": "...", "continuityNote": "...", "hook": "...", "transition": "...", "videoPrompt": "..." } ] }`;
+{ "issues": [ { "sceneNumber": 1, "problem": "..." } ], "revisions": [ { "sceneNumber": 1, "storyBeatId": "E1-B1", "plotPurpose": "...", "dialogueIntent": "...", "dialogueLines": [ { "speaker": "NAMA", "line": "...", "expression": "...", "bodyLanguage": "..." } ], "performanceDirection": "...", "actionDescription": "...", "dialog": "...", "characterLock": "...", "propLock": "...", "locationLock": "...", "continuityNote": "...", "hook": "...", "transition": "...", "videoPrompt": "..." } ] }`;
 
             const auditSchema = {
                 type: "OBJECT",
@@ -2936,11 +3027,14 @@ Kembalikan HANYA JSON dengan bentuk:
                                         type: "OBJECT",
                                         properties: {
                                             speaker: { type: "STRING" },
-                                            line: { type: "STRING" }
+                                            line: { type: "STRING" },
+                                            expression: { type: "STRING" },
+                                            bodyLanguage: { type: "STRING" }
                                         },
-                                        required: ["speaker", "line"]
+                                        required: ["speaker", "line", "expression", "bodyLanguage"]
                                     }
                                 },
+                                performanceDirection: { type: "STRING" },
                                 actionDescription: { type: "STRING" },
                                 dialog: { type: "STRING" },
                                 characterLock: { type: "STRING" },
@@ -2951,7 +3045,7 @@ Kembalikan HANYA JSON dengan bentuk:
                                 transition: { type: "STRING" },
                                 videoPrompt: { type: "STRING" }
                             },
-                            required: ["sceneNumber", "storyBeatId", "plotPurpose", "dialogueIntent", "dialogueLines", "actionDescription", "dialog", "characterLock", "propLock", "locationLock", "continuityNote", "hook", "transition", "videoPrompt"]
+                            required: ["sceneNumber", "storyBeatId", "plotPurpose", "dialogueIntent", "dialogueLines", "performanceDirection", "actionDescription", "dialog", "characterLock", "propLock", "locationLock", "continuityNote", "hook", "transition", "videoPrompt"]
                         }
                     }
                 },
@@ -3299,10 +3393,13 @@ INSTRUKSI TIAP SCENE:
 - KUNCI PROPERTI: "propLock" wajib menyebut properti sekitar dan properti yang dipegang, lengkap dengan bentuk, warna, bahan, ukuran, posisi, dan pemegangnya. Jangan mengubah bentuk/warna/posisi properti di tengah adegan.
 - KUNCI LOKASI: "locationLock" wajib menyalin arsitektur dan properti lokasi dari Bible. Isi "locationChanged" hanya true jika cerita benar-benar pindah lokasi; jika masih di lokasi yang sama, isi false dan salin lokasi scene sebelumnya.
 - KUNCI PAKAIAN: "outfitState" wajib sama persis dengan kostum terkunci setiap karakter. Jangan mengganti pakaian di tengah adegan.
-- Tuliskan "dialogueLines" sebagai array objek { "speaker": "NAMA", "line": "..." }. Setiap speaker WAJIB ada di "charactersPresent"; jangan menukar dialog antar karakter. Satu baris hanya untuk satu pembicara.
+- Tuliskan "dialogueLines" sebagai array objek { "speaker": "NAMA", "line": "...", "expression": "...", "bodyLanguage": "..." }. Setiap speaker WAJIB ada di "charactersPresent"; jangan menukar dialog antar karakter. Satu baris hanya untuk satu pembicara.
+- Setiap dialogueLines WAJIB punya "expression" yang spesifik dan cocok dengan isi kalimat: sebut mata, alis, mulut, rahang, napas, dan perubahan mikro. Dilarang menulis ekspresi generik seperti "natural" atau "biasa" saja.
+- Setiap dialogueLines WAJIB punya "bodyLanguage" yang cocok dengan aksi: posisi tangan, bahu, jarak, arah pandang, dan gestur yang memicu atau merespons dialog.
+- Tuliskan "performanceDirection" yang menjelaskan busur ekspresi seluruh scene 10 detik: siapa bereaksi terhadap siapa, kapan ekspresi berubah, dan bagaimana emosi memuncak atau mereda. Harus konsisten dengan actionDescription dan dialogueLines.
 - Tuliskan "dialog" sebagai rangkaian baris "NAMA: \"dialog\"" yang urutannya sama dengan dialogueLines. Jika adegan hening, isi "[Tanpa dialog, fokus ekspresi & suasana]" dan dialogueLines kosong.
 - Tuliskan "storyBeatId", "plotPurpose", "dialogueIntent", "hook", "transition", "extras", "shotCategory", dan "continuityNote".
-- Tuliskan "videoPrompt" (dalam Bahasa Inggris sinematik yang 100% aman filter AI) yang menggabungkan gaya "${characterStyle}", pencahayaan "${visualStyle}", komposisi kamera, characterLock, propLock, locationLock, dan aksi 10 detik.`;
+- Tuliskan "videoPrompt" (dalam Bahasa Inggris sinematik yang 100% aman filter AI) yang menggabungkan gaya "${characterStyle}", pencahayaan "${visualStyle}", komposisi kamera, characterLock, propLock, locationLock, aksi 10 detik, performanceDirection, dan ekspresi tiap baris dialog.`;
 
                     const batchSchema = {
                         type: "OBJECT",
@@ -3333,11 +3430,14 @@ INSTRUKSI TIAP SCENE:
                                                 type: "OBJECT",
                                                 properties: {
                                                     speaker: { type: "STRING" },
-                                                    line: { type: "STRING" }
+                                                    line: { type: "STRING" },
+                                                    expression: { type: "STRING" },
+                                                    bodyLanguage: { type: "STRING" }
                                                 },
-                                                required: ["speaker", "line"]
+                                                required: ["speaker", "line", "expression", "bodyLanguage"]
                                             }
                                         },
+                                        performanceDirection: { type: "STRING" },
                                         storyBeatId: { type: "STRING" },
                                         plotPurpose: { type: "STRING" },
                                         dialogueIntent: { type: "STRING" },
@@ -3363,6 +3463,7 @@ INSTRUKSI TIAP SCENE:
                                         "locationLock",
                                         "locationChanged",
                                         "dialogueLines",
+                                        "performanceDirection",
                                         "storyBeatId",
                                         "plotPurpose",
                                         "dialogueIntent",
@@ -3488,7 +3589,7 @@ INSTRUKSI TIAP SCENE:
                             episode.episodeNumber
                         );
                         const revisions = Array.isArray(audit?.revisions) ? audit.revisions : [];
-                        const revisionFields = ['storyBeatId', 'plotPurpose', 'dialogueIntent', 'actionDescription', 'dialog', 'characterLock', 'propLock', 'locationLock', 'continuityNote', 'hook', 'transition', 'videoPrompt'];
+                        const revisionFields = ['storyBeatId', 'plotPurpose', 'dialogueIntent', 'performanceDirection', 'actionDescription', 'dialog', 'characterLock', 'propLock', 'locationLock', 'continuityNote', 'hook', 'transition', 'videoPrompt'];
                         revisions.forEach(revision => {
                             const scene = allScenes.find(item =>
                                 Number(item.sceneNumber) === Number(revision?.sceneNumber)
@@ -3794,6 +3895,18 @@ INSTRUKSI TIAP SCENE:
                                     <p class="text-xs text-zinc-300 break-words">${sc.continuityNote || 'Jaga posisi, arah gerak, waktu, cuaca, dan barang dari scene sebelumnya.'}</p>
                                 </div>
 
+                                <div class="p-3 rounded-xl bg-zinc-950 border border-rose-500/25 space-y-1">
+                                    <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Ekspresi & Performa</div>
+                                    <p class="text-xs text-zinc-200 leading-relaxed break-words">${escapeHtmlText(sc.performanceDirection || 'Ekspresi mengikuti aksi dan dialog scene.')}</p>
+                                    ${(sc.dialogueLines || []).map(item => `
+                                        <p class="text-[11px] text-zinc-400 leading-relaxed break-words">
+                                            <span class="text-rose-200 font-semibold">${escapeHtmlText(item.speaker)}</span>:
+                                            ${escapeHtmlText(item.expression || 'Ekspresi mengikuti dialog.')}
+                                            <span class="text-zinc-500">• ${escapeHtmlText(item.bodyLanguage || 'Gestur natural.')}</span>
+                                        </p>
+                                    `).join('')}
+                                </div>
+
                                 <div class="p-3 rounded-xl bg-zinc-950 border border-amber-500/25 space-y-1">
                                     <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Dialog (${data.dialogueLanguage})</div>
                                     <p class="text-zinc-100 font-medium italic break-words whitespace-pre-line">${formatDialogForDisplay(sc.dialog)}</p>
@@ -3976,7 +4089,8 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
 6. CHARACTER SHEET LOCK: ${sanitizeForAISafety(scene.characterLock || 'Use the exact faces, hairstyles, outfits and voices from the character references.')}.
 7. PROP LOCK: ${sanitizeForAISafety(scene.propLock || 'Keep every visible and held prop in the exact same shape, color, material and position.')}.
 8. LOCATION LOCK: ${sanitizeForAISafety(scene.locationLock || 'Keep the exact location architecture, colors and prop positions.')}.
-9. SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
+9. FACIAL EXPRESSION & PERFORMANCE: ${sanitizeForAISafety(buildSceneExpressionPrompt(scene))}.
+10. SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
 
             const parts = [{ text: promptText }];
 
