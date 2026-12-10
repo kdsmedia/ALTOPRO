@@ -1,4 +1,4 @@
-# Panduan Upload ke Play Console — ALTOPRO 1.0.26
+# Panduan Upload ke Play Console — ALTOPRO 1.0.27
 
 ## 1. Siapkan akun dan aplikasi
 
@@ -42,7 +42,7 @@ Hasil:
 
 ```text
 app/build/outputs/bundle/release/app-release.aab
-app/build/outputs/apk/release/ALTOPRO-1.0.26-release.apk
+app/build/outputs/apk/release/ALTOPRO-1.0.27-release.apk
 ```
 
 `keystore.properties` harus ada di root repo dan tidak boleh di-commit. Contoh ada di `keystore.properties.example`.
@@ -50,7 +50,7 @@ app/build/outputs/apk/release/ALTOPRO-1.0.26-release.apk
 ## 4. Upload AAB
 
 1. Play Console → **Testing** → **Internal testing** → **Create new release**.
-2. Upload `ALTOPRO-1.0.26-release.aab`.
+2. Upload `ALTOPRO-1.0.27-release.aab`.
 3. Isi release notes dari `RELEASE_NOTES.md`.
 4. Tambahkan tester, lalu roll out.
 5. Instal dari Play dan uji:

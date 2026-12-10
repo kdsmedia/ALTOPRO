@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.26 / 27 |
+| Version name / code | 1.0.27 / 28 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.26-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.27-release.apk`.
 
 > **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
 > masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
@@ -56,7 +56,10 @@ APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.26-release.apk`.
 - Naskah Gemini memakai `gemini-3.8-flash` (cadangan: `gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) dan key naskah bawaan bila kolom Gemini kosong; naskah Grok memakai `grok-4.7`.
 - Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0`.
 - Video Gemini memakai `gemini-omni-1.2-flash`; video Grok memakai `grok-imagine-video-1.5`.
-- Kontinuitas: batch naskah diproses berurutan dengan konteks scene sebelumnya, lalu divalidasi ketat untuk urutan scene, lokasi, pemeran, waktu, dialog, dan aksi duplikat. Generate naskah berhenti dengan pesan jelas bila hasil AI tidak lolos validasi atau memakai fallback.
+- Akurasi naskah: sinopsis asli dikirim ulang ke setiap batch; setiap episode memiliki 4–6 beat wajib; batch dibatasi 15 scene; setiap scene wajib mengisi `storyBeatId`, `plotPurpose`, dan `dialogueIntent`.
+- Audit naskah: setelah semua scene dibuat, script editor AI memeriksa kecocokan dengan sinopsis/beat, kesinambungan aksi, dan kesinambungan dialog; scene yang bermasalah direvisi sebelum validasi akhir.
+- Dialog wajib memakai bahasa percakapan sehari-hari, bukan bahasa buku/pidato/formal. Setiap karakter memiliki `voice` yang konsisten.
+- Validasi ketat memeriksa urutan scene, cakupan beat, lokasi, pemeran, waktu, dialog formal, dan aksi/dialog duplikat. Generate berhenti dengan pesan jelas bila hasil AI tidak lolos validasi atau masih memakai fallback.
 - Gambar memakai referensi karakter/lokasi dan `images/edits` Grok; video memakai frame gambar scene sebagai input image-to-video.
 - Download gambar/video memakai native bridge: `data:`/`blob:` diubah menjadi byte lalu disimpan ke MediaStore/Downloads lewat background executor, dengan fallback ke folder aplikasi bila MediaStore gagal.
 - API Key disimpan di memori sesi (tidak ditulis ke localStorage). Isi ulang setelah aplikasi ditutup.
@@ -153,7 +156,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.0.26-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.0.27-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -178,7 +181,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.26-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.27-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
