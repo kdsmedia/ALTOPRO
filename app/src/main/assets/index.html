@@ -1148,7 +1148,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.30';
+            return match ? match[1] : '1.0.31';
         }
 
         const rewardAdWaiters = new Map();
@@ -2272,6 +2272,104 @@
             });
         }
 
+        function waitForVideoSeek(video, time) {
+            return new Promise(resolve => {
+                let settled = false;
+                const finish = ok => {
+                    if (settled) return;
+                    settled = true;
+                    resolve(ok);
+                };
+                video.onseeked = () => finish(true);
+                video.onerror = () => finish(false);
+                setTimeout(() => finish(false), 6000);
+                try {
+                    video.currentTime = time;
+                } catch (err) {
+                    finish(false);
+                }
+            });
+        }
+        async function analyzeVideoQuality(url) {
+            const video = document.createElement('video');
+            const metadata = await new Promise(resolve => {
+                let settled = false;
+                const finish = value => {
+                    if (settled) return;
+                    settled = true;
+                    resolve(value);
+                };
+                video.preload = 'auto';
+                video.muted = true;
+                video.playsInline = true;
+                video.onloadedmetadata = () => finish({
+                    duration: Number(video.duration),
+                    width: Number(video.videoWidth) || 0,
+                    height: Number(video.videoHeight) || 0
+                });
+                video.onerror = () => finish(null);
+                setTimeout(() => finish(null), 10000);
+                video.src = url;
+            });
+            if (!metadata) return null;
+            const { duration, width, height } = metadata;
+            if (!Number.isFinite(duration) || duration < 2 || !width || !height) {
+                return { ...metadata, ok: false, analyzed: false, reason: 'metadata tidak valid' };
+            }
+            const canvas = document.createElement('canvas');
+            const sampleWidth = Math.min(320, width);
+            const sampleHeight = Math.max(1, Math.round(sampleWidth * height / width));
+            canvas.width = sampleWidth;
+            canvas.height = sampleHeight;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) return { ...metadata, ok: true, analyzed: false, reason: 'canvas tidak tersedia' };
+            const times = [0.15, 0.3, 0.5, 0.7, 0.85]
+                .map(part => Math.max(0.05, Math.min(duration - 0.05, duration * part)));
+            const luminances = [];
+            const diffs = [];
+            let previous = null;
+            for (const time of times) {
+                const seeked = await waitForVideoSeek(video, time);
+                if (!seeked) break;
+                ctx.drawImage(video, 0, 0, sampleWidth, sampleHeight);
+                const pixels = ctx.getImageData(0, 0, sampleWidth, sampleHeight).data;
+                const gray = new Float32Array(sampleWidth * sampleHeight);
+                let sum = 0;
+                let sumSq = 0;
+                for (let i = 0; i < gray.length; i++) {
+                    const p = i * 4;
+                    const value = 0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2];
+                    gray[i] = value;
+                    sum += value;
+                    sumSq += value * value;
+                }
+                const mean = sum / gray.length;
+                luminances.push(mean);
+                if (previous) {
+                    let diff = 0;
+                    for (let i = 0; i < gray.length; i++) diff += Math.abs(gray[i] - previous[i]);
+                    diffs.push(diff / gray.length);
+                }
+                previous = gray;
+            }
+            video.removeAttribute('src');
+            video.load();
+            const sampled = luminances.length;
+            const black = sampled >= 2 && luminances.every(value => value < 6);
+            const frozen = diffs.length >= 2 && diffs.every(value => value < 0.35);
+            const cuts = diffs.filter(value => value > 55).length;
+            return {
+                ...metadata,
+                ok: sampled >= 2 ? (!black && !frozen) : true,
+                analyzed: sampled >= 2,
+                sampled,
+                black,
+                frozen,
+                cuts,
+                reason: black ? 'frame terlalu gelap' : frozen ? 'video tampak beku' : ''
+            };
+        }
+
         async function generateSceneVideo(sceneNumber) {
             if (!currentGeneratedData) return;
             if (sceneVideoGenerating[sceneNumber]) return;
@@ -2292,6 +2390,15 @@
             }
 
             try {
+                if (!sceneImageStore[sceneNumber]) {
+                    if (vidBox) {
+                        vidBox.innerHTML = `<div class="p-5 text-center space-y-2"><div class="w-6 h-6 mx-auto border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-amber-300 font-semibold">Menyiapkan frame referensi Scene ${String(sceneNumber).padStart(3, '0')}...</p></div>`;
+                    }
+                    await generateSceneImage(sceneNumber);
+                    if (!sceneImageStore[sceneNumber]) {
+                        throw new Error('Frame referensi belum tersedia. Render gambar scene terlebih dahulu.');
+                    }
+                }
                 const preferred = resolveMediaProvider('video');
                 const alternate = preferred === 'grok' ? 'gemini' : 'grok';
                 const alternateReady = alternate === 'grok' ? Boolean(getActiveGrokKey()) : Boolean(getActiveApiKey());
@@ -2316,10 +2423,10 @@
                             if (!geminiKey) throw new Error('Pengaturan video Gemini belum lengkap.');
                             candidateUrl = await generateGeminiVideoBlob(scene, geminiKey, { simplified: attempt.simplified });
                         }
-                        const meta = await probeVideoMetadata(candidateUrl);
-                        if (!meta || !Number.isFinite(meta.duration) || meta.duration < 2) {
+                        const meta = await analyzeVideoQuality(candidateUrl);
+                        if (!meta || !meta.ok) {
                             URL.revokeObjectURL(candidateUrl);
-                            throw new Error('Video hasil render tidak valid atau kurang dari 2 detik.');
+                            throw new Error(meta?.reason ? `Video ditolak QC: ${meta.reason}.` : 'Video hasil render tidak valid atau kurang dari 2 detik.');
                         }
                         videoBlobUrl = candidateUrl;
                         videoMeta = meta;
@@ -2335,8 +2442,9 @@
                 sceneVideoStore[sceneNumber] = videoBlobUrl;
                 sceneVideoMetaStore[sceneNumber] = videoMeta;
                 if (vidBox) {
+                    const qcText = videoMeta?.analyzed ? ` • QC ${videoMeta.ok ? 'lulus' : 'gagal'}${videoMeta.cuts ? ` • cut ${videoMeta.cuts}` : ''}` : '';
                     const metaText = videoMeta
-                        ? `<p class="mt-2 text-[11px] text-purple-300">${videoMeta.duration.toFixed(1)} detik${videoMeta.width ? ` • ${videoMeta.width}×${videoMeta.height}` : ''}</p>`
+                        ? `<p class="mt-2 text-[11px] text-purple-300">${videoMeta.duration.toFixed(1)} detik${videoMeta.width ? ` • ${videoMeta.width}×${videoMeta.height}` : ''}${qcText}</p>`
                         : '';
                     vidBox.innerHTML = `<div class="w-full"><video src="${videoBlobUrl}" controls autoplay loop class="w-full max-h-[380px] rounded-xl bg-black"></video>${metaText}</div>`;
                 }
