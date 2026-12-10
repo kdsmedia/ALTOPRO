@@ -386,6 +386,10 @@
                                 <div id="masterLocationBible" class="text-xs text-zinc-300 space-y-1.5 leading-relaxed break-words"></div>
                             </div>
                         </div>
+                        <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5 min-w-0">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-fuchsia-300 break-words">Kunci Properti Tetap</h4>
+                            <div id="masterPropsBible" class="text-xs text-zinc-300 space-y-1.5 leading-relaxed break-words"></div>
+                        </div>
 
                         <!-- Action Toolbar -->
                         <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -1143,7 +1147,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.27';
+            return match ? match[1] : '1.0.28';
         }
 
         const rewardAdWaiters = new Map();
@@ -1733,7 +1737,7 @@
             if (!key) {
                 throw new Error('Pengaturan naskah Gemini belum lengkap.');
             }
-            const isBiblePrompt = /master production bible/i.test(promptText);
+            const isBiblePrompt = /Buat Master Production Bible untuk film berikut/i.test(promptText);
             const modelFallbacks = isBiblePrompt
                 ? ['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
                 : ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
@@ -2009,9 +2013,10 @@
 
         async function generateGrokVideoBlob(scene, grokKey) {
             const refImg = sceneImageStore[scene.sceneNumber];
+            const lockText = [scene.characterLock, scene.propLock, scene.locationLock].filter(Boolean).join(' | ');
             const videoBody = {
                 model: 'grok-imagine-video-1.5',
-                prompt: `${sanitizeForAISafety(scene.videoPrompt)} Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
+                prompt: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}Preserve the exact identity, costume, location, architecture and props from the reference frame. Use smooth, coherent cinematic motion for one continuous 10-second shot.`,
                 duration: 10,
                 aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
                 resolution: '720p'
@@ -2077,9 +2082,10 @@
                     mime_type: refImg.mimeType || 'image/jpeg'
                 });
             }
+            const lockText = [scene.characterLock, scene.propLock, scene.locationLock].filter(Boolean).join(' | ');
             inputParts.push({
                 type: 'text',
-                text: `${sanitizeForAISafety(scene.videoPrompt)} Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
+                text: `${sanitizeForAISafety(scene.videoPrompt)} ${lockText ? `LOCKED CONTINUITY: ${sanitizeForAISafety(lockText)}. ` : ''}Create one continuous cinematic shot with coherent motion, matching the supplied reference frame and preserving character identity, costume, location, architecture and prop continuity for the full 10 seconds.`
             });
             const requestBody = {
                 model: modelId,
@@ -2309,6 +2315,7 @@
                 : [{ locationName: 'Lokasi Utama', architectureAndPropsLock: 'Tata ruang dan properti tetap konsisten' }];
             const times = ['Pagi Hari', 'Siang Hari', 'Sore Hari', 'Senja', 'Malam Hari'];
             const shots = ['Medium Shot', 'Wide Establishing Shot', 'Over-the-Shoulder Shot', 'Close-Up Emosional', 'Tracking Shot'];
+            const props = Array.isArray(bible.props) ? bible.props : [];
 
             const list = [];
             for (let num = startNum; num <= endNum; num++) {
@@ -2332,6 +2339,18 @@
                     : buildFallbackEpisodeBeats(epNumber, outline?.summary || bible.synopsis);
                 const beat = beats[(num - (blueprint.episodes.find(e => e.episodeNumber === epNumber)?.startScene || 1)) % beats.length] || beats[0];
                 const beatText = beat?.mandatoryEvent || outline?.summary || bible.synopsis || 'Pengembangan alur cerita.';
+                const presentChars = chars.filter(c => present.some(name => normalizeKey(name) === normalizeKey(c.name)));
+                const characterLock = presentChars.map(c => `${c.name}: WAJAH/RAMBUT ${c.appearance}; PAKAIAN ${c.outfitLock}; SUARA ${c.voice}`).join(' | ');
+                const sceneProps = props.filter(prop => {
+                    const propLoc = normalizeKey(prop.location);
+                    const propOwner = normalizeKey(prop.owner);
+                    const ownerMatch = propOwner && present.some(name => propOwner.includes(normalizeKey(name)) || normalizeKey(name).includes(propOwner));
+                    return !propLoc || propLoc === normalizeKey(loc.locationName) || ownerMatch;
+                });
+                const propLock = sceneProps.length
+                    ? sceneProps.map(prop => `${prop.propName}: ${prop.description}; POSISI/PEMEGANG TETAP: ${prop.owner || 'tidak dipegang'} di ${prop.location || loc.locationName}`).join(' | ')
+                    : 'Properti sekitar dan yang dipegang tetap sama bentuk, warna, dan posisinya.';
+                const locationLock = `${loc.locationName}: ${loc.architectureAndPropsLock}`;
 
                 list.push({
                     sceneNumber: num,
@@ -2344,6 +2363,11 @@
                     charactersPresent: present,
                     outfitState: outfitSummary,
                     locationPropsState: loc.architectureAndPropsLock,
+                    characterLock,
+                    propLock,
+                    locationLock,
+                    locationChanged: true,
+                    dialogueLines: [],
                     storyBeatId: beat?.beatId || `E${epNumber}-B1`,
                     plotPurpose: beat?.purpose || 'Mengembangkan alur episode.',
                     dialogueIntent: 'Menyampaikan kebutuhan karakter dan memicu respons scene berikutnya.',
@@ -2403,6 +2427,17 @@
                 });
             }
 
+            const props = (Array.isArray(out.props) ? out.props : [])
+                .filter(prop => prop && typeof prop === 'object')
+                .map((prop, i) => ({
+                    propName: String(prop.propName || `Properti ${i + 1}`).trim(),
+                    description: String(prop.description || 'Bentuk, warna, bahan, dan posisi tetap konsisten').trim(),
+                    owner: String(prop.owner || '').trim(),
+                    location: String(prop.location || locations[0]?.locationName || '').trim()
+                }))
+                .filter((prop, i, arr) => prop.propName && arr.findIndex(x => normalizeKey(x.propName) === normalizeKey(prop.propName)) === i)
+                .slice(0, 12);
+
             const sourceOutlines = Array.isArray(out.episodeOutlines) ? out.episodeOutlines : [];
             const episodeOutlines = [];
             for (let ep = 1; ep <= blueprint.episodesCount; ep++) {
@@ -2433,7 +2468,65 @@
                 });
             }
 
-            return { ...out, title, synopsis, logline, sourceSynopsis: story, characters, locations, episodeOutlines };
+            return { ...out, title, synopsis, logline, sourceSynopsis: story, characters, locations, props, episodeOutlines };
+        }
+
+        function stripDialogueQuotes(value) {
+            return String(value || '').trim().replace(/^["“”']|["“”']$/g, '').trim();
+        }
+
+        function parseDialogueText(value) {
+            const text = String(value || '').trim();
+            if (!text || isPlaceholderDialog(text)) return [];
+            const lines = [];
+            text.split(/\n+/).forEach(rawLine => {
+                const match = String(rawLine || '').match(/^\s*([^:]{1,48}):\s*([\s\S]*?)\s*$/);
+                if (!match) return;
+                const speaker = match[1].trim();
+                const line = stripDialogueQuotes(match[2]);
+                if (speaker && line) lines.push({ speaker, line });
+            });
+            return lines;
+        }
+
+        function canonicalSpeakerName(name, present, chars) {
+            const key = normalizeKey(name);
+            if (!key) return '';
+            const direct = (present || []).find(n => normalizeKey(n) === key);
+            if (direct) return direct;
+            const bibleMatch = (chars || []).find(c => normalizeKey(c.name) === key);
+            if (bibleMatch) return bibleMatch.name;
+            const fuzzy = (present || []).find(n => key.includes(normalizeKey(n)) || normalizeKey(n).includes(key));
+            return fuzzy || String(name || '').trim();
+        }
+
+        function normalizeDialogueLines(rawLines, dialogText, present, chars) {
+            const lines = [];
+            (Array.isArray(rawLines) ? rawLines : []).forEach(item => {
+                if (!item || typeof item !== 'object') return;
+                const speaker = canonicalSpeakerName(item.speaker ?? item.name ?? item.character, present, chars);
+                const line = stripDialogueQuotes(item.line ?? item.text ?? item.dialog);
+                if (speaker && line) lines.push({ speaker, line });
+            });
+            if (!lines.length && !isPlaceholderDialog(dialogText)) {
+                const parsed = parseDialogueText(dialogText);
+                parsed.forEach(item => {
+                    const speaker = canonicalSpeakerName(item.speaker, present, chars);
+                    if (speaker && item.line) lines.push({ speaker, line: item.line });
+                });
+                if (!lines.length) {
+                    const speaker = present[0] || chars[0]?.name || 'Tokoh Utama';
+                    const line = stripDialogueQuotes(dialogText);
+                    if (line) lines.push({ speaker, line });
+                }
+            }
+            return lines;
+        }
+
+        function formatDialogueLines(lines) {
+            return (Array.isArray(lines) ? lines : [])
+                .map(item => `${item.speaker}: "${item.line}"`)
+                .join('\n');
         }
 
         function normalizeSceneContinuity(scene, bible, expectedNum, epNumber, previousScene) {
@@ -2447,21 +2540,47 @@
             const rawPresent = Array.isArray(raw.charactersPresent) ? raw.charactersPresent : [];
             const present = [];
             rawPresent.forEach(name => {
-                const key = normalizeKey(name);
-                const match = chars.find(c => normalizeKey(c.name) === key)
-                    || chars.find(c => key && (key.includes(normalizeKey(c.name)) || normalizeKey(c.name).includes(key)));
-                const finalName = match ? match.name : String(name || '').trim();
-                if (finalName && !present.includes(finalName)) present.push(finalName);
+                const finalName = canonicalSpeakerName(name, present, chars);
+                if (finalName && !present.some(item => normalizeKey(item) === normalizeKey(finalName))) present.push(finalName);
             });
             if (!present.length && chars[0]) present.push(chars[0].name);
 
-            const lockedOutfits = chars
-                .filter(c => present.includes(c.name))
-                .map(c => `${c.name}: ${c.outfitLock}`)
-                .join(' | ');
-            const outfitState = String(raw.outfitState || '').trim() || lockedOutfits;
-            const locationPropsState = String(raw.locationPropsState || '').trim()
-                || (matchedLoc ? matchedLoc.architectureAndPropsLock : '');
+            const locationChanged = raw.locationChanged === true || Boolean(String(raw.locationChangeReason || '').trim());
+            let locationName = matchedLoc ? matchedLoc.locationName : String(raw.locationName || locs[0]?.locationName || 'Lokasi Utama').trim();
+            if (previousScene && !locationChanged && previousScene.locationName) {
+                locationName = previousScene.locationName;
+            }
+            const finalLoc = locs.find(l => normalizeKey(l.locationName) === normalizeKey(locationName)) || matchedLoc;
+
+            const presentChars = chars.filter(c => present.some(name => normalizeKey(name) === normalizeKey(c.name)));
+            const lockedOutfits = presentChars.map(c => `${c.name}: ${c.outfitLock}`).join(' | ');
+            const outfitState = lockedOutfits || String(raw.outfitState || '').trim();
+            const locationPropsState = finalLoc
+                ? finalLoc.architectureAndPropsLock
+                : String(raw.locationPropsState || '').trim();
+            const characterLock = presentChars.length
+                ? presentChars.map(c => `${c.name}: WAJAH/RAMBUT ${c.appearance}; PAKAIAN ${c.outfitLock}; SUARA ${c.voice}`).join(' | ')
+                : String(raw.characterLock || '').trim();
+
+            const bibleProps = Array.isArray(bible.props) ? bible.props : [];
+            const relevantProps = bibleProps.filter(prop => {
+                const propLoc = normalizeKey(prop.location);
+                const propOwner = normalizeKey(prop.owner);
+                const ownerMatch = propOwner && present.some(name => propOwner.includes(normalizeKey(name)) || normalizeKey(name).includes(propOwner));
+                return !propLoc || propLoc === normalizeKey(locationName) || ownerMatch;
+            });
+            const propLock = relevantProps.length
+                ? relevantProps.map(prop => `${prop.propName}: ${prop.description}; POSISI/PEMEGANG TETAP: ${prop.owner || 'tidak dipegang'} di ${prop.location || locationName}`).join(' | ')
+                : String(raw.propLock || 'Properti sekitar dan yang dipegang tetap sama bentuk, warna, dan posisinya.').trim();
+            const locationLock = finalLoc
+                ? `${finalLoc.locationName}: ${finalLoc.architectureAndPropsLock}`
+                : String(raw.locationLock || `${locationName}: properti tetap konsisten`).trim();
+
+            const effectiveLocationChanged = previousScene
+                ? normalizeKey(locationName) !== normalizeKey(previousScene.locationName)
+                : true;
+            const dialogueLines = normalizeDialogueLines(raw.dialogueLines, raw.dialog, present, chars);
+            const dialog = dialogueLines.length ? formatDialogueLines(dialogueLines) : String(raw.dialog || '').trim();
             const continuityNote = String(raw.continuityNote || '').trim() || (previousScene
                 ? `Melanjutkan Scene ${previousScene.sceneNumber} (${previousScene.locationName}, ${previousScene.timeOfDay}) tanpa lompatan waktu atau posisi.`
                 : 'Scene pembuka; tetapkan posisi awal karakter dan properti.');
@@ -2479,10 +2598,16 @@
                 sceneNumber: expectedNum,
                 episodeNumber: epNumber,
                 durationSeconds: 10,
-                locationName: matchedLoc ? matchedLoc.locationName : String(raw.locationName || locs[0]?.locationName || 'Lokasi Utama').trim(),
+                locationName,
+                locationChanged: effectiveLocationChanged,
                 charactersPresent: present,
                 outfitState,
                 locationPropsState,
+                characterLock,
+                propLock,
+                locationLock,
+                dialogueLines,
+                dialog,
                 storyBeatId,
                 plotPurpose,
                 dialogueIntent,
@@ -2538,13 +2663,23 @@
                 !String(scene?.storyBeatId || '').trim()
                 || !String(scene?.plotPurpose || '').trim()
                 || !String(scene?.dialogueIntent || '').trim()
+                || !String(scene?.characterLock || '').trim()
+                || !String(scene?.propLock || '').trim()
+                || !String(scene?.locationLock || '').trim()
             );
             const formalDialogue = (scenes || []).filter(scene => hasFormalDialogue(scene?.dialog));
+            const speakerIssues = (scenes || []).filter(scene => {
+                if (isPlaceholderDialog(scene?.dialog)) return false;
+                const presentKeys = new Set((scene?.charactersPresent || []).map(normalizeKey));
+                const lines = Array.isArray(scene?.dialogueLines) ? scene.dialogueLines : [];
+                return !lines.length || lines.some(entry => !presentKeys.has(normalizeKey(entry?.speaker)));
+            });
             return {
-                needsRepair: missingBeats.length > 0 || weakScenes.length > 0 || formalDialogue.length > 0,
+                needsRepair: missingBeats.length > 0 || weakScenes.length > 0 || formalDialogue.length > 0 || speakerIssues.length > 0,
                 missingBeats,
                 weakSceneNumbers: weakScenes.map(scene => scene.sceneNumber),
-                formalDialogueSceneNumbers: formalDialogue.map(scene => scene.sceneNumber)
+                formalDialogueSceneNumbers: formalDialogue.map(scene => scene.sceneNumber),
+                speakerIssueSceneNumbers: speakerIssues.map(scene => scene.sceneNumber)
             };
         }
 
@@ -2579,17 +2714,45 @@
                 if (!present.length) {
                     errors.push(`Scene ${sceneNo} tidak menyebut pemeran.`);
                 }
+                const presentKeys = new Set(present.map(name => normalizeKey(name)));
                 present.forEach(name => {
                     if (characterNames.size && !characterNames.has(normalizeKey(name))) {
                         warnings.push(`Scene ${sceneNo} memakai pemeran di luar daftar: ${name}.`);
                     }
+                    const character = (bible?.characters || []).find(c => normalizeKey(c.name) === normalizeKey(name));
+                    if (character && !normalizeKey(scene?.outfitState).includes(normalizeKey(character.outfitLock))) {
+                        errors.push(`Scene ${sceneNo} mengubah kostum ${name}; wajib memakai outfitLock dari Bible.`);
+                    }
+                    if (character && !normalizeKey(scene?.characterLock).includes(normalizeKey(name))) {
+                        errors.push(`Scene ${sceneNo} tidak mengunci sheet karakter ${name}.`);
+                    }
                 });
 
-                ['timeOfDay', 'actionDescription', 'dialog', 'continuityNote', 'videoPrompt', 'storyBeatId', 'plotPurpose', 'dialogueIntent'].forEach(field => {
+                ['timeOfDay', 'actionDescription', 'dialog', 'continuityNote', 'videoPrompt', 'storyBeatId', 'plotPurpose', 'dialogueIntent', 'characterLock', 'propLock', 'locationLock'].forEach(field => {
                     if (!String(scene?.[field] || '').trim()) {
                         errors.push(`Scene ${sceneNo} kosong pada ${field}.`);
                     }
                 });
+
+                const dialogueLines = Array.isArray(scene?.dialogueLines) ? scene.dialogueLines : [];
+                if (!isPlaceholderDialog(scene?.dialog)) {
+                    if (!dialogueLines.length) {
+                        errors.push(`Scene ${sceneNo} tidak memiliki dialogueLines; pembicara tidak terkunci.`);
+                    }
+                    dialogueLines.forEach((entry, lineIndex) => {
+                        const speaker = String(entry?.speaker || '').trim();
+                        const line = String(entry?.line || '').trim();
+                        if (!speaker || !line) {
+                            errors.push(`Scene ${sceneNo} dialogueLines[${lineIndex}] kosong pada speaker/line.`);
+                            return;
+                        }
+                        if (presentKeys.size && !presentKeys.has(normalizeKey(speaker))) {
+                            errors.push(`Scene ${sceneNo} menukar/menugaskan dialog ke ${speaker} yang tidak ada di charactersPresent.`);
+                        }
+                    });
+                } else if (dialogueLines.length) {
+                    errors.push(`Scene ${sceneNo} memakai dialogueLines padahal dialog ditandai tanpa dialog.`);
+                }
 
                 if (!isPlaceholderDialog(scene?.dialog) && hasFormalDialogue(scene?.dialog)) {
                     warnings.push(`Scene ${sceneNo} memakai diksi dialog formal; seharusnya bahasa percakapan sehari-hari.`);
@@ -2627,6 +2790,25 @@
                     previousTimeRank = timeRank;
                 }
                 previousEpisode = episode;
+
+                if (index > 0) {
+                    const previousScene = list[index - 1];
+                    const sameLocation = normalizeKey(scene?.locationName) === normalizeKey(previousScene?.locationName);
+                    if (!sameLocation && scene?.locationChanged !== true) {
+                        errors.push(`Scene ${sceneNo} pindah lokasi tanpa locationChanged true; lokasi wajib tetap sampai cerita benar-benar berpindah.`);
+                    }
+                    if (sameLocation && scene?.locationChanged === true) {
+                        warnings.push(`Scene ${sceneNo} menandai locationChanged true tetapi masih di lokasi yang sama.`);
+                    }
+                    if (sameLocation) {
+                        if (normalizeKey(scene?.locationPropsState) !== normalizeKey(previousScene?.locationPropsState)) {
+                            errors.push(`Scene ${sceneNo} mengubah arsitektur/properti lokasi yang sama.`);
+                        }
+                        if (normalizeKey(scene?.propLock) !== normalizeKey(previousScene?.propLock)) {
+                            warnings.push(`Scene ${sceneNo} mengubah propLock di lokasi yang sama; periksa bentuk/warna/posisi properti.`);
+                        }
+                    }
+                }
 
                 if (index > 0 && !/scene\s*\d+/i.test(String(scene?.continuityNote || ''))) {
                     warnings.push(`Scene ${sceneNo} belum menyebut scene sebelumnya di continuityNote.`);
@@ -2676,9 +2858,15 @@
                 locationName: scene.locationName,
                 timeOfDay: scene.timeOfDay,
                 charactersPresent: scene.charactersPresent,
+                outfitState: scene.outfitState,
+                characterLock: scene.characterLock,
+                propLock: scene.propLock,
+                locationLock: scene.locationLock,
+                locationChanged: scene.locationChanged,
                 actionDescription: scene.actionDescription,
                 storyBeatId: scene.storyBeatId,
                 plotPurpose: scene.plotPurpose,
+                dialogueLines: scene.dialogueLines,
                 dialog: scene.dialog,
                 dialogueIntent: scene.dialogueIntent,
                 continuityNote: scene.continuityNote,
@@ -2699,7 +2887,8 @@ ${beats.map(beat => `- ${beat.beatId} | ${beat.purpose} | WAJIB: ${beat.mandator
 MASALAH YANG TERDETEKSI OTOMATIS:
 - Beat belum tercakup: ${reasons.missingBeats.join(', ') || 'tidak ada'}
 - Scene dengan dialog formal: ${reasons.formalDialogueSceneNumbers.join(', ') || 'tidak ada'}
-- Scene dengan field plot/dialog kosong: ${reasons.weakSceneNumbers.join(', ') || 'tidak ada'}
+- Scene dengan pembicara salah/tidak hadir: ${reasons.speakerIssueSceneNumbers.join(', ') || 'tidak ada'}
+- Scene dengan field plot/dialog/lock kosong: ${reasons.weakSceneNumbers.join(', ') || 'tidak ada'}
 
 SCENE SAAT INI (JSON):
 ${JSON.stringify(scenePayload, null, 2)}
@@ -2710,11 +2899,13 @@ TUGAS:
 3. Dialog wajib memakai ${dialogueLanguage} percakapan sehari-hari yang natural, bukan bahasa formal/buku/pidato. Untuk Bahasa Indonesia, gunakan "aku/kamu" atau "saya/Anda" sesuai hubungan dan partikel wajar seperti "sih, kan, ya, nih, dong, kok". Pertahankan gaya bicara masing-masing karakter.
 4. Dialog harus menyambung dengan dialog scene sebelumnya dan memicu scene berikutnya. Jangan mengulang dialog yang sama.
 5. Jangan mengubah nama karakter, lokasi, kostum, urutan scene, atau akhir cerita dari sinopsis asli.
-6. "storyBeatId" harus salah satu ID beat di atas. "plotPurpose" menjelaskan perubahan cerita. "dialogueIntent" menjelaskan tujuan/isi tersembunyi dialog.
-7. Jika tidak ada revisi yang diperlukan, kembalikan array revisions kosong.
+6. Jangan menukar dialog antar karakter. Setiap "dialogueLines.speaker" wajib ada di "charactersPresent" dan sesuai dengan siapa yang berbicara di aksi scene.
+7. Pertahankan characterLock, propLock, dan locationLock. Jangan mengubah bentuk/warna/posisi properti, pakaian, atau lokasi jika masih di adegan yang sama.
+8. "storyBeatId" harus salah satu ID beat di atas. "plotPurpose" menjelaskan perubahan cerita. "dialogueIntent" menjelaskan tujuan/isi tersembunyi dialog.
+9. Jika tidak ada revisi yang diperlukan, kembalikan array revisions kosong.
 
 Kembalikan HANYA JSON dengan bentuk:
-{ "issues": [ { "sceneNumber": 1, "problem": "..." } ], "revisions": [ { "sceneNumber": 1, "storyBeatId": "E1-B1", "plotPurpose": "...", "dialogueIntent": "...", "actionDescription": "...", "dialog": "...", "continuityNote": "...", "hook": "...", "transition": "...", "videoPrompt": "..." } ] }`;
+{ "issues": [ { "sceneNumber": 1, "problem": "..." } ], "revisions": [ { "sceneNumber": 1, "storyBeatId": "E1-B1", "plotPurpose": "...", "dialogueIntent": "...", "dialogueLines": [ { "speaker": "NAMA", "line": "..." } ], "actionDescription": "...", "dialog": "...", "characterLock": "...", "propLock": "...", "locationLock": "...", "continuityNote": "...", "hook": "...", "transition": "...", "videoPrompt": "..." } ] }`;
 
             const auditSchema = {
                 type: "OBJECT",
@@ -2739,14 +2930,28 @@ Kembalikan HANYA JSON dengan bentuk:
                                 storyBeatId: { type: "STRING" },
                                 plotPurpose: { type: "STRING" },
                                 dialogueIntent: { type: "STRING" },
+                                dialogueLines: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            speaker: { type: "STRING" },
+                                            line: { type: "STRING" }
+                                        },
+                                        required: ["speaker", "line"]
+                                    }
+                                },
                                 actionDescription: { type: "STRING" },
                                 dialog: { type: "STRING" },
+                                characterLock: { type: "STRING" },
+                                propLock: { type: "STRING" },
+                                locationLock: { type: "STRING" },
                                 continuityNote: { type: "STRING" },
                                 hook: { type: "STRING" },
                                 transition: { type: "STRING" },
                                 videoPrompt: { type: "STRING" }
                             },
-                            required: ["sceneNumber", "storyBeatId", "plotPurpose", "dialogueIntent", "actionDescription", "dialog", "continuityNote", "hook", "transition", "videoPrompt"]
+                            required: ["sceneNumber", "storyBeatId", "plotPurpose", "dialogueIntent", "dialogueLines", "actionDescription", "dialog", "characterLock", "propLock", "locationLock", "continuityNote", "hook", "transition", "videoPrompt"]
                         }
                     }
                 },
@@ -2821,9 +3026,10 @@ ${castPhotosHint}
 TUGAS KONSISTENSI KETAT:
 1. Untuk setiap karakter, tetapkan wajah, usia, gaya rambut, SATU SET PAKAIAN UTAMA YANG SPESIFIK (jenis baju/atasan, warna pasti, bawahan, alas kaki, aksesori) yang TIDAK BOLEH BERUBAH antar adegan kecuali diceritakan berganti pakaian secara eksplisit, dan GAYA BICARA (voice) yang khas: pilihan kata, panjang kalimat, tingkat formalitas, serta kebiasaan bicara sesuai usia, latar, dan hubungan.
 2. Untuk setiap lokasi utama (misal: Halaman Depan Rumah, Ruang Tamu, Jalan Desa), tetapkan ARSITEKTUR & PROPERTI TETAP (bentuk rumah/bangunan, warna dinding & atap, posisi pintu & jendela, warna jalan/lantai, serta properti permanen di ruangan tersebut) agar tidak pernah berubah bentuk atau warna di adegan-adegan berikutnya.
-3. Buat tepat ${blueprint.episodesCount} episodeOutlines bernomor 1 sampai ${blueprint.episodesCount}. Setiap episode WAJIB memiliki 4–6 beat cerita dengan format beatId "E{nomor episode}-B{nomor beat}" (contoh E1-B1). Setiap beat harus memuat purpose, mandatoryEvent (kejadian wajib), dan outcome (perubahan yang dihasilkan). Beat harus mencakup pembuka, konflik, titik balik, dan klimaks/cliffhanger. Ringkasan dan beat harus konsisten dengan sinopsis asli, tidak boleh menambah subplot yang mengubah tujuan cerita.
-4. Seluruh scene nanti wajib memakai karakter dan lokasi dari Bible ini; jangan membuat nama karakter atau lokasi baru di tengah cerita.
-5. Dialog wajib memakai bahasa percakapan sehari-hari yang natural, bukan bahasa buku/pidato/formal. Kalimat pendek, saling menyambung, dan sesuai gaya bicara masing-masing karakter. Untuk Bahasa Indonesia, gunakan "aku/kamu" atau "saya/Anda" sesuai hubungan serta partikel wajar seperti "sih, kan, ya, nih, dong, kok".`;
+3. Tetapkan 2–8 properti penting yang akan terlihat atau dipegang karakter. Setiap properti wajib memiliki propName, description (bentuk, warna, bahan, ukuran, dan ciri khas), owner (siapa yang memegang; kosongkan jika tidak dipegang), dan location (lokasi utama properti berada). Properti ini TIDAK BOLEH berubah bentuk, warna, bahan, ukuran, atau posisi di tengah adegan; jika berpindah tangan, jelaskan lewat aksi cerita.
+4. Buat tepat ${blueprint.episodesCount} episodeOutlines bernomor 1 sampai ${blueprint.episodesCount}. Setiap episode WAJIB memiliki 4–6 beat cerita dengan format beatId "E{nomor episode}-B{nomor beat}" (contoh E1-B1). Setiap beat harus memuat purpose, mandatoryEvent (kejadian wajib), dan outcome (perubahan yang dihasilkan). Beat harus mencakup pembuka, konflik, titik balik, dan klimaks/cliffhanger. Ringkasan dan beat harus konsisten dengan sinopsis asli, tidak boleh menambah subplot yang mengubah tujuan cerita.
+5. Seluruh scene nanti wajib memakai karakter, lokasi, dan properti dari Bible ini; jangan membuat nama karakter, lokasi, atau properti baru di tengah cerita.
+6. Dialog wajib memakai bahasa percakapan sehari-hari yang natural, bukan bahasa buku/pidato/formal. Kalimat pendek, saling menyambung, dan sesuai gaya bicara masing-masing karakter. Untuk Bahasa Indonesia, gunakan "aku/kamu" atau "saya/Anda" sesuai hubungan serta partikel wajar seperti "sih, kan, ya, nih, dong, kok". Setiap baris dialog wajib jelas nama pembicaranya; jangan menukar dialog antar karakter.`;
 
                 const bibleSchema = {
                     type: "OBJECT",
@@ -2855,6 +3061,19 @@ TUGAS KONSISTENSI KETAT:
                                 required: ["locationName", "architectureAndPropsLock"]
                             }
                         },
+                        props: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    propName: { type: "STRING" },
+                                    description: { type: "STRING" },
+                                    owner: { type: "STRING" },
+                                    location: { type: "STRING" }
+                                },
+                                required: ["propName", "description", "owner", "location"]
+                            }
+                        },
                         episodeOutlines: {
                             type: "ARRAY",
                             items: {
@@ -2881,7 +3100,7 @@ TUGAS KONSISTENSI KETAT:
                             }
                         }
                     },
-                    required: ["title", "logline", "synopsis", "characters", "locations", "episodeOutlines"]
+                    required: ["title", "logline", "synopsis", "characters", "locations", "props", "episodeOutlines"]
                 };
 
                 let bible;
@@ -3076,11 +3295,14 @@ INSTRUKSI TIAP SCENE:
 - Nomor scene berurutan dari ${startNum} sampai ${endNum}.
 - Gunakan nama lokasi dari daftar lokasi terkunci di atas agar konsisten.
 - Sebutkan nama-nama karakter yang hadir di adegan tersebut pada "charactersPresent".
-- Tuliskan "outfitState" yang menegaskan warna & tipe pakaian yang sedang dikenakan karakter di scene ini (harus konsisten dengan KOSTUM TERKUNCI).
-- Tuliskan "locationPropsState" yang menegaskan bentuk bangunan/rumah, warna dinding, posisi pintu/jendela, dan properti yang terlihat tetap sama.
+- KUNCI KARAKTER: "characterLock" wajib menyalin nama, wajah/rambut, pakaian, dan gaya bicara dari Master Production Bible. Jangan mengubah, mengganti, atau menambah karakter.
+- KUNCI PROPERTI: "propLock" wajib menyebut properti sekitar dan properti yang dipegang, lengkap dengan bentuk, warna, bahan, ukuran, posisi, dan pemegangnya. Jangan mengubah bentuk/warna/posisi properti di tengah adegan.
+- KUNCI LOKASI: "locationLock" wajib menyalin arsitektur dan properti lokasi dari Bible. Isi "locationChanged" hanya true jika cerita benar-benar pindah lokasi; jika masih di lokasi yang sama, isi false dan salin lokasi scene sebelumnya.
+- KUNCI PAKAIAN: "outfitState" wajib sama persis dengan kostum terkunci setiap karakter. Jangan mengganti pakaian di tengah adegan.
+- Tuliskan "dialogueLines" sebagai array objek { "speaker": "NAMA", "line": "..." }. Setiap speaker WAJIB ada di "charactersPresent"; jangan menukar dialog antar karakter. Satu baris hanya untuk satu pembicara.
+- Tuliskan "dialog" sebagai rangkaian baris "NAMA: \"dialog\"" yang urutannya sama dengan dialogueLines. Jika adegan hening, isi "[Tanpa dialog, fokus ekspresi & suasana]" dan dialogueLines kosong.
 - Tuliskan "storyBeatId", "plotPurpose", "dialogueIntent", "hook", "transition", "extras", "shotCategory", dan "continuityNote".
-- Tuliskan "dialog" dalam ${dialogueLanguage} yang alami dan sesuai durasi 10 detik.
-- Tuliskan "videoPrompt" (dalam Bahasa Inggris sinematik yang 100% aman filter AI) yang menggabungkan gaya "${characterStyle}", pencahayaan "${visualStyle}", komposisi kamera, kostum terkunci, arsitektur lokasi terkunci, dan aksi 10 detik.`;
+- Tuliskan "videoPrompt" (dalam Bahasa Inggris sinematik yang 100% aman filter AI) yang menggabungkan gaya "${characterStyle}", pencahayaan "${visualStyle}", komposisi kamera, characterLock, propLock, locationLock, dan aksi 10 detik.`;
 
                     const batchSchema = {
                         type: "OBJECT",
@@ -3101,6 +3323,21 @@ INSTRUKSI TIAP SCENE:
                                         },
                                         outfitState: { type: "STRING" },
                                         locationPropsState: { type: "STRING" },
+                                        characterLock: { type: "STRING" },
+                                        propLock: { type: "STRING" },
+                                        locationLock: { type: "STRING" },
+                                        locationChanged: { type: "BOOLEAN" },
+                                        dialogueLines: {
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "OBJECT",
+                                                properties: {
+                                                    speaker: { type: "STRING" },
+                                                    line: { type: "STRING" }
+                                                },
+                                                required: ["speaker", "line"]
+                                            }
+                                        },
                                         storyBeatId: { type: "STRING" },
                                         plotPurpose: { type: "STRING" },
                                         dialogueIntent: { type: "STRING" },
@@ -3121,6 +3358,11 @@ INSTRUKSI TIAP SCENE:
                                         "charactersPresent",
                                         "outfitState",
                                         "locationPropsState",
+                                        "characterLock",
+                                        "propLock",
+                                        "locationLock",
+                                        "locationChanged",
+                                        "dialogueLines",
                                         "storyBeatId",
                                         "plotPurpose",
                                         "dialogueIntent",
@@ -3246,7 +3488,7 @@ INSTRUKSI TIAP SCENE:
                             episode.episodeNumber
                         );
                         const revisions = Array.isArray(audit?.revisions) ? audit.revisions : [];
-                        const revisionFields = ['storyBeatId', 'plotPurpose', 'dialogueIntent', 'actionDescription', 'dialog', 'continuityNote', 'hook', 'transition', 'videoPrompt'];
+                        const revisionFields = ['storyBeatId', 'plotPurpose', 'dialogueIntent', 'actionDescription', 'dialog', 'characterLock', 'propLock', 'locationLock', 'continuityNote', 'hook', 'transition', 'videoPrompt'];
                         revisions.forEach(revision => {
                             const scene = allScenes.find(item =>
                                 Number(item.sceneNumber) === Number(revision?.sceneNumber)
@@ -3257,6 +3499,14 @@ INSTRUKSI TIAP SCENE:
                                 const value = String(revision?.[field] || '').trim();
                                 if (value) scene[field] = value;
                             });
+                            if (Array.isArray(revision?.dialogueLines)) {
+                                scene.dialogueLines = revision.dialogueLines;
+                            } else if (String(revision?.dialog || '').trim()) {
+                                scene.dialogueLines = [];
+                            }
+                            if (typeof revision?.locationChanged === 'boolean') {
+                                scene.locationChanged = revision.locationChanged;
+                            }
                             repairedSceneCount++;
                         });
                         console.log(`[CinePrompt] Audit Episode ${episode.episodeNumber}: ${revisions.length} revisi.`);
@@ -3327,6 +3577,7 @@ INSTRUKSI TIAP SCENE:
                     blueprint,
                     characters: bible.characters || [],
                     locations: bible.locations || [],
+                    props: bible.props || [],
                     episodeOutlines: bible.episodeOutlines || [],
                     scenes: allScenes,
                     validation: continuityReport,
@@ -3409,6 +3660,17 @@ INSTRUKSI TIAP SCENE:
                         <div class="text-zinc-300">${l.architectureAndPropsLock}</div>
                     </div>
                 `).join('') || '<p class="text-zinc-500">Tidak ada detail lokasi.</p>';
+            }
+
+            const propsEl = document.getElementById('masterPropsBible');
+            if (propsEl) {
+                propsEl.innerHTML = (data.props || []).map(prop => `
+                    <div class="p-2 rounded-lg bg-zinc-900/90 border border-zinc-800/80">
+                        <div class="font-bold text-fuchsia-300">${prop.propName}</div>
+                        <div class="text-zinc-300">${prop.description}</div>
+                        <div class="text-zinc-400 mt-0.5">Pemegang: ${prop.owner || '-'} • Lokasi: ${prop.location || '-'}</div>
+                    </div>
+                `).join('') || '<p class="text-zinc-500">Tidak ada properti khusus; properti sekitar tetap dikunci.</p>';
             }
 
             const filterSel = document.getElementById('episodeFilterSelect');
@@ -3503,12 +3765,14 @@ INSTRUKSI TIAP SCENE:
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     <div class="p-3 rounded-xl bg-zinc-950 border border-emerald-500/20 space-y-1">
-                                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Kunci Busana Pemeran</div>
-                                        <p class="text-xs text-zinc-300 break-words">${sc.outfitState}</p>
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Kunci Sheet Karakter</div>
+                                        <p class="text-xs text-zinc-300 break-words">${sc.characterLock || sc.outfitState}</p>
+                                        <p class="text-[11px] text-emerald-200/80 break-words">${sc.outfitState}</p>
                                     </div>
                                     <div class="p-3 rounded-xl bg-zinc-950 border border-sky-500/20 space-y-1">
-                                        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Kunci Tempat & Properti</div>
-                                        <p class="text-xs text-zinc-300 break-words">${sc.locationPropsState}</p>
+                                        <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Kunci Properti & Lokasi</div>
+                                        <p class="text-xs text-zinc-300 break-words">${sc.propLock || 'Properti sekitar tetap sama bentuk, warna, dan posisinya.'}</p>
+                                        <p class="text-[11px] text-sky-200/80 break-words">${sc.locationLock || sc.locationPropsState}</p>
                                     </div>
                                 </div>
 
@@ -3709,7 +3973,10 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
 3. TIME OF DAY: ${scene.timeOfDay}.
 4. ACTION IN THIS FRAME: ${sanitizeForAISafety(scene.actionDescription)}.
 5. CONTINUITY FROM PREVIOUS SCENE: ${sanitizeForAISafety(scene.continuityNote || 'Keep the same positions, wardrobe, props and lighting direction as the previous scene.')}.
-6. SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
+6. CHARACTER SHEET LOCK: ${sanitizeForAISafety(scene.characterLock || 'Use the exact faces, hairstyles, outfits and voices from the character references.')}.
+7. PROP LOCK: ${sanitizeForAISafety(scene.propLock || 'Keep every visible and held prop in the exact same shape, color, material and position.')}.
+8. LOCATION LOCK: ${sanitizeForAISafety(scene.locationLock || 'Keep the exact location architecture, colors and prop positions.')}.
+9. SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
 
             const parts = [{ text: promptText }];
 
@@ -4561,9 +4828,15 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
 
                 const allCharacters = Array.isArray(data.characters) ? data.characters : [];
                 const characters = allCharacters.slice(0, 8).map(character =>
-                    `${character.name}: ${altoTruncate(character.appearance, 100)} | kostum: ${altoTruncate(character.outfitLock, 100)}`
+                    `${character.name}: ${altoTruncate(character.appearance, 100)} | kostum: ${altoTruncate(character.outfitLock, 100)} | suara: ${altoTruncate(character.voice, 80)}`
                 );
                 if (characters.length) lines.push(`Karakter (${allCharacters.length}):\n- ${characters.join('\n- ')}`);
+
+                const allProps = Array.isArray(data.props) ? data.props : [];
+                const props = allProps.slice(0, 12).map(prop =>
+                    `${prop.propName}: ${altoTruncate(prop.description, 120)} | pemegang: ${prop.owner || '-'} | lokasi: ${prop.location || '-'}`
+                );
+                if (props.length) lines.push(`Properti terkunci (${allProps.length}):\n- ${props.join('\n- ')}`);
 
                 const allLocations = Array.isArray(data.locations) ? data.locations : [];
                 const locations = allLocations.slice(0, 8).map(location =>
