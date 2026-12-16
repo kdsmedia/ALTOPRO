@@ -6425,6 +6425,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
 
         let promoSelectedDays = 30;
         let promoOpen = false;
+        let promoPreviousBodyOverflow = '';
 
         function promoPackage(days = promoSelectedDays) {
             return API_KEY_PACKAGES.find(pkg => pkg.days === Number(days)) || API_KEY_PACKAGES[API_KEY_PACKAGES.length - 1];
@@ -6449,8 +6450,9 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
 
         function openPromoPopup() {
             const popup = document.getElementById('promoPopup');
-            if (!popup) return;
+            if (!popup || promoOpen) return;
             selectPromoPackage(promoSelectedDays);
+            promoPreviousBodyOverflow = document.body.style.overflow;
             popup.style.display = 'flex';
             document.body.style.overflow = 'hidden';
             promoOpen = true;
@@ -6462,7 +6464,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             const popup = document.getElementById('promoPopup');
             if (!popup) return;
             popup.style.display = 'none';
-            document.body.style.overflow = '';
+            document.body.style.overflow = promoPreviousBodyOverflow;
             promoOpen = false;
         }
 
