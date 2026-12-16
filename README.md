@@ -16,7 +16,11 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.2-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.2-36-release.apk`.
+
+Nama artefak memakai format `ALTOPRO-<versionName>-<versionCode>-release.apk`
+dan `ALTOPRO-<versionName>-<versionCode>-release.aab`, sehingga nomor build
+terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 
 > **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
 > masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
@@ -180,7 +184,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.1.2-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.1.2-36-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -205,7 +209,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.2-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.2-36-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key bawaan untuk naskah dan chat ALTO kosong. Pengguna tidak mengisi key

@@ -17,6 +17,9 @@ if (apiKeysPropertiesFile.exists()) {
 }
 def defaultScriptApiKey = apiKeysProperties.getProperty('defaultScriptApiKey', System.getenv('DEFAULT_SCRIPT_API_KEY') ?: '')
 def escapedDefaultScriptApiKey = defaultScriptApiKey.replace('\\', '\\\\').replace('"', '\\"')
+def appVersionName = '1.1.2'
+def appVersionCode = 36
+def releaseBaseName = "ALTOPRO-${appVersionName}-${appVersionCode}"
 
 android {
     namespace 'com.altomedia.cineprompt'
@@ -27,8 +30,8 @@ android {
         applicationId 'com.altomedia.cineprompt'
         minSdk 24
         targetSdk 36
-        versionCode 36
-        versionName '1.1.2'
+        versionCode appVersionCode
+        versionName appVersionName
         buildConfigField "String", "DEFAULT_SCRIPT_API_KEY", "\"${escapedDefaultScriptApiKey}\""
     }
 
@@ -70,7 +73,21 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "ALTOPRO-${variant.versionName}-${variant.buildType.name}.apk"
+            outputFileName = "${releaseBaseName}-${variant.buildType.name}.apk"
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'bundleRelease') {
+        task.doLast {
+            def bundleDir = layout.buildDirectory.dir('outputs/bundle/release').get().asFile
+            def source = new File(bundleDir, 'app-release.aab')
+            def target = new File(bundleDir, "${releaseBaseName}-release.aab")
+            if (source.exists()) {
+                target.delete()
+                source.renameTo(target)
+            }
         }
     }
 }
