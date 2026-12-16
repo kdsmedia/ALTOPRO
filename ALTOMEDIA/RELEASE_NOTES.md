@@ -9,8 +9,10 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 - Tombol **Profil** selalu terlihat di header dan membuka modal profil pengguna.
 - Modal profil berisi tiga blok: **Data Profil**, **Daftar Harga Paket**, dan **Tentang & Bantuan**.
 - Foto profil di header dan modal mengikuti foto Akun Google. Jika tidak ada foto atau gagal dimuat, tampil inisial nama.
+- Halaman profil tampil fullscreen dengan konten yang bisa digulir.
 - Tidak ada input API key manual untuk pengguna. API key hanya diatur Admin dari Admin Panel.
-- Daftar harga paket tampil langsung di profil; pilihan mesin dibuka lewat tombol **Pengaturan Mesin AI**.
+- Daftar harga paket tampil langsung di profil pengguna; pilihan mesin dibuka lewat tombol **Pengaturan Mesin AI**.
+- Profil admin tidak menampilkan blok pembelian atau perpanjangan API key; fitur tersebut hanya untuk pengguna.
 - Tombol **Pengaturan Notifikasi** tersedia di blok Data Profil.
 
 ## Izin & Notifikasi

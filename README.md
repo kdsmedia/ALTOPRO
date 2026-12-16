@@ -127,6 +127,10 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   **Tentang & Bantuan**.
 - Foto profil di header dan modal profil mengikuti foto Akun Google yang sedang
   login. Jika akun tidak punya foto atau gambar gagal dimuat, tampil inisial nama.
+- Halaman profil dibuka **fullscreen** dan kontennya dapat digulir, sehingga semua
+  blok terlihat nyaman di layar ponsel.
+- Blok **Daftar Harga Paket** dan tombol pembelian/perpanjangan hanya tampil di
+  profil pengguna. Profil admin tidak menampilkan fitur beli API key.
 - Pengguna tidak memiliki input API key manual. API key hanya diatur Admin dari
   Admin Panel; pengguna dapat membuka **Pengaturan Mesin AI** dari blok paket.
 

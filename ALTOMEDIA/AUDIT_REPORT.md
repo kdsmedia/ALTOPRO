@@ -28,6 +28,7 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 | Rendah | Profil pengguna belum terstruktur dan berpotensi membingungkan soal API key | Profil dirapikan menjadi tiga blok: Data Profil, Daftar Harga Paket, dan Tentang & Bantuan. Tidak ada input API key manual untuk pengguna; key hanya diatur Admin. |
 | Rendah | Admin harus mencari akun secara manual di daftar panjang | Tab Cari Pengguna mencari berdasarkan email/UID, menampilkan kartu akun dengan tombol APIKEY, lalu form API key + durasi + SIMPAN. Masa aktif gambar/video mengikuti durasi paket. |
 | Rendah | Foto profil tidak mencerminkan Akun Google | Avatar header dan modal profil memakai `photoURL` Akun Google; fallback ke inisial nama jika foto kosong atau gagal dimuat. |
+| Rendah | Fitur beli API key terlihat di profil admin | Blok Daftar Harga Paket, tombol pesan, dan pengaturan mesin disembunyikan untuk admin; hanya tampil di profil pengguna. |
 
 ## Verifikasi
 
@@ -44,6 +45,8 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 - Admin Panel: Puppeteer menguji deteksi email admin, auto-open panel, Mode Pengguna, kembali ke panel, daftar pengguna/proyek/log, detail scene, dan penolakan non-admin. Hasil `ok: true`, tanpa page error.
 - Admin APIKEY: pencarian email/UID menampilkan satu akun + tombol APIKEY; SIMPAN mengirim API key, durasi, dan status aktif; gate gambar/video aktif sampai kedaluwarsa lalu menolak.
 - Foto profil: Puppeteer menguji avatar header dan modal memakai `photoURL`, lalu kembali ke inisial nama saat foto kosong atau URL rusak.
+- Profil fullscreen: pada viewport 390x844, panel profil dan isinya memenuhi seluruh viewport; area konten tetap dapat digulir.
+- Profil admin: Puppeteer memastikan blok Daftar Harga Paket dan tombol pembelian tidak tampil untuk admin, sedangkan pengguna biasa tetap melihatnya.
 - Firestore rules: Firebase Emulator menjalankan 14 pemeriksaan; admin bisa membaca collection group proyek, pengguna, dan log, sedangkan pengguna biasa hanya bisa mengakses proyek miliknya.
 - JS: semua blok script lolos `node --check`.
 - Notifikasi: `test_notification_settings.js` lulus; tombol Profil memanggil bridge `requestOrOpenNotificationSettings`, label berubah antara **Aktifkan Izin Notifikasi** dan **Notifikasi Aktif — Buka Pengaturan**, dan tidak ada page error.
