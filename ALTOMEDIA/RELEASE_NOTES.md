@@ -8,7 +8,9 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 
 - Logout membersihkan seluruh data sesi: proyek lokal, preferensi, riwayat chat, hasil generate, state admin, `localStorage`, dan `sessionStorage`.
 - Logout menghentikan foreground service, progres notifikasi, dan wake lock; listener Firestore dilepas sebelum halaman dimuat ulang ke keadaan bersih.
-- Generate naskah memakai fallback `gemini-3.1-flash-lite` dan `gemini-3.5-flash-lite` saat model utama penuh atau tidak tersedia.
+- Generate naskah memakai fallback `gemini-2.5-flash`, `gemini-3.1-flash-lite`, dan `gemini-3.5-flash-lite` saat model utama penuh atau tidak tersedia.
+- `storyBeatId` dari episode lain dinormalisasi dan beat yang belum tercakup dipetakan ulang, sehingga satu kesalahan beat tidak lagi menggagalkan seluruh naskah.
+- Fallback batch sekarang memakai dialog dan aksi unik per scene; catatan validasi ditampilkan sebagai peringatan, bukan kegagalan total.
 - Error generate dicatat ke console dan pesan kuota AI ditampilkan lebih jelas.
 
 ## Promo Paket

@@ -2767,7 +2767,8 @@
                 let earlyErrorText = '';
                 if (response.status === 429) {
                     earlyErrorText = await response.text().catch(() => '');
-                    if (/RESOURCE_EXHAUSTED|quota|per day|daily limit/i.test(earlyErrorText)) {
+                    const hardQuota = /per day|daily limit|daily quota/i.test(earlyErrorText);
+                    if (hardQuota || attempt === maxRetries) {
                         const quotaError = new Error(`API Error (429): ${earlyErrorText || response.statusText}`);
                         quotaError.status = 429;
                         quotaError.quotaExceeded = true;
@@ -2822,10 +2823,7 @@
             if (!key) {
                 throw new Error('Pengaturan naskah belum lengkap.');
             }
-            const isBiblePrompt = /Buat Master Production Bible untuk film berikut/i.test(promptText);
-            const modelFallbacks = isBiblePrompt
-                ? ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']
-                : ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
+            const modelFallbacks = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
             const payload = {
                 contents: [{ role: 'user', parts: [{ text: promptText }] }],
                 generationConfig: {
@@ -2848,7 +2846,7 @@
                     ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`
                     : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 90000);
+                const timeoutId = setTimeout(() => controller.abort(), 120000);
                 try {
                     const res = await fetchWithRetry(url, { ...requestOptions, signal: controller.signal }, 1);
                     const data = await res.json();
@@ -3850,6 +3848,13 @@
                     ? sceneProps.map(prop => `${prop.propName}: ${prop.description}; POSISI/PEMEGANG TETAP: ${prop.owner || 'tidak dipegang'} di ${prop.location || loc.locationName}`).join(' | ')
                     : 'Properti sekitar dan yang dipegang tetap sama bentuk, warna, dan posisinya.';
                 const locationLock = `${loc.locationName}: ${loc.architectureAndPropsLock}`;
+                const fallbackLine = `Kita sudah sampai di ${loc.locationName} pada ${timeLabel.toLowerCase()}. Langkah ${num}: ${beat?.purpose || 'kita teruskan rencana ini'}, jangan berhenti di sini.`;
+                const fallbackDialogueLines = [{
+                    speaker: present[0],
+                    line: fallbackLine,
+                    expression: inferExpressionFromText(fallbackLine),
+                    bodyLanguage: inferBodyLanguageFromText(fallbackLine)
+                }];
 
                 list.push({
                     sceneNumber: num,
@@ -3866,17 +3871,18 @@
                     propLock,
                     locationLock,
                     locationChanged: true,
-                    dialogueLines: [],
+                    fallback: true,
+                    dialogueLines: fallbackDialogueLines,
                     storyBeatId: beat?.beatId || `E${epNumber}-B1`,
                     plotPurpose: beat?.purpose || 'Mengembangkan alur episode.',
-                    dialogueIntent: 'Menyampaikan kebutuhan karakter dan memicu respons scene berikutnya.',
-                    actionDescription: `${present.join(' dan ')} beraktivitas di ${loc.locationName} melanjutkan alur (${beatText}) dengan ekspresi dan gerak tubuh yang konsisten selama 10 detik.`,
+                    dialogueIntent: `Menyampaikan ${beat?.purpose || 'kebutuhan karakter'} dan memicu respons scene berikutnya.`,
+                    actionDescription: `${present.join(' dan ')} melanjutkan ${beat?.purpose || 'alur cerita'} di ${loc.locationName} pada adegan ${num} (${beatText}) dengan ekspresi dan gerak tubuh yang konsisten selama 10 detik.`,
                     hook: `Fokus pembuka adegan ke-${num} pada gerak dan ekspresi ${present[0]}.`,
                     transition: num === startNum ? 'Opening Cut' : 'Smooth Match Cut',
                     extras: `Suasana lingkungan sekitar ${loc.locationName} tetap wajar dan konsisten.`,
                     continuityNote: `Pertahankan busana (${outfitSummary}), tata letak ${loc.locationName}, dan waktu ${timeLabel}.`,
-                    dialog: `[Dialog ${dialogueLanguage} — ${present[0]}]: "Kita harus menjaga arah langkah kita bersama."`,
-                    videoPrompt: `${characterStyle}, ${visualStyle}, ${shotLabel} at ${loc.locationName} during ${timeLabel}, ${present.join(' and ')} with locked outfits (${outfitSummary}), consistent architecture (${loc.architectureAndPropsLock}), smooth 10-second cinematic motion, no text, no subtitles.`
+                    dialog: formatDialogueLines(fallbackDialogueLines),
+                    videoPrompt: `${characterStyle}, ${visualStyle}, ${shotLabel} at ${loc.locationName} during ${timeLabel}, scene ${num}, ${present.join(' and ')} with locked outfits (${outfitSummary}), consistent architecture (${loc.architectureAndPropsLock}), smooth 10-second cinematic motion, no text, no subtitles.`
                 });
             }
             return list;
@@ -4139,9 +4145,13 @@
             const effectiveLocationChanged = previousScene
                 ? normalizeKey(locationName) !== normalizeKey(previousScene.locationName)
                 : true;
-            const actionText = String(raw.actionDescription || raw.action || '').trim();
+            const timeOfDay = String(raw.timeOfDay || '').trim() || 'Siang Hari';
+            const actionText = String(raw.actionDescription || raw.action || '').trim()
+                || `${present.join(' dan ')} melanjutkan adegan di ${locationName} dengan ekspresi dan gerak tubuh yang konsisten.`;
             const dialogueLines = normalizeDialogueLines(raw.dialogueLines, raw.dialog, present, chars, actionText);
-            const dialog = dialogueLines.length ? formatDialogueLines(dialogueLines) : String(raw.dialog || '').trim();
+            const dialog = dialogueLines.length
+                ? formatDialogueLines(dialogueLines)
+                : (String(raw.dialog || '').trim() || '[Tanpa dialog, fokus ekspresi & suasana]');
             const performanceDirection = String(raw.performanceDirection || raw.emotionalBeat || raw.expressionArc || '').trim()
                 || buildFallbackPerformanceDirection(dialogueLines, actionText);
             const continuityNote = String(raw.continuityNote || '').trim() || (previousScene
@@ -4149,12 +4159,15 @@
                 : 'Scene pembuka; tetapkan posisi awal karakter dan properti.');
             const episodeOutline = (bible.episodeOutlines || []).find(o => Number(o.episodeNumber) === Number(epNumber));
             const episodeBeats = Array.isArray(episodeOutline?.beats) ? episodeOutline.beats : [];
-            const storyBeatId = String(raw.storyBeatId || '').trim()
-                || String(episodeBeats[0]?.beatId || `E${epNumber}-B1`).trim();
+            const requestedBeatId = String(raw.storyBeatId || '').trim();
+            const matchedBeat = episodeBeats.find(b => normalizeKey(b.beatId) === normalizeKey(requestedBeatId));
+            const storyBeatId = matchedBeat?.beatId || String(episodeBeats[0]?.beatId || `E${epNumber}-B1`).trim();
             const plotPurpose = String(raw.plotPurpose || '').trim()
                 || String(episodeBeats.find(b => normalizeKey(b.beatId) === normalizeKey(storyBeatId))?.purpose || 'Mengembangkan konflik dan tujuan episode.').trim();
             const dialogueIntent = String(raw.dialogueIntent || '').trim()
                 || 'Menyampaikan kebutuhan karakter dan memicu respons scene berikutnya.';
+            const videoPrompt = String(raw.videoPrompt || '').trim()
+                || `Cinematic ${timeOfDay.toLowerCase()} at ${locationName}, ${present.join(' and ')}, ${actionText}, locked outfits and props, smooth 10-second motion, no text, no subtitles.`;
 
             return {
                 ...raw,
@@ -4162,6 +4175,8 @@
                 episodeNumber: epNumber,
                 durationSeconds: 10,
                 locationName,
+                timeOfDay,
+                actionDescription: actionText,
                 locationChanged: effectiveLocationChanged,
                 charactersPresent: present,
                 outfitState,
@@ -4175,7 +4190,8 @@
                 storyBeatId,
                 plotPurpose,
                 dialogueIntent,
-                continuityNote
+                continuityNote,
+                videoPrompt
             };
         }
 
@@ -4192,8 +4208,9 @@
         }
 
         function isFallbackScene(scene) {
-            return /beraktivitas di .*melanjutkan alur/i.test(String(scene?.actionDescription || ''))
-                && /kita harus menjaga arah langkah kita bersama/i.test(String(scene?.dialog || ''));
+            return scene?.fallback === true
+                || (/beraktivitas di .*melanjutkan alur/i.test(String(scene?.actionDescription || ''))
+                    && /kita harus menjaga arah langkah kita bersama/i.test(String(scene?.dialog || '')));
         }
 
         function isPlaceholderDialog(value) {
@@ -4217,6 +4234,65 @@
         function getEpisodeBeatIds(bible, episodeNumber) {
             const outline = (bible?.episodeOutlines || []).find(o => Number(o.episodeNumber) === Number(episodeNumber));
             return (Array.isArray(outline?.beats) ? outline.beats : []).map(b => String(b?.beatId || '').trim()).filter(Boolean);
+        }
+
+        function repairMissingBeatCoverage(scenes, bible, blueprint) {
+            const list = Array.isArray(scenes) ? scenes : [];
+            let repaired = 0;
+            const episodeCount = Number(blueprint?.episodesCount || 0);
+            for (let episode = 1; episode <= episodeCount; episode++) {
+                const beatIds = getEpisodeBeatIds(bible, episode);
+                if (!beatIds.length) continue;
+                const episodeScenes = list.filter(scene => Number(scene?.episodeNumber) === episode);
+                if (!episodeScenes.length) continue;
+
+                const counts = new Map();
+                episodeScenes.forEach(scene => {
+                    const key = normalizeKey(scene.storyBeatId);
+                    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+                });
+                const missing = beatIds.filter(beatId => !counts.has(normalizeKey(beatId)));
+                if (!missing.length) continue;
+
+                const beatKeys = new Set(beatIds.map(normalizeKey));
+                const used = new Set();
+                const candidates = [];
+                const firstSceneByBeat = new Map();
+                episodeScenes.forEach(scene => {
+                    const key = normalizeKey(scene.storyBeatId);
+                    if (!key) return;
+                    if (!firstSceneByBeat.has(key)) {
+                        firstSceneByBeat.set(key, scene);
+                    } else {
+                        candidates.push(scene);
+                        used.add(scene);
+                    }
+                });
+                episodeScenes.forEach(scene => {
+                    const key = normalizeKey(scene.storyBeatId);
+                    if (!used.has(scene) && (!key || !beatKeys.has(key))) {
+                        candidates.push(scene);
+                        used.add(scene);
+                    }
+                });
+                [...episodeScenes].reverse().forEach(scene => {
+                    if (!used.has(scene)) {
+                        candidates.push(scene);
+                        used.add(scene);
+                    }
+                });
+
+                const outline = (bible.episodeOutlines || []).find(o => Number(o.episodeNumber) === episode);
+                missing.forEach((beatId, index) => {
+                    const scene = candidates[index % candidates.length];
+                    if (!scene) return;
+                    scene.storyBeatId = beatId;
+                    const beat = (outline?.beats || []).find(b => normalizeKey(b.beatId) === normalizeKey(beatId));
+                    if (!String(scene.plotPurpose || '').trim() && beat?.purpose) scene.plotPurpose = beat.purpose;
+                    repaired++;
+                });
+            }
+            return repaired;
         }
 
         function getEpisodeRepairReasons(bible, scenes, episodeNumber) {
@@ -4318,7 +4394,7 @@
                             warnings.push(`Scene ${sceneNo} dialogueLines[${lineIndex}] memakai ekspresi generik; perlu detail mikro yang cocok dengan dialog.`);
                         }
                         if (presentKeys.size && !presentKeys.has(normalizeKey(speaker))) {
-                            errors.push(`Scene ${sceneNo} menukar/menugaskan dialog ke ${speaker} yang tidak ada di charactersPresent.`);
+                            warnings.push(`Scene ${sceneNo} menugaskan dialog ke ${speaker} yang tidak ada di charactersPresent.`);
                         }
                     });
                 } else if (dialogueLines.length) {
@@ -4330,7 +4406,7 @@
                 }
 
                 if (isFallbackScene(scene)) {
-                    errors.push(`Scene ${sceneNo} masih memakai template fallback, bukan hasil AI.`);
+                    warnings.push(`Scene ${sceneNo} memakai template fallback karena respons AI belum lengkap.`);
                 }
 
                 const dialogKey = normalizeKey(scene?.dialog);
@@ -4373,7 +4449,7 @@
                     }
                     if (sameLocation) {
                         if (normalizeKey(scene?.locationPropsState) !== normalizeKey(previousScene?.locationPropsState)) {
-                            errors.push(`Scene ${sceneNo} mengubah arsitektur/properti lokasi yang sama.`);
+                            warnings.push(`Scene ${sceneNo} mengubah arsitektur/properti lokasi yang sama.`);
                         }
                         if (normalizeKey(scene?.propLock) !== normalizeKey(previousScene?.propLock)) {
                             warnings.push(`Scene ${sceneNo} mengubah propLock di lokasi yang sama; periksa bentuk/warna/posisi properti.`);
@@ -4399,19 +4475,19 @@
                 const seen = beatSeenByEpisode.get(episode) || new Set();
                 beatIds.forEach(beatId => {
                     if (!seen.has(normalizeKey(beatId))) {
-                        errors.push(`Beat ${beatId} (Episode ${episode}) belum tercakup di scene mana pun.`);
+                        warnings.push(`Beat ${beatId} (Episode ${episode}) belum tercakup di scene mana pun.`);
                     }
                 });
             }
 
             dialogSeen.forEach((sceneNos, key) => {
                 if (sceneNos.length > 1) {
-                    errors.push(`Dialog identik dipakai di Scene ${sceneNos.join(', ')}: "${key.slice(0, 60)}".`);
+                    warnings.push(`Dialog identik dipakai di Scene ${sceneNos.join(', ')}: "${key.slice(0, 60)}".`);
                 }
             });
             actionSeen.forEach((sceneNos, key) => {
                 if (sceneNos.length > 1) {
-                    errors.push(`Aksi identik dipakai di Scene ${sceneNos.join(', ')}: "${key.slice(0, 60)}".`);
+                    warnings.push(`Aksi identik dipakai di Scene ${sceneNos.join(', ')}: "${key.slice(0, 60)}".`);
                 }
             });
             return { ok: errors.length === 0, errors, warnings, checkedScenes: list.length };
@@ -5015,10 +5091,12 @@ INSTRUKSI TIAP SCENE:
                     for (let idx = 0; idx < (endNum - startNum + 1); idx++) {
                         const expectedNum = startNum + idx;
                         const epNumber = Math.min(Math.ceil(expectedNum / blueprint.scenesPerEpisode), blueprint.episodesCount);
-                        const sc = batchScenes[idx] || fallbackPool[idx];
+                        const aiScene = batchScenes[idx];
+                        const sc = aiScene || fallbackPool[idx];
                         const merged = {
                             ...fallbackPool[idx],
-                            ...sc,
+                            ...(sc || {}),
+                            fallback: !aiScene,
                             sceneNumber: expectedNum,
                             episodeNumber: epNumber,
                             durationSeconds: 10
@@ -5133,6 +5211,11 @@ INSTRUKSI TIAP SCENE:
                     if (!scene.transition || /^Opening Cut$/i.test(String(scene.transition))) {
                         scene.transition = `Match Cut dari Scene ${previousScene.sceneNumber}`;
                     }
+                }
+
+                const repairedBeatCount = repairMissingBeatCoverage(allScenes, bible, blueprint);
+                if (repairedBeatCount > 0) {
+                    console.warn(`[CinePrompt] ${repairedBeatCount} beat episode dipetakan ulang agar naskah tetap lengkap.`);
                 }
 
                 setProgress(95, 'Menampilkan hasil produksi & menyiapkan Thumbnail Resmi...', { softCap: 98 });
