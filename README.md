@@ -57,10 +57,13 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - Play Console **Data safety** harus mendeklarasikan Advertising ID/device ID
   dan data penggunaan yang diproses AdMob.
 
-## Paket API Key & Pemilihan Mesin
+## Paket API Key & Pengaturan Mesin
 
-- API key **Gemini** dan **Grok (xAI)** dikelola Admin sesuai paket yang dibeli
-  pengguna. Pengguna tidak mengisi API key sendiri di halaman utama.
+- API key **Gemini** dan **Grok (xAI)** sepenuhnya dikelola Admin sesuai paket
+  yang dibeli pengguna. Halaman pengguna tidak memiliki tombol, form, atau modal
+  pengaturan API key/mesin AI.
+- Pengguna tidak dapat memilih provider atau model. Aplikasi memakai mesin
+  default dan fallback otomatis; perubahan mesin hanya tersedia untuk Admin.
 - Admin mencari pengguna lewat **email atau UID** di tab **Cari Pengguna**.
   Hasil pencarian menampilkan akun dan tombol **APIKEY**.
 - Tombol **APIKEY** membuka form isian API key, durasi paket, dan opsi aktif.
@@ -68,10 +71,11 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   aktif berakhir. Durasi dihitung dari waktu simpan, atau ditambahkan ke sisa
   masa aktif bila opsi perpanjangan dicentang.
 - Hitungan mundur berjalan otomatis; saat habis, API key tidak dipakai dan
-  pengguna diminta memperpanjang paket.
-- Pilih mesin secara terpisah untuk **Naskah**, **Gambar**, dan **Video**: Gemini atau Grok.
+  pengguna diminta memperpanjang paket melalui Admin.
+- Mesin **Naskah**, **Gambar**, dan **Video** memakai konfigurasi default
+  aplikasi; pengguna tidak dapat mengubahnya.
 - Naskah Gemini memakai `gemini-3.8-flash` (cadangan: `gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) dan key naskah bawaan bila paket tidak menyertakan key Gemini; naskah Grok memakai `grok-4.7`.
-- Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0` dengan pilihan kualitas **Standar** (`1k` + `low`), **Seimbang** (`1k` + `medium`), atau **Detail** (`2k` + `medium`, default), serta prompt yang mendahulukan subjek sebelum aturan kontinuitas.
+- Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0` dengan kualitas default **Detail** (`2k` + `medium`); Admin dapat memilih **Standar** (`1k` + `low`) atau **Seimbang** (`1k` + `medium`). Prompt gambar mendahulukan subjek sebelum aturan kontinuitas.
 - Video Gemini memakai `gemini-omni-1.2-flash`; video Grok memakai `grok-imagine-video-1.5` dengan mode image-to-video, reference-to-video, audio native, progress persentase dari API, deteksi `respect_moderation`, dan polling maksimal 10 menit.
 - Akurasi naskah: sinopsis asli dikirim ulang ke setiap batch; setiap episode memiliki 4–6 beat wajib; batch dibatasi 15 scene; setiap scene wajib mengisi `storyBeatId`, `plotPurpose`, dan `dialogueIntent`.
 - Audit naskah: setelah semua scene dibuat, script editor AI memeriksa kecocokan dengan sinopsis/beat, kesinambungan aksi, dan kesinambungan dialog; scene yang bermasalah direvisi sebelum validasi akhir.
@@ -133,8 +137,8 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   blok terlihat nyaman di layar ponsel.
 - Blok **Daftar Harga Paket** dan tombol pembelian/perpanjangan hanya tampil di
   profil pengguna. Profil admin tidak menampilkan fitur beli API key.
-- Pengguna tidak memiliki input API key manual. API key hanya diatur Admin dari
-  Admin Panel; pengguna dapat membuka **Pengaturan Mesin AI** dari blok paket.
+- Pengguna tidak memiliki input API key manual dan tidak dapat membuka
+  pengaturan mesin AI. API key dan mesin hanya diatur Admin dari Admin Panel.
 
 ## Chat ALTO
 
@@ -142,8 +146,6 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   atau Escape menutup chat.
 - Panel chat memberi jarak di atas navigation bar Android; kolom input tidak
   terpotong tombol navigasi bawaan HP.
-- Popup Pengaturan Mesin AI diratakan ke atas dan diberi jarak bawah agar tidak
-  tertutup navigation bar.
 - Ikon chat melayang bersih: tanpa background/blok dan tanpa teks "AI".
 - Panel chat memakai permukaan lebih terang dengan border amber, berbeda dari
   background aplikasi agar tidak terlihat menyatu.
@@ -167,10 +169,11 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - ALTO bisa mengobrol, memberi saran, menganalisis lampiran, dan menjalankan
   perintah aplikasi.
 - Perintah yang didukung: mengubah ide cerita, genre, negara, bahasa, durasi,
-  aspect ratio, gaya visual, sinematografi; memilih mesin Gemini/Grok;
-  membuka pengaturan API Key; render gambar/video scene; membuka proyek
-  tersimpan; menggulir ke bagian form; mengisi contoh cerita; dan menghapus chat.
-  Generate naskah tidak termasuk karena hanya bisa lewat tombol manual.
+  aspect ratio, gaya visual, dan sinematografi; render gambar/video scene;
+  membuka proyek tersimpan; menggulir ke bagian form; mengisi contoh cerita;
+  dan menghapus chat. ALTO tidak dapat mengubah mesin AI atau API key karena
+  pengaturan tersebut khusus Admin. Generate naskah tidak termasuk karena hanya
+  bisa lewat tombol manual.
 - Lampiran: gambar, PDF, teks, audio, dan video. Maksimal 3 file, 8 MB per
   file, total 10 MB. Gambar dikompresi otomatis.
 - Header chat menampilkan proyek aktif: judul dan jumlah scene.
@@ -193,9 +196,8 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - Gambar dan Video Gemini memerlukan paket API key Gemini yang dikelola Admin.
 - Gambar dan Video Grok memerlukan paket API key Grok yang dikelola Admin.
 - Jika paket API key belum aktif, kotak render gambar/video menampilkan pesan
-  paket belum aktif dan tombol **Buka Pengaturan**.
-- Naskah Gemini tetap bisa di-generate tanpa mengisi API Key karena memakai
-  key bawaan.
+  paket belum aktif dan tombol **Hubungi Admin**.
+- Naskah Gemini tetap bisa di-generate karena memakai key bawaan.
 
 ## Struktur proyek
 
@@ -304,14 +306,13 @@ keyPassword=<password aman>
   `firestore.rules` juga harus diperbarui agar cocok.
 - Render gambar memakai model Gemini image terbaru (`gemini-3.1-flash-image`,
   dengan fallback `gemini-3-pro-image`, `gemini-3.1-flash-lite-image`, dan
-  `gemini-2.5-flash-image`). API key dikelola Admin; pengguna membuka
-  **Profil → Pengaturan Mesin AI** untuk memilih mesin, dan melihat harga paket
-  langsung di blok **Daftar Harga Paket**.
+  `gemini-2.5-flash-image`). API key dan mesin dikelola Admin; pengguna hanya
+  melihat harga paket di blok **Daftar Harga Paket**.
 - Bila memakai Grok, render gambar memakai `grok-imagine-image-2.0`.
 - Generator naskah memakai Gemini `gemini-3.6-flash` (fallback
-  `gemini-3.5-flash-lite`) atau Grok `grok-4.7`, sesuai pilihan mesin. Alur
+  `gemini-3.5-flash-lite`) atau Grok `grok-4.7`, sesuai konfigurasi mesin Admin. Alur
   kerjanya menyusun Master Production Bible lebih dulu, lalu menulis scene per
   batch dengan konteks dua scene sebelumnya agar alur, kostum, lokasi, dan
   properti berkesinambungan.
-- Jika provider Grok dipilih, model naskah memakai `grok-4.7` dengan pilihan
-  `grok-4.6` atau `grok-4.5`.
+- Jika konfigurasi Admin memakai Grok, model naskah memakai `grok-4.7` dengan
+  pilihan `grok-4.6` atau `grok-4.5`.

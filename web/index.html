@@ -439,8 +439,8 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-lg font-bold text-white break-words">Pengaturan Mesin AI</h3>
-                        <p class="text-xs text-zinc-400 break-words">Pilih mesin untuk naskah, gambar, dan video.</p>
+                        <h3 class="text-lg font-bold text-white break-words">Pengaturan Mesin AI (Admin)</h3>
+                        <p class="text-xs text-zinc-400 break-words">Khusus Admin ALTOPRO. Pengguna tidak dapat mengubah API key atau mesin AI.</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleApiKeyModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
@@ -615,7 +615,6 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                         Pesan via WhatsApp
                     </button>
-                    <button id="profileEngineBtn" type="button" onclick="closeProfileModal(); toggleApiKeyModal(true)" class="w-full px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-bold border border-zinc-700 transition">Pengaturan Mesin AI</button>
                     <p class="text-[10px] text-zinc-500">Pesan otomatis berisi paket, layanan, harga, dan ID order. Aplikasi tidak memproses pembayaran; transaksi dilakukan di luar aplikasi melalui chat WhatsApp ALTO.</p>
                 </section>
 
@@ -1445,9 +1444,8 @@
             if (requirePackage && !hasActiveApiKeyPackage()) {
                 const message = userApiKeyLoading
                     ? 'Memuat status paket API Key...'
-                    : (userApiKeyData ? 'Paket API Key tidak aktif atau sudah habis. Perpanjang paket untuk generate gambar/video lagi.' : 'Belum ada paket API Key. Beli paket melalui Admin ALTOPRO untuk generate gambar/video.');
+                    : (userApiKeyData ? 'Paket API Key tidak aktif atau sudah habis. Hubungi Admin ALTOPRO untuk perpanjangan.' : 'Belum ada paket API Key. Hubungi Admin ALTOPRO untuk aktivasi paket gambar/video.');
                 showToast(message, 'warning');
-                if (!userApiKeyLoading) toggleApiKeyModal(true);
                 return false;
             }
             return true;
@@ -1513,9 +1511,20 @@
             updateAltoStatus();
         }
 
+        function showApiKeyAdminHelp() {
+            showToast('Pengaturan API key dan mesin AI dikelola Admin ALTOPRO. Hubungi Admin untuk aktivasi atau perpanjangan paket.', 'info');
+        }
+
         function toggleApiKeyModal(open) {
             const modal = document.getElementById('apiKeyModal');
             if (!modal) return;
+            if (open && !isCurrentUserAdmin()) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                modal.style.display = 'none';
+                showApiKeyAdminHelp();
+                return;
+            }
             if (open) {
                 const scriptSel = document.getElementById('scriptProviderSelect');
                 const imageSel = document.getElementById('imageProviderSelect');
@@ -1745,6 +1754,10 @@
         }
 
         function saveEnginePreferences() {
+            if (!isCurrentUserAdmin()) {
+                showApiKeyAdminHelp();
+                return;
+            }
             const scriptSel = document.getElementById('scriptProviderSelect');
             const imageSel = document.getElementById('imageProviderSelect');
             const videoSel = document.getElementById('videoProviderSelect');
@@ -1827,7 +1840,7 @@
 
         function getRenderErrorMessage(error) {
             return isMissingApiKeyError(error)
-                ? 'HARAP LENGKAPI PENGATURAN'
+                ? 'API KEY DIKELOLA ADMIN'
                 : String(error?.message || error || 'Terjadi kesalahan.');
         }
 
@@ -3009,16 +3022,16 @@
             } catch (err) {
                 const missingKey = isMissingApiKeyError(err);
                 backgroundMessage = missingKey
-                    ? `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: pengaturan API key belum lengkap.`
+                    ? `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: API key belum diaktifkan Admin.`
                     : `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${err.message || 'kesalahan tidak diketahui'}`;
                 if (vidBox) {
-                    const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `generateSceneVideo(${sceneNumber})`;
+                    const retryAction = missingKey ? 'showApiKeyAdminHelp()' : `generateSceneVideo(${sceneNumber})`;
                     vidBox.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400">${missingKey ? 'HARAP LENGKAPI PENGATURAN' : `Gagal render video: ${escapeHtmlText(err.message)}`}</p>
-                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Buka Pengaturan' : 'Coba Lagi'}</button>
+                        <p class="text-xs text-rose-400">${missingKey ? 'API KEY DIKELOLA ADMIN' : `Gagal render video: ${escapeHtmlText(err.message)}`}</p>
+                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Hubungi Admin' : 'Coba Lagi'}</button>
                     </div>`;
                 }
-                showToast(missingKey ? 'HARAP LENGKAPI PENGATURAN' : (err.message || 'Gagal membuat video adegan.'), 'error');
+                showToast(missingKey ? 'API key dikelola Admin ALTOPRO. Hubungi Admin untuk aktivasi paket.' : (err.message || 'Gagal membuat video adegan.'), 'error');
             } finally {
                 sceneVideoGenerating[sceneNumber] = false;
                 if (genBtn) {
@@ -4838,9 +4851,9 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
                 backgroundSuccess = true;
                 backgroundMessage = 'Thumbnail film selesai dibuat.';
             } catch (err) {
-                backgroundMessage = isMissingApiKeyError(err) ? 'Thumbnail gagal: pengaturan API key belum lengkap.' : `Thumbnail gagal: ${err.message || 'kesalahan tidak diketahui'}`;
+                backgroundMessage = isMissingApiKeyError(err) ? 'Thumbnail gagal: API key belum diaktifkan Admin.' : `Thumbnail gagal: ${err.message || 'kesalahan tidak diketahui'}`;
                 if (box) {
-                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'HARAP LENGKAPI PENGATURAN' : `Gagal membuat thumbnail: ${escapeHtmlText(err.message)}`}</p>`;
+                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'API KEY DIKELOLA ADMIN' : `Gagal membuat thumbnail: ${escapeHtmlText(err.message)}`}</p>`;
                 }
             } finally {
                 finishBackgroundTask(backgroundSuccess, backgroundMessage);
@@ -5000,14 +5013,14 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 backgroundMessage = `Gambar Scene ${String(sceneNumber).padStart(3, '0')} selesai dibuat.`;
             } catch (err) {
                 backgroundMessage = isMissingApiKeyError(err)
-                    ? `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: pengaturan API key belum lengkap.`
+                    ? `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: API key belum diaktifkan Admin.`
                     : `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${err.message || 'kesalahan tidak diketahui'}`;
                 if (box) {
                     const missingKey = isMissingApiKeyError(err);
-                    const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `enqueueSceneImage(${sceneNumber})`;
+                    const retryAction = missingKey ? 'showApiKeyAdminHelp()' : `enqueueSceneImage(${sceneNumber})`;
                     box.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400 whitespace-pre-line">${missingKey ? 'HARAP LENGKAPI PENGATURAN' : `Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${escapeHtmlText(err.message)}`}</p>
-                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Buka Pengaturan' : 'Coba Lagi'}</button>
+                        <p class="text-xs text-rose-400 whitespace-pre-line">${missingKey ? 'API KEY DIKELOLA ADMIN' : `Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${escapeHtmlText(err.message)}`}</p>
+                        <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Hubungi Admin' : 'Coba Lagi'}</button>
                     </div>`;
                 }
             } finally {
@@ -5445,7 +5458,6 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             const loginBtn = document.getElementById('profileLoginBtn');
             const logoutBtn = document.getElementById('profileLogoutBtn');
             const adminBtn = document.getElementById('profileAdminBtn');
-            const engineBtn = document.getElementById('profileEngineBtn');
             const notificationBtn = document.getElementById('profileNotificationBtn');
             const packageBlock = document.getElementById('profilePackageBlock');
             const displayName = user?.displayName || user?.email || 'Belum login';
@@ -5459,7 +5471,6 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             if (loginBtn) loginBtn.hidden = Boolean(user && !user.isAnonymous);
             if (logoutBtn) logoutBtn.hidden = !(user && !user.isAnonymous);
             if (adminBtn) adminBtn.hidden = !admin;
-            if (engineBtn) engineBtn.hidden = admin || !(user && !user.isAnonymous);
             if (notificationBtn) {
                 const status = window.AltoNative?.getNotificationPermissionStatus?.();
                 notificationBtn.textContent = status === 'granted' || status === 'not_required'
@@ -6183,8 +6194,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                                 enum: [
                                     'set_story', 'set_genre', 'set_country', 'set_language', 'set_ratio',
                                     'set_duration', 'set_visual_style', 'set_cinematography',
-                                    'set_script_provider', 'set_image_provider', 'set_video_provider',
-                                    'open_api_settings', 'generate_scene_image',
+                                    'generate_scene_image',
                                     'generate_scene_video', 'open_saved_projects', 'save_project',
                                     'download_script', 'open_scene', 'scroll_to',
                                     'fill_example_story', 'start_film_interview', 'clear_chat'
@@ -7005,8 +7015,8 @@ FITUR APLIKASI:
 3. Tombol "Generate Naskah": membuat Master Production Bible lalu scene per episode dengan konsistensi karakter, kostum, dan lokasi.
 4. Setelah naskah: render gambar scene, render semua gambar episode, buat video AI per scene, unduh gambar/video.
 5. Proyek tersimpan, unduh naskah TXT, login Google/cloud.
-6. Pengaturan mesin: Gemini dan Grok. Mesin Naskah, Gambar, dan Video bisa dipilih Gemini atau Grok.
-7. Naskah Gemini memakai pengaturan bawaan; untuk naskah Gemini pengguna tidak perlu mengisi apa pun. Gambar/Video Gemini memerlukan kunci akses sendiri. Grok memerlukan kunci akses Grok.
+6. Mesin AI dan API key dikelola Admin ALTOPRO. Pengguna tidak dapat memilih provider atau mengisi/mengganti API key.
+7. Naskah dan chat ALTO memakai key default; gambar/video memakai paket API key yang diaktifkan Admin pada akun pengguna.
 8. Chat ALTO menerima lampiran gambar, PDF, teks, audio, atau video (maks 8 MB per file, 3 file).
 
 NILAI VALID SAAT INI:
@@ -7049,10 +7059,6 @@ ACTIONS:
 - set_duration (value: salah satu durasi valid)
 - set_visual_style (value: salah satu gaya karakter valid)
 - set_cinematography (value: salah satu sinematografi valid)
-- set_script_provider (value: gemini/grok)
-- set_image_provider (value: gemini/grok)
-- set_video_provider (value: gemini/grok)
-- open_api_settings
 - generate_scene_image (value: nomor scene)
 - generate_scene_video (value: nomor scene)
 - open_saved_projects
@@ -7264,6 +7270,9 @@ ACTIONS:
                 case 'set_script_provider':
                 case 'set_image_provider':
                 case 'set_video_provider': {
+                    if (!isCurrentUserAdmin()) {
+                        return '⚠️ Pengaturan mesin AI dan API key dikelola Admin ALTOPRO.';
+                    }
                     const provider = actionValue.toLowerCase();
                     if (!['gemini', 'grok'].includes(provider)) return '⚠️ Provider tidak valid.';
                     const mapping = {
@@ -7287,6 +7296,9 @@ ACTIONS:
                         : `⚠️ Mesin ${label} diubah ke ${provider.toUpperCase()}, tetapi pengaturannya belum lengkap.`;
                 }
                 case 'open_api_settings': {
+                    if (!isCurrentUserAdmin()) {
+                        return '⚠️ Pengaturan mesin AI dan API key dikelola Admin ALTOPRO.';
+                    }
                     toggleApiKeyModal(true);
                     return '✅ Pengaturan mesin dibuka.';
                 }
@@ -7489,6 +7501,7 @@ ACTIONS:
         window.handleGrokModelChange = handleGrokModelChange;
         window.handleVeoModelChange = handleVeoModelChange;
         window.saveEnginePreferences = saveEnginePreferences;
+        window.showApiKeyAdminHelp = showApiKeyAdminHelp;
         window.refreshUserApiKeyStatus = refreshUserApiKeyStatus;
         window.contactAdmin = contactAdmin;
         window.reportAiContent = reportAiContent;
