@@ -55,7 +55,8 @@ app/build/outputs/apk/release/ALTOPRO-1.1.5-39-release.apk
 4. Tambahkan tester, lalu roll out.
 5. Instal dari Play dan uji:
    - buka aplikasi tanpa login;
-   - isi API key dan simpan;
+   - login admin, buka **Admin Panel → Pengaturan AI**, simpan API key Gemini default;
+   - login pengguna biasa dan pastikan tidak ada input API key atau pengaturan mesin;
    - buat proyek, simpan, buka kembali;
    - login Google dan sinkronkan proyek;
    - unduh naskah/gambar/video;

@@ -49,7 +49,7 @@ Fitur utama:
 • First-frame lock dan gerakan kamera menjaga kontinuitas visual dari gambar referensi.
 • Proyek tersimpan, riwayat chat ALTO, dan sinkronisasi cloud opsional.
 • ALTO, asisten chat yang bisa membantu ide cerita, mengatur genre/durasi, dan menjalankan perintah aplikasi.
-• Pengaturan API key, kebijakan privasi, disclaimer, rating, dan kontak admin di dalam aplikasi.
+• Status paket API key, kebijakan privasi, disclaimer, rating, dan kontak admin di dalam aplikasi.
 
 Catatan:
 • Hasil AI dapat tidak akurat, tidak lengkap, atau tidak sesuai harapan. Periksa kembali sebelum digunakan.
@@ -68,7 +68,7 @@ Catatan:
 | App icon round | `graphics/icon-round-512.png` | 512×512 | Alternatif |
 | Feature graphic | `graphics/feature-graphic-1024x500.png` | 1024×500 | Tanpa teks penting di tepi |
 | Screenshot 1 | `screenshots/phone-01-home.png` | 1170×2532 | Form produksi |
-| Screenshot 2 | `screenshots/phone-02-settings.png` | 1170×2532 | Pengaturan API key |
+| Screenshot 2 | `screenshots/phone-02-settings.png` | 1170×2532 | Profil dan status paket |
 | Screenshot 3 | `screenshots/phone-03-about-menu.png` | 1170×2532 | Tentang & bantuan |
 | Screenshot 4 | `screenshots/phone-04-about-modal.png` | 1170×2532 | Modal Tentang |
 | Screenshot 5 | `screenshots/phone-05-chat.png` | 1170×2532 | Chat ALTO |

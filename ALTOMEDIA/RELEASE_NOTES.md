@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan jenis film, alur cerita, jumlah dan nama pemeran, serta detail alur, lalu menyusun sinopsis. Sinopsis tampil sebagai kartu bacaan di chat; tombol **JADIKAN SINOPSIS** baru mengisi kolom Ide Cerita / Sinopsis setelah pengguna membacanya. ALTO tidak menjalankan generator naskah; naskah hanya dibuat lewat tombol **HASILKAN NASKAH** agar rewarded ad tetap diputar. Generate naskah dan chat ALTO tetap memakai API key Gemini default meskipun paket API key pengguna sudah habis. Rilis ini juga memperbaiki alur izin notifikasi dan akses ke halaman pengaturan notifikasi, serta merapikan profil pengguna menjadi tiga blok tanpa input API key manual.
+Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan jenis film, alur cerita, jumlah dan nama pemeran, serta detail alur, lalu menyusun sinopsis. Sinopsis tampil sebagai kartu bacaan di chat; tombol **JADIKAN SINOPSIS** baru mengisi kolom Ide Cerita / Sinopsis setelah pengguna membacanya. ALTO tidak menjalankan generator naskah; naskah hanya dibuat lewat tombol **HASILKAN NASKAH** agar rewarded ad tetap diputar. Generate naskah dan chat ALTO tetap memakai API key Gemini default meskipun paket API key pengguna sudah habis; Admin kini dapat mengganti key default tersebut dari **Admin Panel → Pengaturan AI**. Rilis ini juga memperbaiki alur izin notifikasi dan akses ke halaman pengaturan notifikasi, serta merapikan profil pengguna menjadi tiga blok tanpa input API key manual.
 
 ## Profil & Navigasi
 
@@ -10,8 +10,8 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 - Modal profil berisi tiga blok: **Data Profil**, **Daftar Harga Paket**, dan **Tentang & Bantuan**.
 - Foto profil di header dan modal mengikuti foto Akun Google. Jika tidak ada foto atau gagal dimuat, tampil inisial nama.
 - Halaman profil tampil fullscreen dengan konten yang bisa digulir.
-- Tidak ada input API key manual untuk pengguna. API key hanya diatur Admin dari Admin Panel.
-- Daftar harga paket tampil langsung di profil pengguna; pilihan mesin dibuka lewat tombol **Pengaturan Mesin AI**.
+- Tidak ada input API key manual dan tidak ada pengaturan mesin AI untuk pengguna. API key dan mesin hanya diatur Admin dari Admin Panel.
+- Daftar harga paket tampil langsung di profil pengguna; pengguna menghubungi Admin untuk aktivasi atau perpanjangan.
 - Profil admin tidak menampilkan blok pembelian atau perpanjangan API key; fitur tersebut hanya untuk pengguna.
 - Tombol **Pengaturan Notifikasi** tersedia di blok Data Profil.
 
@@ -38,9 +38,9 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 - Input API key manual di halaman utama dan profil pengguna sudah dihapus. Pengguna tidak dapat mengisi atau mengganti API key sendiri.
 - Admin mencari pengguna berdasarkan **email atau UID** di tab **Cari Pengguna**. Akun yang ditemukan tampil dengan tombol **APIKEY**.
 - Tombol **APIKEY** membuka form API key Gemini/Grok, durasi paket, dan opsi aktif. Setelah **SIMPAN**, pengguna dapat generate gambar dan video sesuai masa aktif.
-- Hitungan mundur berjalan otomatis; API key berhenti dipakai saat paket kedaluwarsa dan pengguna diminta memperpanjang.
+- Hitungan mundur berjalan otomatis; API key berhenti dipakai saat paket kedaluwarsa dan pengguna diarahkan menghubungi Admin untuk perpanjangan.
 - Profil pengguna menampilkan data akun, status paket, daftar harga, dan bantuan; tombol **Logout** tetap tersedia.
-- Aturan Firestore baru: pengguna hanya dapat membaca `private/apiKeys`; penulisan hanya admin.
+- Aturan Firestore baru: pengguna hanya dapat membaca `private/apiKeys` dan `config/defaultApiKeys`; penulisan hanya admin.
 
 ## Admin Panel
 
@@ -49,6 +49,10 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
   gambar, dan video seperti pengguna biasa.
 - Panel menampilkan statistik pengguna, proyek, scene, aktivitas tujuh hari,
   daftar pengguna, semua proyek cloud, detail scene, dan log admin.
+- Tab **Pengaturan AI** menyimpan API key Gemini default untuk generate naskah
+  dan chat ALTO. Key ditampilkan tersamarkan, disimpan di Firestore, dan hanya
+  dapat ditulis Admin. Tombol **Hapus Key Default** mengembalikan aplikasi ke
+  key bawaan build.
 - Admin dapat menghapus proyek cloud atau data Firestore pengguna. Akun Google
   pengguna tidak dihapus.
 - Akses data ditegakkan oleh `firestore.rules`, bukan hanya pengecekan email di
@@ -56,14 +60,21 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 
 ## Perubahan
 
+- **Pengaturan API key khusus Admin:** halaman pengguna tidak lagi menampilkan tombol, form, atau modal pengaturan mesin AI/API key. Pengguna hanya melihat status paket; aktivasi dan perpanjangan dilakukan Admin.
+- **Key default dari Admin Panel:** Admin dapat menyimpan atau menghapus API key Gemini default untuk naskah dan chat ALTO tanpa build ulang. Key dari panel dipakai lebih dulu; key build menjadi cadangan.
+- **ALTO tidak mengubah mesin:** perintah ALTO untuk memilih provider atau membuka pengaturan API key dinonaktifkan. ALTO mengarahkan pengguna ke Admin.
+- **Pesan API key jelas:** jika paket belum aktif, tombol render menampilkan **Hubungi Admin**, bukan membuka pengaturan API key.
 - **Frame referensi otomatis:** jika video dirender tanpa gambar scene, aplikasi membuat gambar scene lebih dulu agar wajah, kostum, properti, dan ekspresi punya acuan visual.
 - **First-frame lock:** prompt mewajibkan frame pembuka sama dengan gambar referensi, lalu animasi bergerak tanpa reframing atau relighting.
 - **Gerakan kamera:** push-in, dolly, tracking, atau tilt diturunkan dari tipe shot; prompt melarang whip pan, zoom pumping, dan crash zoom.
 - **Timeline 10 detik:** dialog dibagi berdasarkan panjang kalimat, dengan lead-in 0,4 detik dan tail 0,4 detik. Setiap baris mendapat jendela waktu, ekspresi, body language, dan potongan aksi.
 - **Prompt video terstruktur:** prompt memuat shot, scene, reference images, first-frame lock, kamera, gerakan kamera, aksi, performance, timeline dialog, audio, continuity lock, gaya sinematik, dan hard rules.
-- **Grok image 2.0:** gambar dirender pada resolusi `2k` dengan `quality: medium`; prompt gambar mendahulukan subjek dan aksi sebelum aturan kontinuitas.
+- **Grok image 2.0:** gambar memakai kualitas default **Detail** (`2k` + `medium`); Admin dapat memilih **Standar** (`1k` + `low`) atau **Seimbang** (`1k` + `medium`). Prompt gambar mendahulukan subjek dan aksi sebelum aturan kontinuitas.
+- **Tag referensi gambar:** prompt multi-gambar memakai `<IMAGE_0>`, `<IMAGE_1>`, dst. sesuai urutan `images`, sehingga model mengaitkan karakter/lokasi ke referensi yang tepat.
 - **Grok reference-to-video:** video memakai gambar scene sebagai `image` (image-to-video) dan referensi karakter/lokasi sebagai `reference_images` dengan tag `<IMAGE_n>`.
 - **Audio native:** video Grok meminta `generate_audio: true` agar dialog dan ambience dihasilkan bersama video.
+- **Progress dan moderasi:** progress persentase dari polling ditampilkan di kartu scene; `respect_moderation: false` langsung menampilkan pesan moderasi tanpa menunggu timeout.
+- **Fallback parameter opsional:** bila API menolak `quality`/`resolution` atau `generate_audio`, request diulang tanpa parameter tersebut agar render tidak gagal total.
 - **Polling video:** batas tunggu dinaikkan menjadi 10 menit untuk mengakomodasi render 720p yang lebih lama.
 - **Batas panjang prompt:** prompt dipadatkan otomatis agar model fokus pada aksi, dialog, dan ekspresi.
 - **Retry prompt ringkas:** bila render gagal atau hasil tidak valid, aplikasi mengulang dengan prompt yang lebih pendek sebelum pindah provider.
@@ -82,7 +93,8 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 - APK signature: v2 valid.
 - AAB: signed dan berisi `base/assets/index.html`.
 - `web/index.html` identik byte-per-byte dengan `app/src/main/assets/index.html`.
-- UI test profil: tiga blok tampil, tiga harga paket terlihat, dan tidak ada input API key pengguna.
+- UI test profil: tiga blok tampil, tiga harga paket terlihat, serta tidak ada input API key atau tombol pengaturan mesin untuk pengguna.
+- UI test Admin: tab **Pengaturan AI** menyimpan API key default Gemini, key langsung dipakai naskah dan chat ALTO, key tersamarkan, dan non-admin tidak dapat menyimpan.
 - Puppeteer: tombol Pengaturan Notifikasi memanggil bridge native, label status berubah sesuai izin, dan tidak ada page error.
 
 ## Catatan

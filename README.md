@@ -277,9 +277,11 @@ keyPassword=<password aman>
   penayangan dan pengukuran iklan.
 - Login Google di aplikasi Android memakai Credential Manager native dengan
   web client ID dari `google-services.json`. ID token diteruskan ke Firebase
-  JS Auth melalui `signInWithCredential`. SHA-1 rilis saat ini
+  JS Auth melalui `signInWithCredential`. SHA-1 upload key rilis saat ini
   `57:6A:EB:28:2A:E5:45:7C:20:4F:33:37:34:B4:44:12:71:6E:59:CF`; daftarkan
-  juga SHA-1 Play App Signing bila aplikasi dipasang dari Play Store.
+  juga SHA-1 Play App Signing bila aplikasi dipasang dari Play Store. Daftar
+  SHA-1 yang berlaku dikelola di Firebase Console; `google-services.json`
+  tidak harus memuat semua SHA-1 yang terdaftar.
 - Di browser, login Google memakai `signInWithPopup`. Di aplikasi Android,
   tombol login diarahkan ke Credential Manager native; fallback popup hanya
   dipakai bila bridge native tidak tersedia.
