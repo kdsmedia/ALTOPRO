@@ -500,6 +500,16 @@
                         </select>
                     </div>
                 </div>
+
+                <div>
+                    <label for="grokImageQualitySelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kualitas Gambar Grok</label>
+                    <select id="grokImageQualitySelect" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
+                        <option value="standard">Standar — 1K Low ($0.04/gambar)</option>
+                        <option value="balanced">Seimbang — 1K Medium ($0.06/gambar)</option>
+                        <option value="detail" selected>Detail — 2K Medium ($0.08/gambar)</option>
+                    </select>
+                    <p class="text-[11px] text-zinc-500 mt-1.5">Detail memberi tekstur dan wajah lebih tajam, tetapi biaya per gambar dua kali lipat dari Standar.</p>
+                </div>
             </div>
 
             <div class="p-5 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-950">
@@ -922,6 +932,7 @@
         let videoProvider = "auto";
         let selectedGrokModel = "grok-4.7";
         let selectedVeoModel = "gemini-omni-1.2-flash";
+        let grokImageQuality = "detail";
 
         let currentGeneratedData = null;
         let progressHideTimer = null;
@@ -1003,6 +1014,7 @@
                 activeAiProvider: scriptProvider,
                 selectedGrokModel,
                 selectedVeoModel,
+                grokImageQuality,
                 story: document.getElementById('storyInput')?.value || '',
                 duration: document.getElementById('durationSelect')?.value || '3',
                 customLanguage: document.getElementById('customLanguageInput')?.value || '',
@@ -1510,11 +1522,13 @@
                 const videoSel = document.getElementById('videoProviderSelect');
                 const grokModSel = document.getElementById('grokModelSelect');
                 const veoModSel = document.getElementById('veoModelSelect');
+                const grokQualitySel = document.getElementById('grokImageQualitySelect');
                 if (scriptSel) scriptSel.value = scriptProvider;
                 if (imageSel) imageSel.value = imageProvider;
                 if (videoSel) videoSel.value = videoProvider;
                 if (grokModSel) grokModSel.value = selectedGrokModel;
                 if (veoModSel) veoModSel.value = selectedVeoModel;
+                if (grokQualitySel) grokQualitySel.value = grokImageQuality;
                 renderUserApiKeyStatus();
                 updateApiKeyPackageInfo('apiKey');
                 modal.classList.remove('hidden');
@@ -1736,12 +1750,16 @@
             const videoSel = document.getElementById('videoProviderSelect');
             const grokModSel = document.getElementById('grokModelSelect');
             const veoModSel = document.getElementById('veoModelSelect');
+            const grokQualitySel = document.getElementById('grokImageQualitySelect');
 
             scriptProvider = ['gemini', 'grok'].includes(scriptSel?.value) ? scriptSel.value : 'gemini';
             imageProvider = ['auto', 'gemini', 'grok'].includes(imageSel?.value) ? imageSel.value : 'auto';
             videoProvider = ['auto', 'gemini', 'grok'].includes(videoSel?.value) ? videoSel.value : 'auto';
             if (grokModSel) selectedGrokModel = grokModSel.value;
             if (veoModSel) selectedVeoModel = veoModSel.value;
+            if (grokQualitySel && ['standard', 'balanced', 'detail'].includes(grokQualitySel.value)) {
+                grokImageQuality = grokQualitySel.value;
+            }
 
             updateApiKeyHeaderUI();
             savePreferences();
@@ -2093,7 +2111,9 @@
                 }
                 if (!retryable || attempt === maxRetries) {
                     const errText = earlyErrorText || await response.text().catch(() => '');
-                    throw new Error(`API Error (${response.status}): ${errText || response.statusText}`);
+                    const apiError = new Error(`API Error (${response.status}): ${errText || response.statusText}`);
+                    apiError.status = response.status;
+                    throw apiError;
                 }
                 const retryAfter = Number(response.headers.get('Retry-After'));
                 const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
@@ -2277,16 +2297,27 @@
                     throw new Error('Pengaturan gambar Grok belum lengkap.');
                 }
                 const referenceParts = refs.slice(0, 5);
-                const referenceNote = referenceParts.length
-                    ? ` Use the attached reference images as locked continuity references for identity, face, hairstyle, exact outfit, building architecture, colors and props. Keep them unchanged; only change camera angle, pose and action.${referenceParts.length > 1 ? ' The references are provided in order as IMAGE_1 to IMAGE_' + referenceParts.length + '.' : ''}`
-                    : '';
+                const referenceLabels = referenceParts.map((part, index) =>
+                    `<IMAGE_${index}> = ${part.label || `reference ${index + 1}`}`
+                );
+                const referenceNote = referenceParts.length === 1
+                    ? ` Use the attached image as a locked continuity reference for identity, face, hairstyle, exact outfit, building architecture, colors and props. Keep it unchanged; only change camera angle, pose and action.`
+                    : referenceParts.length > 1
+                        ? ` Reference images are provided in order: ${referenceLabels.join('; ')}. Refer to each image by its tag. Use them as locked continuity references for identity, face, hairstyle, exact outfit, building architecture, colors and props. Keep them unchanged; only change camera angle, pose and action.`
+                        : '';
+                const qualityTiers = {
+                    standard: { resolution: '1k', quality: 'low' },
+                    balanced: { resolution: '1k', quality: 'medium' },
+                    detail: { resolution: '2k', quality: 'medium' }
+                };
+                const qualityTier = qualityTiers[grokImageQuality] || qualityTiers.detail;
                 const body = {
                     model: 'grok-imagine-image-2.0',
                     prompt: `${promptText.slice(0, 5000)}${referenceNote}`,
                     response_format: 'b64_json',
                     aspect_ratio: safeAspectRatio,
-                    resolution: '2k',
-                    quality: 'medium'
+                    resolution: qualityTier.resolution,
+                    quality: qualityTier.quality
                 };
                 if (referenceParts.length === 1) {
                     const ref = referenceParts[0].inlineData;
@@ -2303,11 +2334,26 @@
                 const endpoint = referenceParts.length
                     ? 'https://api.x.ai/v1/images/edits'
                     : 'https://api.x.ai/v1/images/generations';
-                const res = await fetchWithRetry(endpoint, {
+                const sendImageRequest = payload => fetchWithRetry(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${grokKey}` },
-                    body: JSON.stringify(body)
+                    body: JSON.stringify(payload)
                 });
+                let res;
+                try {
+                    res = await sendImageRequest(body);
+                } catch (error) {
+                    const status = Number(error?.status);
+                    if ((status === 400 || status === 422) && (body.quality || body.resolution)) {
+                        const fallbackBody = { ...body };
+                        delete fallbackBody.quality;
+                        delete fallbackBody.resolution;
+                        console.warn('[CinePrompt] Grok menolak quality/resolution; mencoba tanpa parameter tersebut.');
+                        res = await sendImageRequest(fallbackBody);
+                    } else {
+                        throw error;
+                    }
+                }
                 const data = await res.json();
                 const first = data?.data?.[0];
                 const b64 = first?.b64_json;
@@ -2615,14 +2661,28 @@
             if (referenceImages.length) {
                 videoBody.reference_images = referenceImages.map(ref => ({ url: ref.url }));
             }
-            const startRes = await fetchWithRetry('https://api.x.ai/v1/videos/generations', {
+            const sendVideoRequest = payload => fetchWithRetry('https://api.x.ai/v1/videos/generations', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${grokKey}`
                 },
-                body: JSON.stringify(videoBody)
+                body: JSON.stringify(payload)
             }, 1);
+            let startRes;
+            try {
+                startRes = await sendVideoRequest(videoBody);
+            } catch (error) {
+                const status = Number(error?.status);
+                if ((status === 400 || status === 422) && videoBody.generate_audio) {
+                    const fallbackBody = { ...videoBody };
+                    delete fallbackBody.generate_audio;
+                    console.warn('[CinePrompt] Grok menolak generate_audio; mencoba tanpa parameter tersebut.');
+                    startRes = await sendVideoRequest(fallbackBody);
+                } else {
+                    throw error;
+                }
+            }
             const startJson = await startRes.json();
             const requestId = startJson?.request_id || startJson?.id;
             if (!requestId) {
@@ -2638,8 +2698,15 @@
                 );
                 const pollJson = await pollRes.json();
                 const status = String(pollJson?.status || pollJson?.data?.status || '').toLowerCase();
-                videoUrl = pollJson?.video?.url
-                    || pollJson?.data?.video?.url
+                const videoPayload = pollJson?.video || pollJson?.data?.video || null;
+                if (videoPayload?.respect_moderation === false || pollJson?.respect_moderation === false) {
+                    throw new Error('Video Grok ditolak oleh moderasi. Ubah aksi atau prompt scene lalu coba lagi.');
+                }
+                const progressValue = Number(pollJson?.progress ?? pollJson?.data?.progress);
+                if (Number.isFinite(progressValue) && typeof options.onProgress === 'function') {
+                    options.onProgress(Math.max(0, Math.min(100, progressValue)));
+                }
+                videoUrl = videoPayload?.url
                     || pollJson?.video_url
                     || pollJson?.url
                     || pollJson?.data?.[0]?.url
@@ -2647,7 +2714,11 @@
                     || '';
                 if (videoUrl) break;
                 if (status === 'failed' || status === 'error' || status === 'expired') {
-                    const pollError = pollJson?.error?.message || pollJson?.error || `Grok gagal membuat video (${status}).`;
+                    const errorObj = pollJson?.error;
+                    const pollError = errorObj?.message
+                        || errorObj?.code
+                        || (typeof errorObj === 'string' ? errorObj : '')
+                        || `Grok gagal membuat video (${status}).`;
                     throw new Error(String(pollError));
                 }
             }
@@ -2853,9 +2924,14 @@
                 genBtn.disabled = true;
                 genBtn.classList.add('opacity-60', 'cursor-not-allowed');
             }
+            const reportVideoProgress = percent => {
+                if (!vidBox) return;
+                const safePercent = Math.max(0, Math.min(99, Math.round(Number(percent) || 0)));
+                vidBox.innerHTML = `<div class="p-5 text-center space-y-2"><div class="w-6 h-6 mx-auto border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-purple-300 font-semibold">Merender Video AI Scene ${String(sceneNumber).padStart(3, '0')}... ${safePercent}%</p></div>`;
+            };
             if (vidBox) {
                 vidBox.classList.remove('hidden');
-                vidBox.innerHTML = `<div class="p-5 text-center space-y-2"><div class="w-6 h-6 mx-auto border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-purple-300 font-semibold">Merender Video AI Scene ${String(sceneNumber).padStart(3, '0')}...</p></div>`;
+                reportVideoProgress(0);
             }
 
             let backgroundSuccess = false;
@@ -2884,12 +2960,16 @@
                 let lastError = null;
 
                 for (const attempt of attempts) {
+                    reportVideoProgress(0);
                     try {
                         let candidateUrl = '';
                         if (attempt.provider === 'grok') {
                             const grokKey = getActiveGrokKey();
                             if (!grokKey) throw new Error('Pengaturan video Grok belum lengkap.');
-                            candidateUrl = await generateGrokVideoBlob(scene, grokKey, { simplified: attempt.simplified });
+                            candidateUrl = await generateGrokVideoBlob(scene, grokKey, {
+                                simplified: attempt.simplified,
+                                onProgress: reportVideoProgress
+                            });
                         } else {
                             const geminiKey = getActiveApiKey();
                             if (!geminiKey) throw new Error('Pengaturan video Gemini belum lengkap.');
@@ -4862,10 +4942,16 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             const parts = [{ text: promptText }];
 
             if (locAnchor?.img) {
-                parts.push({ inlineData: { mimeType: locAnchor.img.mimeType, data: locAnchor.img.base64 } });
+                parts.push({
+                    inlineData: { mimeType: locAnchor.img.mimeType, data: locAnchor.img.base64 },
+                    label: `location ${locMaster?.locationName || scene.locationName || 'location'} architecture and props`
+                });
             }
             if (prevSameLocImg && prevSameLocScene.sceneNumber !== locAnchor?.sceneNumber) {
-                parts.push({ inlineData: { mimeType: prevSameLocImg.mimeType, data: prevSameLocImg.base64 } });
+                parts.push({
+                    inlineData: { mimeType: prevSameLocImg.mimeType, data: prevSameLocImg.base64 },
+                    label: `previous scene ${prevSameLocScene.sceneNumber} in ${scene.locationName || 'the same location'}`
+                });
             }
             presentChars.forEach(cName => {
                 const cKey = normalizeKey(cName);
@@ -4873,12 +4959,18 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                     normalizeKey(u.name).includes(cKey) || cKey.includes(normalizeKey(u.name))
                 );
                 if (uploadedMatch) {
-                    parts.push({ inlineData: { mimeType: uploadedMatch.mimeType, data: uploadedMatch.base64 } });
+                    parts.push({
+                        inlineData: { mimeType: uploadedMatch.mimeType, data: uploadedMatch.base64 },
+                        label: `character ${cName} identity`
+                    });
                     return;
                 }
                 const cAnchor = characterAnchorStore[cKey];
                 if (cAnchor?.img) {
-                    parts.push({ inlineData: { mimeType: cAnchor.img.mimeType, data: cAnchor.img.base64 } });
+                    parts.push({
+                        inlineData: { mimeType: cAnchor.img.mimeType, data: cAnchor.img.base64 },
+                        label: `character ${cName} identity`
+                    });
                 }
             });
 
@@ -7312,6 +7404,13 @@ ACTIONS:
                 document.getElementById(id)?.addEventListener('change', savePreferences);
                 document.getElementById(id)?.addEventListener('input', savePreferences);
             });
+            const grokQualityEl = document.getElementById('grokImageQualitySelect');
+            if (grokQualityEl) {
+                grokQualityEl.addEventListener('change', () => {
+                    grokImageQuality = grokQualityEl.value;
+                    savePreferences();
+                });
+            }
 
             const storyEl = document.getElementById('storyInput');
             const charCountEl = document.getElementById('charCount');
@@ -7345,6 +7444,8 @@ ACTIONS:
                 ? p.selectedGrokModel : 'grok-4.7';
             selectedVeoModel = ['gemini-omni-1.2-flash', 'gemini-omni-1.1-flash'].includes(p.selectedVeoModel)
                 ? p.selectedVeoModel : 'gemini-omni-1.2-flash';
+            grokImageQuality = ['standard', 'balanced', 'detail'].includes(p.grokImageQuality)
+                ? p.grokImageQuality : 'detail';
             const fields = {
                 countrySelect: p.country,
                 dialogueLanguageSelect: p.language,
@@ -7371,11 +7472,13 @@ ACTIONS:
             const videoSel = document.getElementById('videoProviderSelect');
             const grokSel = document.getElementById('grokModelSelect');
             const veoSel = document.getElementById('veoModelSelect');
+            const grokQualitySel = document.getElementById('grokImageQualitySelect');
             if (scriptSel) scriptSel.value = scriptProvider;
             if (imageSel) imageSel.value = imageProvider;
             if (videoSel) videoSel.value = videoProvider;
             if (grokSel) grokSel.value = selectedGrokModel;
             if (veoSel) veoSel.value = selectedVeoModel;
+            if (grokQualitySel) grokQualitySel.value = grokImageQuality;
         }
 
         // Ekspos seluruh handler ke global window agar selalu terbaca oleh event onclick inline
