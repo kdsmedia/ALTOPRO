@@ -60,7 +60,11 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 - **First-frame lock:** prompt mewajibkan frame pembuka sama dengan gambar referensi, lalu animasi bergerak tanpa reframing atau relighting.
 - **Gerakan kamera:** push-in, dolly, tracking, atau tilt diturunkan dari tipe shot; prompt melarang whip pan, zoom pumping, dan crash zoom.
 - **Timeline 10 detik:** dialog dibagi berdasarkan panjang kalimat, dengan lead-in 0,4 detik dan tail 0,4 detik. Setiap baris mendapat jendela waktu, ekspresi, body language, dan potongan aksi.
-- **Prompt video terstruktur:** prompt memuat shot, scene, first-frame lock, kamera, gerakan kamera, aksi, performance, timeline dialog, continuity lock, gaya sinematik, dan hard rules.
+- **Prompt video terstruktur:** prompt memuat shot, scene, reference images, first-frame lock, kamera, gerakan kamera, aksi, performance, timeline dialog, audio, continuity lock, gaya sinematik, dan hard rules.
+- **Grok image 2.0:** gambar dirender pada resolusi `2k` dengan `quality: medium`; prompt gambar mendahulukan subjek dan aksi sebelum aturan kontinuitas.
+- **Grok reference-to-video:** video memakai gambar scene sebagai `image` (image-to-video) dan referensi karakter/lokasi sebagai `reference_images` dengan tag `<IMAGE_n>`.
+- **Audio native:** video Grok meminta `generate_audio: true` agar dialog dan ambience dihasilkan bersama video.
+- **Polling video:** batas tunggu dinaikkan menjadi 10 menit untuk mengakomodasi render 720p yang lebih lama.
 - **Batas panjang prompt:** prompt dipadatkan otomatis agar model fokus pada aksi, dialog, dan ekspresi.
 - **Retry prompt ringkas:** bila render gagal atau hasil tidak valid, aplikasi mengulang dengan prompt yang lebih pendek sebelum pindah provider.
 - **Quality check video:** lima frame sampel dianalisis untuk mendeteksi video gelap, beku, dan cut. Video yang gagal QC ditolak.

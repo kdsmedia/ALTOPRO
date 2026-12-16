@@ -71,8 +71,8 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   pengguna diminta memperpanjang paket.
 - Pilih mesin secara terpisah untuk **Naskah**, **Gambar**, dan **Video**: Gemini atau Grok.
 - Naskah Gemini memakai `gemini-3.8-flash` (cadangan: `gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) dan key naskah bawaan bila paket tidak menyertakan key Gemini; naskah Grok memakai `grok-4.7`.
-- Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0`.
-- Video Gemini memakai `gemini-omni-1.2-flash`; video Grok memakai `grok-imagine-video-1.5`.
+- Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0` dengan output `2k`, `quality: medium`, dan prompt yang mendahulukan subjek sebelum aturan kontinuitas.
+- Video Gemini memakai `gemini-omni-1.2-flash`; video Grok memakai `grok-imagine-video-1.5` dengan mode image-to-video, reference-to-video, audio native, dan polling maksimal 10 menit.
 - Akurasi naskah: sinopsis asli dikirim ulang ke setiap batch; setiap episode memiliki 4–6 beat wajib; batch dibatasi 15 scene; setiap scene wajib mengisi `storyBeatId`, `plotPurpose`, dan `dialogueIntent`.
 - Audit naskah: setelah semua scene dibuat, script editor AI memeriksa kecocokan dengan sinopsis/beat, kesinambungan aksi, dan kesinambungan dialog; scene yang bermasalah direvisi sebelum validasi akhir.
 - Dialog wajib memakai bahasa percakapan sehari-hari, bukan bahasa buku/pidato/formal. Setiap karakter memiliki `voice` yang konsisten.
@@ -85,7 +85,8 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - First-frame lock dan gerakan kamera: prompt mengunci frame pembuka ke gambar referensi dan menurunkan gerakan kamera dari tipe shot agar hasil tidak liar.
 - Prompt gambar dan video ikut mengirim ketiga lock tersebut, ditambah arahan ekspresi per dialog; audit episode memeriksa pelanggaran lock dan ekspresi sebelum validasi akhir.
 - Validasi ketat memeriksa urutan scene, cakupan beat, lokasi, pemeran, waktu, dialog formal, dan aksi/dialog duplikat. Generate berhenti dengan pesan jelas bila hasil AI tidak lolos validasi atau masih memakai fallback.
-- Gambar memakai referensi karakter/lokasi dan `images/edits` Grok; video memakai frame gambar scene sebagai input image-to-video.
+- Gambar Grok memakai referensi karakter/lokasi dan `images/edits`; video Grok memakai frame gambar scene sebagai `image` (image-to-video) plus `reference_images` karakter/lokasi (reference-to-video) dengan tag `<IMAGE_n>` di prompt.
+- Input Grok memakai data URI base64 yang didukung dokumentasi, sehingga tidak perlu mengunggah ulang file ke Files API. Audio video memakai `generate_audio: true` agar dialog dan ambience tetap dihasilkan model.
 - Download gambar/video memakai native bridge: `data:`/`blob:` diubah menjadi byte lalu disimpan ke MediaStore/Downloads lewat background executor, dengan fallback ke folder aplikasi bila MediaStore gagal.
 - API key pengguna dibaca dari Firestore saat login dan tidak ditulis ke localStorage. API key hanya dapat diubah Admin.
 

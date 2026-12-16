@@ -29,6 +29,7 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 | Rendah | Admin harus mencari akun secara manual di daftar panjang | Tab Cari Pengguna mencari berdasarkan email/UID, menampilkan kartu akun dengan tombol APIKEY, lalu form API key + durasi + SIMPAN. Masa aktif gambar/video mengikuti durasi paket. |
 | Rendah | Foto profil tidak mencerminkan Akun Google | Avatar header dan modal profil memakai `photoURL` Akun Google; fallback ke inisial nama jika foto kosong atau gagal dimuat. |
 | Rendah | Fitur beli API key terlihat di profil admin | Blok Daftar Harga Paket, tombol pesan, dan pengaturan mesin disembunyikan untuk admin; hanya tampil di profil pengguna. |
+| Sedang | Parameter Grok image/video belum mengikuti dokumentasi terbaru | Gambar memakai `2k` + `quality: medium`; video memakai image-to-video, `reference_images` karakter/lokasi, `generate_audio: true`, dan polling 10 menit. |
 
 ## Verifikasi
 
@@ -40,6 +41,7 @@ Build akhir berhasil, lint 0 error, APK/AAB bertanda tangan, dan UI utama lolos 
 - Ekspresi pemeran: `test_expression.js` lulus; fallback mengisi `expression`/`bodyLanguage` dari dialog dan aksi, prompt Grok/Gemini yang ditangkap memuat ekspresi + dialog, dan kartu scene menampilkan panel **Ekspresi & Performa**.
 - AAB 1.1.5 memuat `performanceDirection`, `bodyLanguage`, `buildScenePerformancePrompt`, `buildVideoTimeline`, dan `buildSceneVideoPrompt` di `base/assets/index.html`.
 - Video: `test_video_prompt.js` dan `test_video_qc.js` lulus; 8 baris dialog tetap berada di bawah 9,6 detik, prompt dibatasi 5.200 karakter, scene hening menghasilkan 3 beat, prompt memuat first-frame lock + gerakan kamera, video rusak ditolak, video hitam ditolak QC, dan video bergerak lolos QC.
+- Grok image/video: `test_grok_image_video_docs.js` lulus; request gambar memakai `2k` + `quality: medium`, request video memakai image-to-video + `reference_images` dengan tag `<IMAGE_n>`, mode reference-only tanpa frame, `generate_audio: true`, dan tanpa `aspect_ratio` saat frame gambar dikunci.
 - Izin final: `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `WRITE_EXTERNAL_STORAGE` (maxSdk 28), ditambah izin Google AdMob (`AD_ID`, `ACCESS_ADSERVICES_*`).
 - Tidak ada `.jks`, `keystore.properties`, `apikeys.properties`, atau `local.properties` di APK/AAB.
 - Admin Panel: Puppeteer menguji deteksi email admin, auto-open panel, Mode Pengguna, kembali ke panel, daftar pengguna/proyek/log, detail scene, dan penolakan non-admin. Hasil `ok: true`, tanpa page error.

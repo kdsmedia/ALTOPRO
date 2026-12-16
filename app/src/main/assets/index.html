@@ -2284,7 +2284,9 @@
                     model: 'grok-imagine-image-2.0',
                     prompt: `${promptText.slice(0, 5000)}${referenceNote}`,
                     response_format: 'b64_json',
-                    aspect_ratio: safeAspectRatio
+                    aspect_ratio: safeAspectRatio,
+                    resolution: '2k',
+                    quality: 'medium'
                 };
                 if (referenceParts.length === 1) {
                     const ref = referenceParts[0].inlineData;
@@ -2525,39 +2527,93 @@
             const sections = {
                 shot: 'ONE CONTINUOUS 10-SECOND CINEMATIC SHOT. NO CUTS, NO TRANSITIONS, NO SPLIT SCREEN.',
                 scene: `SCENE ${String(scene?.sceneNumber || '').padStart(3, '0')}: ${scene?.locationName || 'Location'} — ${scene?.timeOfDay || 'Time of day'}.`,
-                firstFrame: 'FIRST FRAME LOCK: The opening frame must match the supplied reference image exactly. Start from that face, pose, costume, prop placement, background and lighting, then animate forward without reframing or relighting.',
+                references: options.referenceNote ? `REFERENCE IMAGES: ${sanitizeForAISafety(options.referenceNote)}` : '',
+                firstFrame: options.hasPinnedFrame ? 'FIRST FRAME LOCK: The opening frame must match the supplied reference image exactly. Start from that face, pose, costume, prop placement, background and lighting, then animate forward without reframing or relighting.' : '',
                 camera: `CAMERA: ${scene?.cameraShot || 'Medium Shot'}${scene?.shotCategory && scene.shotCategory !== scene.cameraShot ? ` / ${scene.shotCategory}` : ''}.`,
                 movement: `CAMERA MOVEMENT: ${inferCameraMovement(scene)}. Keep the horizon and framing stable; no whip pans, no zoom pumping, no crash zooms.`,
                 action: `ACTION: ${sanitizeForAISafety(trimPromptSentence(scene?.actionDescription || 'Hold the scene with natural motion'))}.`,
                 performance: `PERFORMANCE: ${sanitizeForAISafety(trimPromptSentence(buildSceneExpressionPrompt(scene)))}.`,
                 timeline: `DIALOGUE TIMELINE — speak each line at the stated time; mouth, eyes, breathing and body must match the words:\n${sanitizeForAISafety(formatVideoTimeline(scene))}`,
+                audio: 'AUDIO: Natural diegetic ambience that matches the location and action, with clear lip-synced dialogue. No music, no captions, no voice-over unless the scene dialogue requires it.',
                 locks: `CONTINUITY LOCKS: ${sanitizeForAISafety(trimPromptSentence(lockText || 'Keep the same faces, hair, costumes, props, architecture and lighting as the reference frame'))}.`,
                 style: styleText ? `CINEMATIC STYLE: ${sanitizeForAISafety(trimPromptSentence(styleText))}.` : '',
                 rules: 'HARD RULES: Keep the exact same faces, hairstyles, costumes, held props, room architecture and lighting direction. No extra characters. No morphing, no costume changes, no location changes. No text, subtitles, captions, logos or watermarks. Use natural lip movement, eye contact, breathing and micro-expressions that match the dialogue and action.'
             };
             const ordered = options.simplified
-                ? [sections.shot, sections.scene, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.rules]
-                : [sections.shot, sections.scene, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.locks, sections.style, sections.rules];
+                ? [sections.shot, sections.scene, sections.references, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.audio, sections.rules]
+                : [sections.shot, sections.scene, sections.references, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.audio, sections.locks, sections.style, sections.rules];
             let prompt = ordered.filter(Boolean).join('\n');
             if (prompt.length > MAX_VIDEO_PROMPT_CHARS && !options.simplified) {
-                prompt = [sections.shot, sections.scene, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.locks, sections.rules].filter(Boolean).join('\n');
+                prompt = [sections.shot, sections.scene, sections.references, sections.firstFrame, sections.camera, sections.movement, sections.action, sections.performance, sections.timeline, sections.audio, sections.locks, sections.rules].filter(Boolean).join('\n');
             }
             return limitVideoPrompt(prompt);
         }
 
+        function collectSceneVideoReferences(scene, pinnedImage) {
+            const data = currentGeneratedData || {};
+            const refs = [];
+            const seen = new Set();
+            if (pinnedImage?.base64) seen.add(pinnedImage.base64);
+            const addRef = (img, label) => {
+                if (!img?.base64 || seen.has(img.base64) || refs.length >= 14) return;
+                seen.add(img.base64);
+                refs.push({
+                    url: `data:${img.mimeType || 'image/jpeg'};base64,${img.base64}`,
+                    label
+                });
+            };
+            const presentChars = Array.isArray(scene?.charactersPresent) ? scene.charactersPresent : [];
+            presentChars.forEach(cName => {
+                const cKey = normalizeKey(cName);
+                const uploadedMatch = uploadedCastPhotos.find(u =>
+                    normalizeKey(u.name).includes(cKey) || cKey.includes(normalizeKey(u.name))
+                );
+                if (uploadedMatch) {
+                    addRef(uploadedMatch, `character ${cName} identity`);
+                    return;
+                }
+                const cAnchor = characterAnchorStore[cKey];
+                if (cAnchor?.img) addRef(cAnchor.img, `character ${cName} identity`);
+            });
+            const locKey = normalizeKey(scene?.locationName);
+            const locAnchor = locKey ? locationAnchorStore[locKey] : null;
+            if (locAnchor?.img) {
+                const locName = (data.locations || []).find(l => normalizeKey(l.locationName) === locKey)?.locationName
+                    || scene?.locationName
+                    || 'location';
+                addRef(locAnchor.img, `location ${locName} architecture and props`);
+            }
+            return refs;
+        }
+
         async function generateGrokVideoBlob(scene, grokKey, options = {}) {
             const refImg = sceneImageStore[scene.sceneNumber];
+            const referenceImages = collectSceneVideoReferences(scene, refImg);
+            const firstReferenceIndex = refImg?.base64 ? 1 : 0;
+            const pinnedNote = refImg?.base64 ? 'The pinned first frame is <IMAGE_0>. ' : '';
+            const referenceNote = referenceImages.length
+                ? `${pinnedNote}${referenceImages.map((ref, index) => `<IMAGE_${firstReferenceIndex + index}> = ${ref.label}`).join('; ')}.`
+                : pinnedNote;
             const videoBody = {
                 model: 'grok-imagine-video-1.5',
-                prompt: buildSceneVideoPrompt(scene, options),
+                prompt: buildSceneVideoPrompt(scene, {
+                    ...options,
+                    referenceNote,
+                    hasPinnedFrame: Boolean(refImg?.base64)
+                }),
                 duration: 10,
-                aspect_ratio: currentGeneratedData.aspectRatio || '16:9',
-                resolution: '720p'
+                resolution: '720p',
+                generate_audio: true
             };
             if (refImg?.base64) {
                 videoBody.image = {
                     url: `data:${refImg.mimeType || 'image/jpeg'};base64,${refImg.base64}`
                 };
+            } else {
+                videoBody.aspect_ratio = currentGeneratedData?.aspectRatio || '16:9';
+            }
+            if (referenceImages.length) {
+                videoBody.reference_images = referenceImages.map(ref => ({ url: ref.url }));
             }
             const startRes = await fetchWithRetry('https://api.x.ai/v1/videos/generations', {
                 method: 'POST',
@@ -2573,7 +2629,7 @@
                 throw new Error(startJson?.error?.message || 'Endpoint video Grok tidak mengembalikan request_id.');
             }
             let videoUrl = '';
-            for (let attempt = 0; attempt < 72; attempt++) {
+            for (let attempt = 0; attempt < 120; attempt++) {
                 await new Promise(resolve => setTimeout(resolve, 5000));
                 const pollRes = await fetchWithRetry(
                     `https://api.x.ai/v1/videos/${encodeURIComponent(requestId)}`,
@@ -2596,7 +2652,7 @@
                 }
             }
             if (!videoUrl) {
-                throw new Error('Waktu tunggu video Grok habis (6 menit). Coba lagi nanti.');
+                throw new Error('Waktu tunggu video Grok habis (10 menit). Coba lagi nanti.');
             }
             const dl = await fetch(videoUrl);
             if (!dl.ok) throw new Error(`Gagal mengunduh video Grok (${dl.status}).`);
@@ -4786,22 +4842,22 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
                 ? `${locMaster.locationName}: MANDATORY EXACT ARCHITECTURE & PROPS (${locMaster.architectureAndPropsLock})`
                 : sanitizeForAISafety(scene.locationPropsState);
 
-            const promptText = `GENERATE ONE ACTUAL IMAGE: create a single cinematic film frame (NO text, NO subtitles, NO watermarks) for Scene ${String(sceneNumber).padStart(3, '0')}.
-VISUAL STYLE: ${data.characterStyle}.
-CINEMATOGRAPHY & LIGHTING: ${data.visualStyle}.
-COUNTRY & SETTING: ${data.country}.
+            const subjectAction = sanitizeForAISafety(trimPromptSentence(scene.actionDescription || 'Hold the scene with natural motion'));
+            const subjectCast = presentChars.length ? ` Characters in frame: ${presentChars.join(', ')}.` : '';
+            const promptText = `Create one cinematic film still for Scene ${String(sceneNumber).padStart(3, '0')}: ${subjectAction}. Location: ${scene.locationName || 'the scene location'}. Time of day: ${scene.timeOfDay || 'natural light'}.${subjectCast} Camera: ${scene.cameraShot || 'Medium Shot'}. No text, subtitles, captions, logos or watermarks.
 
-STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, OR PROPS):
+STYLE & CONTINUITY LOCKS (do not change clothes, house shape, colors, or props):
 1. CHARACTERS & OUTFIT LOCK: ${lockedOutfitsText}. Keep the exact same shirt/top type, exact fabric colors, exact pants/skirt, and exact face/hairstyle from the attached character reference images.
 2. LOCATION, BUILDING & PROPS LOCK: ${lockedLocationText}. Keep the exact same house/room architecture, wall colors, roof shape, door and window positions, floor/street color, and background props from the attached location reference image. Only camera angle (${scene.cameraShot}) and character poses change.
-3. TIME OF DAY: ${scene.timeOfDay}.
-4. ACTION IN THIS FRAME: ${sanitizeForAISafety(scene.actionDescription)}.
-5. CONTINUITY FROM PREVIOUS SCENE: ${sanitizeForAISafety(scene.continuityNote || 'Keep the same positions, wardrobe, props and lighting direction as the previous scene.')}.
-6. CHARACTER SHEET LOCK: ${sanitizeForAISafety(scene.characterLock || 'Use the exact faces, hairstyles, outfits and voices from the character references.')}.
-7. PROP LOCK: ${sanitizeForAISafety(scene.propLock || 'Keep every visible and held prop in the exact same shape, color, material and position.')}.
-8. LOCATION LOCK: ${sanitizeForAISafety(scene.locationLock || 'Keep the exact location architecture, colors and prop positions.')}.
-9. FACIAL EXPRESSION & PERFORMANCE: ${sanitizeForAISafety(buildSceneExpressionPrompt(scene))}.
-10. SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
+3. CONTINUITY FROM PREVIOUS SCENE: ${sanitizeForAISafety(scene.continuityNote || 'Keep the same positions, wardrobe, props and lighting direction as the previous scene.')}.
+4. CHARACTER SHEET LOCK: ${sanitizeForAISafety(scene.characterLock || 'Use the exact faces, hairstyles, outfits and voices from the character references.')}.
+5. PROP LOCK: ${sanitizeForAISafety(scene.propLock || 'Keep every visible and held prop in the exact same shape, color, material and position.')}.
+6. LOCATION LOCK: ${sanitizeForAISafety(scene.locationLock || 'Keep the exact location architecture, colors and prop positions.')}.
+7. FACIAL EXPRESSION & PERFORMANCE: ${sanitizeForAISafety(buildSceneExpressionPrompt(scene))}.
+8. VISUAL STYLE: ${data.characterStyle}.
+9. CINEMATOGRAPHY & LIGHTING: ${data.visualStyle}.
+10. COUNTRY & SETTING: ${data.country}.
+SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emotional expressions.`;
 
             const parts = [{ text: promptText }];
 
