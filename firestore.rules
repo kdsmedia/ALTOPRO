@@ -21,9 +21,19 @@ service cloud.firestore {
       match /projects/{projectId} {
         allow read, write: if isSelf(uid) || isAdmin();
       }
+
+      // API key dan masa aktif paket hanya dapat ditulis admin.
+      match /private/{docId} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow write: if isAdmin();
+      }
     }
 
     match /{path=**}/projects/{projectId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/private/{docId} {
       allow read: if isAdmin();
     }
 

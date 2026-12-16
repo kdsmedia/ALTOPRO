@@ -10,6 +10,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -77,10 +80,11 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.1.0";
+    private static final String APP_VERSION = "1.1.1";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 1003;
 
     private static final String BANNER_AD_UNIT_ID = BuildConfig.DEBUG
             ? "ca-app-pub-3940256099942544/6300978111"
@@ -152,6 +156,7 @@ public class MainActivity extends Activity {
         applySystemBarInsets();
         configureWebView();
         setupAds();
+        requestNotificationPermissionIfNeeded();
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
@@ -190,6 +195,32 @@ public class MainActivity extends Activity {
         });
         rootLayout.requestApplyInsets();
         rootLayout.post(rootLayout::requestApplyInsets);
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_NOTIFICATION_PERMISSION);
+        }
+    }
+
+    private boolean isNetworkAvailable() {
+        ConnectivityManager manager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (manager == null) {
+            return true;
+        }
+        Network network = manager.getActiveNetwork();
+        if (network == null) {
+            return false;
+        }
+        NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+        return capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 
     private void configureWebView() {
@@ -721,6 +752,50 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean isNetworkAvailable() {
+            return MainActivity.this.isNetworkAvailable();
+        }
+
+        @JavascriptInterface
+        public void startBackgroundGeneration(String label) {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(() -> {
+                requestNotificationPermissionIfNeeded();
+                if (webView != null) {
+                    webView.onResume();
+                }
+                try {
+                    GenerationService.start(MainActivity.this, label);
+                } catch (RuntimeException e) {
+                    toast("Tidak bisa memulai proses latar belakang.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void updateBackgroundGeneration(String label) {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    GenerationService.update(MainActivity.this, label);
+                } catch (RuntimeException ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void finishBackgroundGeneration(boolean success, String message) {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(() -> GenerationService.finish(MainActivity.this, success, message));
+        }
+
+        @JavascriptInterface
         public void saveBase64(String dataUrl, String fileName) {
             if (!APP_HOST.equals(currentHost) || dataUrl == null || !dataUrl.startsWith("data:")) {
                 return;
@@ -824,6 +899,9 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_NOTIFICATION_PERMISSION) {
+            return;
+        }
         if (requestCode != REQUEST_STORAGE_PERMISSION || pendingBytes == null) {
             return;
         }
@@ -945,6 +1023,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (GenerationService.isRunning()) {
+            moveTaskToBack(true);
+            return;
+        }
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
@@ -957,7 +1039,9 @@ public class MainActivity extends Activity {
         if (bannerAdView != null) {
             bannerAdView.pause();
         }
-        if (webView != null) {
+        // Do not pause the WebView while generation is running; pausing it can
+        // suspend JS timers and network callbacks that keep the task alive.
+        if (webView != null && !GenerationService.isRunning()) {
             webView.onPause();
         }
         super.onPause();

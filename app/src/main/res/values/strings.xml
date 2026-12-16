@@ -6,4 +6,14 @@
     <string name="file_saved">File disimpan ke %1$s</string>
     <string name="file_save_failed">Gagal menyimpan file.</string>
     <string name="no_app_for_link">Tidak ada aplikasi untuk membuka tautan ini.</string>
+    <string name="generation_running">Generate sedang berjalan</string>
+    <string name="generation_running_text">ALTOPRO tetap memproses meskipun aplikasi berada di latar belakang.</string>
+    <string name="generation_complete">Generate selesai</string>
+    <string name="generation_failed">Generate gagal</string>
+    <string name="generation_complete_text">Hasil generate sudah siap dibuka di ALTOPRO.</string>
+    <string name="generation_failed_text">Generate tidak selesai. Buka ALTOPRO untuk mencoba lagi.</string>
+    <string name="generation_channel_progress">Proses generate</string>
+    <string name="generation_channel_progress_desc">Notifikasi proses generate yang berjalan di latar belakang.</string>
+    <string name="generation_channel_done">Hasil generate</string>
+    <string name="generation_channel_done_desc">Notifikasi saat proses generate selesai atau gagal.</string>
 </resources>

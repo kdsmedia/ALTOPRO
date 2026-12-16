@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.1.0 / 34 |
+| Version name / code | 1.1.1 / 35 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.0-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.1-release.apk`.
 
 > **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
 > masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
@@ -31,7 +31,11 @@ APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.0-release.apk`.
   folder Downloads saat MediaStore belum tersedia. Izin diminta saat pengguna
   benar-benar menyimpan file. Manifest gabungan juga memuat
   `READ_EXTERNAL_STORAGE` dengan `maxSdkVersion=28` untuk perangkat lama.
-- Tidak ada izin baca media modern atau notifikasi. Pemilih file memakai sistem
+- `POST_NOTIFICATIONS` (Android 13+) — notifikasi progres dan hasil generate
+  latar belakang. Izin diminta saat aplikasi dibuka.
+- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, dan `WAKE_LOCK` —
+  menjaga proses generate tetap berjalan saat aplikasi di latar belakang.
+- Tidak ada izin baca media modern. Pemilih file memakai sistem
   `ACTION_GET_CONTENT`, sehingga akses foto diberikan per file oleh pengguna.
 - Google AdMob dapat menambahkan `ACCESS_NETWORK_STATE` dan `AD_ID` lewat
   manifest merger untuk penayangan dan pengukuran iklan.
@@ -49,11 +53,15 @@ APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.0-release.apk`.
 - Play Console **Data safety** harus mendeklarasikan Advertising ID/device ID
   dan data penggunaan yang diproses AdMob.
 
-## Dua API Key & Pemilihan Mesin
+## Paket API Key & Pemilihan Mesin
 
-- Isi **Gemini API Key** dan/atau **Grok (xAI) API Key** lewat ikon gembok di header.
+- API key **Gemini** dan **Grok (xAI)** dikelola Admin sesuai paket yang dibeli
+  pengguna. Pengguna tidak mengisi API key sendiri di halaman utama.
+- Admin menentukan durasi paket saat mengaktifkan API key. Hitungan mundur
+  berjalan otomatis; saat habis, API key tidak dipakai dan pengguna diminta
+  memperpanjang paket.
 - Pilih mesin secara terpisah untuk **Naskah**, **Gambar**, dan **Video**: Gemini atau Grok.
-- Naskah Gemini memakai `gemini-3.8-flash` (cadangan: `gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) dan key naskah bawaan bila kolom Gemini kosong; naskah Grok memakai `grok-4.7`.
+- Naskah Gemini memakai `gemini-3.8-flash` (cadangan: `gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) dan key naskah bawaan bila paket tidak menyertakan key Gemini; naskah Grok memakai `grok-4.7`.
 - Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0`.
 - Video Gemini memakai `gemini-omni-1.2-flash`; video Grok memakai `grok-imagine-video-1.5`.
 - Akurasi naskah: sinopsis asli dikirim ulang ke setiap batch; setiap episode memiliki 4–6 beat wajib; batch dibatasi 15 scene; setiap scene wajib mengisi `storyBeatId`, `plotPurpose`, dan `dialogueIntent`.
@@ -164,7 +172,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.1.0-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.1.1-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -189,7 +197,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.0-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.1-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key

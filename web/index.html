@@ -86,7 +86,7 @@
                     <span id="apiKeyStatusDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-zinc-950"></span>
                     <span id="apiKeyBtnLabel" class="hidden">Pengaturan</span>
                 </button>
-                <button id="googleAuthBtn" type="button" onclick="handleGoogleAuthAction()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center" title="Login Google" aria-label="Login Google">
+                <button id="googleAuthBtn" type="button" onclick="openProfileModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center" title="Buka profil akun" aria-label="Buka profil akun">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
                     <span id="googleAuthBtnLabel" class="hidden">Login Google</span>
                 </button>
@@ -100,6 +100,17 @@
             </div>
         </div>
     </header>
+
+    <!-- Offline / koneksi -->
+    <div id="offlineBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+        <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 flex items-start gap-2.5">
+            <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
+            <div class="min-w-0">
+                <p class="text-xs font-bold text-amber-200">Mode offline</p>
+                <p id="offlineBannerText" class="text-[11px] text-amber-200/80 mt-0.5">Aplikasi tetap bisa dibuka. Login Google dan koneksi internet diperlukan untuk melakukan generate.</p>
+            </div>
+        </div>
+    </div>
 
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 sm:py-8">
@@ -432,8 +443,8 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-lg font-bold text-white break-words">Pengaturan API Key & Engine</h3>
-                        <p class="text-xs text-zinc-400 break-words">Isi Gemini dan/atau Grok API Key, lalu pilih mesin untuk naskah, gambar, dan video.</p>
+                        <h3 class="text-lg font-bold text-white break-words">Pengaturan Mesin & Paket API</h3>
+                        <p class="text-xs text-zinc-400 break-words">Status paket API key dan pilihan mesin untuk naskah, gambar, dan video.</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleApiKeyModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
@@ -442,16 +453,8 @@
             </div>
 
             <div class="p-5 space-y-4 overflow-y-auto">
-                <div>
-                    <label for="userApiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key</label>
-                    <input id="userApiKeyInput" type="password" placeholder="Kosongkan untuk memakai key naskah bawaan" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
-                    <p class="text-[11px] text-zinc-500 mt-1.5">Key naskah Gemini sudah tertanam dan dipakai otomatis. Isi kolom ini hanya jika ingin memakai key Gemini sendiri untuk Gambar/Video atau mengganti key naskah.</p>
-                </div>
-
-                <div>
-                    <label for="grokApiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Grok (xAI) API Key</label>
-                    <input id="grokApiKeyInput" type="password" placeholder="xai-..." class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-purple-500 text-sm text-zinc-100 p-3 outline-none transition">
-                </div>
+                <div id="userApiKeyStatusCard" class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800"></div>
+                <p class="text-[11px] text-zinc-500 -mt-1">API key dikelola oleh Admin ALTOPRO pada akun pengguna yang sudah membeli paket. Pengguna tidak dapat mengisi atau mengganti API key sendiri.</p>
 
                 <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-3">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Pilih Mesin AI</div>
@@ -480,7 +483,7 @@
                             </select>
                         </div>
                     </div>
-                    <p class="text-[11px] text-zinc-500">Naskah Gemini memakai key bawaan bila kolom Gemini kosong. Gambar dan Video Gemini memerlukan Gemini API Key sendiri. Grok memakai Grok API Key.</p>
+                    <p class="text-[11px] text-zinc-500">API key Gemini dan Grok diatur Admin sesuai paket yang dibeli. Paket yang habis otomatis menonaktifkan API key.</p>
                     <p class="text-[11px] text-zinc-500">Mode Otomatis untuk Gambar/Video memakai Grok lebih dulu, lalu Gemini bila Grok gagal. Pilih Gemini atau Grok untuk mengunci satu provider.</p>
                 </div>
 
@@ -551,15 +554,15 @@
             </div>
 
             <div class="p-5 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-950">
-                <button type="button" onclick="clearUserApiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-800 transition">
-                    Hapus Key
+                <button type="button" onclick="refreshUserApiKeyStatus()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold border border-zinc-800 transition">
+                    Muat Ulang Status
                 </button>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="toggleApiKeyModal(false)" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
-                        Batal
+                        Tutup
                     </button>
                     <button type="button" onclick="saveUserApiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">
-                        Simpan API Key
+                        Simpan Pengaturan
                     </button>
                 </div>
             </div>
@@ -588,6 +591,41 @@
                 <button type="button" onclick="toggleAppInfoModal(false)" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
                     Tutup
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Profil Pengguna / Admin -->
+    <div id="profileModal" class="fixed inset-0 z-[95] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-4 pt-16 pb-24" style="position:fixed;inset:0;z-index:95;display:none;align-items:flex-start;justify-content:center;padding-top:64px;padding-bottom:96px;">
+        <div class="w-full max-w-md rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="profileAvatar" class="w-11 h-11 shrink-0 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 font-extrabold">A</div>
+                    <div class="min-w-0">
+                        <h3 class="text-lg font-bold text-white break-words">Profil Akun</h3>
+                        <p id="profileRole" class="text-xs text-amber-300 font-semibold">—</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeProfileModal()" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition" aria-label="Tutup profil">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2">
+                    <p id="profileName" class="text-sm font-bold text-white break-words">Belum login</p>
+                    <p id="profileEmail" class="text-xs text-zinc-400 break-all">—</p>
+                    <p id="profileUid" class="text-[10px] text-zinc-600 break-all">—</p>
+                </div>
+                <div id="profilePackageStatus" class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-300"></div>
+                <div class="grid grid-cols-1 gap-2">
+                    <button id="profileLoginBtn" type="button" onclick="handleGoogleAuthAction()" class="w-full px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-extrabold transition">Login dengan Google</button>
+                    <button id="profileManagePackageBtn" type="button" onclick="closeProfileModal(); toggleApiKeyModal(true)" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Lihat Paket & Mesin</button>
+                    <button id="profileAdminBtn" type="button" onclick="closeProfileModal(); openAdminPanel()" class="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold border border-zinc-700 transition">Buka Admin Panel</button>
+                    <button id="profileLogoutBtn" type="button" onclick="logoutCurrentAccount()" class="w-full px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-extrabold border border-rose-500/30 transition">Logout</button>
+                </div>
+            </div>
+            <div class="p-4 border-t border-zinc-800 flex justify-end bg-zinc-950">
+                <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">Tutup</button>
             </div>
         </div>
     </div>
@@ -689,7 +727,8 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <button type="button" onclick="refreshAdminData()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">Muat Ulang</button>
                     <button type="button" onclick="switchToUserMode()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Mode Pengguna</button>
-                    <button type="button" onclick="adminSignOut()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold border border-rose-500/30 transition">Keluar</button>
+                    <button type="button" onclick="openProfileModal()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">Profil Admin</button>
+                    <button type="button" onclick="adminSignOut()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold border border-rose-500/30 transition">Logout</button>
                 </div>
             </div>
         </header>
@@ -799,6 +838,50 @@
         </div>
     </div>
 
+    <!-- Admin: Kelola API Key Pengguna -->
+    <div id="adminApiKeyModal" class="fixed inset-0 z-[85] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-4 pt-16 pb-24" style="position:fixed;inset:0;z-index:85;display:none;align-items:flex-start;justify-content:center;padding-top:64px;padding-bottom:96px;">
+        <div class="w-full max-w-lg rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px);">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-lg font-bold text-white break-words">Kelola API Key Pengguna</h3>
+                    <p id="adminApiKeySubtitle" class="text-xs text-zinc-400 break-words">—</p>
+                </div>
+                <button type="button" onclick="toggleAdminApiKeyModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition" aria-label="Tutup">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div id="adminApiKeyStatus" class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-300"></div>
+                <div>
+                    <label for="adminGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key <span class="text-zinc-500">(opsional)</span></label>
+                    <input id="adminGeminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                </div>
+                <div>
+                    <label for="adminGrokKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Grok (xAI) API Key <span class="text-zinc-500">(opsional)</span></label>
+                    <input id="adminGrokKeyInput" type="password" placeholder="xai-..." autocomplete="off" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-purple-500 text-sm text-zinc-100 p-3 outline-none transition">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="adminPackageDaysInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Durasi Paket (hari)</label>
+                        <input id="adminPackageDaysInput" type="number" min="1" max="365" step="1" value="30" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                    </div>
+                    <div class="space-y-2 pt-6">
+                        <label class="flex items-center gap-2 text-xs text-zinc-300"><input id="adminActiveCheckbox" type="checkbox" checked class="accent-amber-500"> Aktifkan API key</label>
+                        <label class="flex items-center gap-2 text-xs text-zinc-300"><input id="adminExtendCheckbox" type="checkbox" checked class="accent-amber-500"> Perpanjang dari masa aktif saat ini</label>
+                    </div>
+                </div>
+                <p class="text-[11px] text-zinc-500">Hitungan mundur dimulai saat API key diaktifkan. Jika durasi habis, API key otomatis tidak dipakai dan pengguna diminta memperpanjang paket.</p>
+            </div>
+            <div class="p-4 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-950">
+                <button type="button" onclick="adminDeleteUserApiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-800 transition">Hapus Key</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleAdminApiKeyModal(false)" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">Batal</button>
+                    <button type="button" onclick="adminSaveUserApiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Simpan API Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toastContainer" class="fixed bottom-5 left-3 right-3 z-[100] space-y-2 pointer-events-none sm:left-auto sm:right-5 sm:w-full sm:max-w-sm" style="z-index:100"></div>
 
@@ -816,6 +899,9 @@
         })();
         let customUserApiKey = "";
         let customGrokApiKey = "";
+        let userApiKeyData = null;
+        let userApiKeyLoading = false;
+        let userApiKeyExpiryNotified = false;
         let scriptProvider = "gemini";
         let imageProvider = "auto";
         let videoProvider = "auto";
@@ -837,10 +923,13 @@
             : ['appsidhanie@gmail.com'];
         window.CINEPROMPT_ADMIN_EMAILS = ADMIN_EMAILS;
         let currentAuthUser = null;
+        let activeBackgroundTasks = 0;
         let adminState = {
             users: [],
             projects: [],
             logs: [],
+            apiKeys: [],
+            apiKeyTargetUid: '',
             loadedAt: null,
             loading: false,
             tab: 'overview',
@@ -1137,18 +1226,256 @@
         };
 
         // =========================================================================
-        // 2. PENGATURAN API KEY (OPSIONAL — OTOMATIS PAKAI GEMINI BAWAAN)
+        // 2. PAKET API KEY (DIKELOLA ADMIN) & PENGATURAN MESIN
         // =========================================================================
+        function apiKeyDataIsActive(data = userApiKeyData) {
+            if (!data || data.active === false) return false;
+            const expires = adminDateValue(data.packageExpiresAt);
+            if (!expires || expires.getTime() <= Date.now()) return false;
+            return Boolean(String(data.geminiApiKey || '').trim() || String(data.grokApiKey || '').trim());
+        }
+
+        function isUserApiKeyActive() {
+            return apiKeyDataIsActive();
+        }
+
+        function getAssignedGeminiKey() {
+            return apiKeyDataIsActive() ? String(userApiKeyData?.geminiApiKey || '').trim() : '';
+        }
+
+        function getAssignedGrokKey() {
+            return apiKeyDataIsActive() ? String(userApiKeyData?.grokApiKey || '').trim() : '';
+        }
+
         function getActiveApiKey() {
-            return (customUserApiKey || apiKey || '').trim();
+            return (getAssignedGeminiKey() || apiKey || '').trim();
         }
 
         function getScriptApiKey() {
-            return (customUserApiKey || defaultScriptApiKey || apiKey || '').trim();
+            return (getAssignedGeminiKey() || defaultScriptApiKey || apiKey || '').trim();
         }
 
         function getActiveGrokKey() {
-            return (customGrokApiKey || '').trim();
+            return getAssignedGrokKey();
+        }
+
+        function hasActiveApiKeyPackage() {
+            return isCurrentUserAdmin() || isUserApiKeyActive();
+        }
+
+        function maskApiKey(value) {
+            const key = String(value || '').trim();
+            if (!key) return '—';
+            if (key.length <= 8) return '••••••••';
+            return `${key.slice(0, 4)}••••${key.slice(-4)}`;
+        }
+
+        function formatApiKeyRemaining(expiresValue) {
+            const expires = adminDateValue(expiresValue);
+            if (!expires) return 'tanpa batas waktu';
+            const ms = expires.getTime() - Date.now();
+            if (ms <= 0) return 'kedaluwarsa';
+            const totalMinutes = Math.ceil(ms / 60000);
+            const days = Math.floor(totalMinutes / 1440);
+            const hours = Math.floor((totalMinutes % 1440) / 60);
+            const minutes = totalMinutes % 60;
+            if (days > 0) return `${days} hari ${hours} jam`;
+            if (hours > 0) return `${hours} jam ${minutes} menit`;
+            return `${minutes} menit`;
+        }
+
+        function applyUserApiKeyData(data) {
+            userApiKeyData = data || null;
+            const active = apiKeyDataIsActive(userApiKeyData);
+            customUserApiKey = active ? String(userApiKeyData.geminiApiKey || '').trim() : '';
+            customGrokApiKey = active ? String(userApiKeyData.grokApiKey || '').trim() : '';
+            if (active) userApiKeyExpiryNotified = false;
+            updateApiKeyHeaderUI();
+            renderUserApiKeyStatus();
+            renderProfileModal();
+            updateAltoStatus();
+        }
+
+        async function loadMyApiKeys() {
+            if (!currentAuthUser || currentAuthUser.isAnonymous) {
+                applyUserApiKeyData(null);
+                return;
+            }
+            const bridge = window.cloudStorageBridge;
+            if (!bridge || typeof bridge.getMyApiKeys !== 'function') {
+                applyUserApiKeyData(null);
+                return;
+            }
+            userApiKeyLoading = true;
+            updateApiKeyHeaderUI();
+            renderUserApiKeyStatus();
+            try {
+                const data = await bridge.getMyApiKeys();
+                applyUserApiKeyData(data);
+            } catch (err) {
+                console.warn('Gagal memuat paket API key:', err);
+                applyUserApiKeyData(null);
+            } finally {
+                userApiKeyLoading = false;
+                updateApiKeyHeaderUI();
+                renderUserApiKeyStatus();
+            }
+        }
+
+        function refreshUserApiKeyStatus() {
+            loadMyApiKeys();
+            showToast('Memuat ulang status paket API key...', 'info');
+        }
+
+        function updateUserApiKeyCountdown() {
+            if (userApiKeyData && userApiKeyData.active !== false && !apiKeyDataIsActive(userApiKeyData) && !userApiKeyExpiryNotified) {
+                userApiKeyExpiryNotified = true;
+                showToast('Paket API Key sudah habis. Silakan perpanjang paket untuk generate lagi.', 'warning');
+            }
+            updateApiKeyHeaderUI();
+            const modal = document.getElementById('apiKeyModal');
+            if (modal && modal.style.display === 'flex') renderUserApiKeyStatus();
+            const profile = document.getElementById('profileModal');
+            if (profile && profile.style.display === 'flex') renderProfileModal();
+        }
+
+        function renderUserApiKeyStatus() {
+            const card = document.getElementById('userApiKeyStatusCard');
+            if (!card) return;
+            if (userApiKeyLoading) {
+                card.className = 'p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800';
+                card.innerHTML = '<p class="text-xs text-zinc-300 font-bold">Memuat status paket API key...</p>';
+                return;
+            }
+            if (!userApiKeyData) {
+                card.className = 'p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25';
+                card.innerHTML = '<p class="text-xs font-bold text-amber-300">Belum ada paket API key</p>'
+                    + '<p class="text-[11px] text-zinc-400 mt-1">Beli paket API key melalui Admin ALTOPRO. Setelah pembayaran, Admin akan mengaktifkan API key pada akun Anda.</p>'
+                    + '<button type="button" onclick="orderApiKeyPackage(\'apiKey\')" class="mt-2 w-full px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-extrabold transition">Beli Paket API Key</button>';
+                return;
+            }
+            const active = apiKeyDataIsActive(userApiKeyData);
+            const expired = !active && userApiKeyData.active !== false;
+            const packageName = userApiKeyData.packageName || 'Grok Premium';
+            const started = adminDateValue(userApiKeyData.packageStartedAt);
+            const expires = adminDateValue(userApiKeyData.packageExpiresAt);
+            const keyLines = [
+                userApiKeyData.geminiApiKey ? `Gemini: ${maskApiKey(userApiKeyData.geminiApiKey)}` : '',
+                userApiKeyData.grokApiKey ? `Grok: ${maskApiKey(userApiKeyData.grokApiKey)}` : ''
+            ].filter(Boolean).join(' • ') || 'API key belum diisi';
+            card.className = active
+                ? 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25'
+                : 'p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/25';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold ${active ? 'text-emerald-300' : 'text-rose-300'}">${active ? 'Paket API Key Aktif' : (expired ? 'Paket API Key Kedaluwarsa' : 'Paket API Key Dinonaktifkan')}</p>
+                    <span class="text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-rose-300'}">${escapeHtmlText(packageName)}</span>
+                </div>
+                <p class="text-[11px] text-zinc-400 mt-1">${escapeHtmlText(keyLines)}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 text-[10px] text-zinc-500">
+                    <p>Mulai: ${started ? escapeHtmlText(formatAdminDate(started)) : '—'}</p>
+                    <p>Aktif sampai: ${expires ? escapeHtmlText(formatAdminDate(expires)) : '—'}</p>
+                </div>
+                <p class="text-[11px] mt-2 font-semibold ${active ? 'text-emerald-300' : 'text-rose-300'}">${active ? `Sisa waktu: ${escapeHtmlText(formatApiKeyRemaining(userApiKeyData.packageExpiresAt))}` : 'Perpanjang paket API key melalui Admin ALTOPRO untuk generate lagi.'}</p>
+                ${active ? '' : `<button type="button" onclick="orderApiKeyPackage('apiKey')" class="mt-2 w-full px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-extrabold transition">Perpanjang Paket API Key</button>`}
+            `;
+        }
+
+        function isGenerationNetworkOnline() {
+            if (window.AltoNative && typeof window.AltoNative.isNetworkAvailable === 'function') {
+                try {
+                    return Boolean(window.AltoNative.isNetworkAvailable());
+                } catch (_) {}
+            }
+            return navigator.onLine !== false;
+        }
+
+        function hasGenerationLogin() {
+            if (window.cloudStorageBridge && typeof window.cloudStorageBridge.isGoogleSignedIn === 'function') {
+                try {
+                    if (window.cloudStorageBridge.isGoogleSignedIn()) return true;
+                } catch (_) {}
+            }
+            if (window.cloudStorageBridge && typeof window.cloudStorageBridge.getCurrentUser === 'function') {
+                try {
+                    const user = window.cloudStorageBridge.getCurrentUser();
+                    if (user && !user.isAnonymous && user.email) return true;
+                } catch (_) {}
+            }
+            return Boolean(currentAuthUser && !currentAuthUser.isAnonymous && currentAuthUser.email);
+        }
+
+        function updateOfflineBanner() {
+            const banner = document.getElementById('offlineBanner');
+            if (!banner) return;
+            const online = isGenerationNetworkOnline();
+            banner.classList.toggle('hidden', online);
+            if (!online) {
+                const text = document.getElementById('offlineBannerText');
+                if (text) text.textContent = 'Aplikasi tetap bisa dibuka. Login Google dan koneksi internet diperlukan untuk melakukan generate.';
+            }
+        }
+
+        function requireGenerationAccess(actionLabel = 'generate') {
+            if (!isGenerationNetworkOnline()) {
+                updateOfflineBanner();
+                showToast(`Tidak ada koneksi internet. Sambungkan internet untuk ${actionLabel}.`, 'warning');
+                return false;
+            }
+            if (!hasGenerationLogin()) {
+                showToast('Login dengan Akun Google terlebih dahulu untuk melakukan generate.', 'warning');
+                handleGoogleAuthAction();
+                return false;
+            }
+            if (!hasActiveApiKeyPackage()) {
+                const message = userApiKeyLoading
+                    ? 'Memuat status paket API Key...'
+                    : (userApiKeyData ? 'Paket API Key tidak aktif atau sudah habis. Perpanjang paket untuk generate lagi.' : 'Belum ada paket API Key. Beli paket melalui Admin ALTOPRO untuk generate.');
+                showToast(message, 'warning');
+                if (!userApiKeyLoading) toggleApiKeyModal(true);
+                return false;
+            }
+            return true;
+        }
+
+        function startBackgroundTask(label) {
+            activeBackgroundTasks += 1;
+            const text = activeBackgroundTasks > 1
+                ? `${label} • ${activeBackgroundTasks} proses berjalan`
+                : label;
+            try {
+                if (activeBackgroundTasks === 1 && window.AltoNative && typeof window.AltoNative.startBackgroundGeneration === 'function') {
+                    window.AltoNative.startBackgroundGeneration(text);
+                } else if (window.AltoNative && typeof window.AltoNative.updateBackgroundGeneration === 'function') {
+                    window.AltoNative.updateBackgroundGeneration(text);
+                }
+            } catch (_) {}
+        }
+
+        function updateBackgroundTask(label) {
+            if (activeBackgroundTasks <= 0) return;
+            try {
+                if (window.AltoNative && typeof window.AltoNative.updateBackgroundGeneration === 'function') {
+                    window.AltoNative.updateBackgroundGeneration(label);
+                }
+            } catch (_) {}
+        }
+
+        function finishBackgroundTask(success, message) {
+            activeBackgroundTasks = Math.max(0, activeBackgroundTasks - 1);
+            if (activeBackgroundTasks > 0) {
+                updateBackgroundTask(`${activeBackgroundTasks} proses generate masih berjalan...`);
+                return;
+            }
+            try {
+                if (window.AltoNative && typeof window.AltoNative.finishBackgroundGeneration === 'function') {
+                    const safeMessage = String(message || '')
+                        .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[API key]')
+                        .replace(/xai-[0-9A-Za-z_-]{10,}/g, '[API key]')
+                        .slice(0, 220);
+                    window.AltoNative.finishBackgroundGeneration(Boolean(success), safeMessage);
+                }
+            } catch (_) {}
         }
 
         function resolveMediaProvider(kind) {
@@ -1171,38 +1498,31 @@
             const dot = document.getElementById('apiKeyStatusDot');
             const label = document.getElementById('apiKeyBtnLabel');
             const btn = document.getElementById('apiKeyBtn');
-            const hasCustomGemini = Boolean(customUserApiKey.trim());
-            const hasDefaultScriptKey = Boolean(defaultScriptApiKey);
-            const hasGemini = Boolean(getActiveApiKey()) || hasDefaultScriptKey;
-            const hasGrok = Boolean(getActiveGrokKey());
+            const active = isUserApiKeyActive();
+            const admin = isCurrentUserAdmin();
 
             if (dot) {
                 const dotBase = 'absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-zinc-950';
-                if (hasGemini && hasGrok) {
-                    dot.className = dotBase + ' bg-emerald-400';
-                } else if (hasGemini || hasGrok) {
-                    dot.className = dotBase + ' bg-sky-400';
-                } else {
-                    dot.className = dotBase + ' bg-rose-400';
-                }
+                dot.className = dotBase + (active || admin ? ' bg-emerald-400' : (userApiKeyData ? ' bg-rose-400' : ' bg-amber-400'));
             }
 
             if (label) {
-                if (hasCustomGemini && hasGrok) {
-                    label.textContent = 'Gemini + Grok';
-                } else if (hasGrok) {
-                    label.textContent = 'Grok Aktif';
-                } else if (hasCustomGemini) {
-                    label.textContent = 'Gemini Aktif';
-                } else if (hasDefaultScriptKey) {
-                    label.textContent = 'Naskah Default';
+                if (admin) {
+                    label.textContent = 'Admin';
+                } else if (active) {
+                    label.textContent = 'Paket Aktif';
+                } else if (userApiKeyData) {
+                    label.textContent = 'Perlu Perpanjang';
                 } else {
-                    label.textContent = 'Pengaturan';
+                    label.textContent = 'Belum Ada Paket';
                 }
             }
 
             if (btn) {
-                btn.title = `Naskah: ${scriptProvider.toUpperCase()} • Gambar: ${imageProvider.toUpperCase()} • Video: ${videoProvider.toUpperCase()}`;
+                const packageInfo = active
+                    ? `Paket aktif • sisa ${formatApiKeyRemaining(userApiKeyData.packageExpiresAt)}`
+                    : (admin ? 'Admin — akses penuh' : 'Paket API key belum aktif');
+                btn.title = `Naskah: ${scriptProvider.toUpperCase()} • Gambar: ${imageProvider.toUpperCase()} • Video: ${videoProvider.toUpperCase()} • ${packageInfo}`;
                 btn.setAttribute('aria-label', `Buka pengaturan mesin AI. ${btn.title}`);
             }
             updateAltoStatus();
@@ -1212,20 +1532,17 @@
             const modal = document.getElementById('apiKeyModal');
             if (!modal) return;
             if (open) {
-                const inp = document.getElementById('userApiKeyInput');
-                const grokInp = document.getElementById('grokApiKeyInput');
                 const scriptSel = document.getElementById('scriptProviderSelect');
                 const imageSel = document.getElementById('imageProviderSelect');
                 const videoSel = document.getElementById('videoProviderSelect');
                 const grokModSel = document.getElementById('grokModelSelect');
                 const veoModSel = document.getElementById('veoModelSelect');
-                if (inp) inp.value = customUserApiKey;
-                if (grokInp) grokInp.value = customGrokApiKey;
                 if (scriptSel) scriptSel.value = scriptProvider;
                 if (imageSel) imageSel.value = imageProvider;
                 if (videoSel) videoSel.value = videoProvider;
                 if (grokModSel) grokModSel.value = selectedGrokModel;
                 if (veoModSel) veoModSel.value = selectedVeoModel;
+                renderUserApiKeyStatus();
                 updateApiKeyPackageInfo('apiKey');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
@@ -1258,7 +1575,7 @@
                     <p class="text-xs text-zinc-500">Terakhir diperbarui: Desember 2026.</p>
                     <p><strong class="text-white">Data yang diproses.</strong> Aplikasi memproses data yang Anda masukkan untuk membuat naskah dan visual film.</p>
                     <ul class="list-disc pl-5 space-y-1.5">
-                        <li>API key yang Anda isi disimpan di memori sesi aplikasi, tidak ditulis ke localStorage, dan dipakai untuk memanggil layanan AI terkait. Isi ulang setelah aplikasi ditutup.</li>
+                        <li>API key diberikan oleh Admin sesuai paket yang dibeli, disimpan di akun Firebase Anda, dan hanya dipakai untuk memanggil layanan AI terkait. API key tidak ditampilkan penuh di aplikasi.</li>
                         <li>Proyek dan riwayat chat disimpan secara lokal di perangkat. Jika Anda login dengan Google, proyek dapat disinkronkan ke Firebase.</li>
                         <li>Prompt, lampiran, dan hasil generasi dikirim ke penyedia AI yang dipilih, yaitu Google Gemini dan/atau xAI Grok.</li>
                         <li>Aplikasi menampilkan iklan melalui Google AdMob. AdMob dapat memproses ID perangkat, data penggunaan, dan data diagnostik untuk menayangkan serta mengukur iklan.</li>
@@ -1292,7 +1609,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.1.0';
+            return match ? match[1] : '1.1.1';
         }
 
         const rewardAdWaiters = new Map();
@@ -1441,78 +1758,43 @@
         }
 
         function saveUserApiKey() {
-            const inp = document.getElementById('userApiKeyInput');
-            const grokInp = document.getElementById('grokApiKeyInput');
             const scriptSel = document.getElementById('scriptProviderSelect');
             const imageSel = document.getElementById('imageProviderSelect');
             const videoSel = document.getElementById('videoProviderSelect');
             const grokModSel = document.getElementById('grokModelSelect');
             const veoModSel = document.getElementById('veoModelSelect');
 
-            customUserApiKey = (inp?.value || '').trim();
-            customGrokApiKey = (grokInp?.value || '').trim();
             scriptProvider = ['gemini', 'grok'].includes(scriptSel?.value) ? scriptSel.value : 'gemini';
             imageProvider = ['auto', 'gemini', 'grok'].includes(imageSel?.value) ? imageSel.value : 'auto';
             videoProvider = ['auto', 'gemini', 'grok'].includes(videoSel?.value) ? videoSel.value : 'auto';
             if (grokModSel) selectedGrokModel = grokModSel.value;
             if (veoModSel) selectedVeoModel = veoModSel.value;
 
-            const hasGeminiScript = Boolean(getScriptApiKey());
-            const hasGeminiMedia = Boolean(getActiveApiKey());
-            const hasGrok = Boolean(getActiveGrokKey());
             updateApiKeyHeaderUI();
             savePreferences();
+            toggleApiKeyModal(false);
 
-            if (!hasGeminiScript && !hasGeminiMedia && !hasGrok) {
-                showToast('Lengkapi pengaturan mesin terlebih dahulu.', 'warning');
+            if (!hasActiveApiKeyPackage()) {
+                showToast('Pengaturan disimpan. Paket API key belum aktif; perpanjang paket melalui Admin ALTOPRO.', 'warning');
                 return;
             }
 
             const missingScript = [];
-            if (scriptProvider === 'gemini' && !hasGeminiScript) missingScript.push('Naskah Gemini');
-            if (scriptProvider === 'grok' && !hasGrok) missingScript.push('Naskah Grok');
-            if (missingScript.length) {
-                showToast(`Pengaturan belum lengkap untuk: ${missingScript.join(', ')}.`, 'warning');
-                return;
-            }
-
+            if (scriptProvider === 'gemini' && !getScriptApiKey()) missingScript.push('Naskah Gemini');
+            if (scriptProvider === 'grok' && !getActiveGrokKey()) missingScript.push('Naskah Grok');
             const missingMedia = [];
-            if (imageProvider === 'auto' && !hasGeminiMedia && !hasGrok) missingMedia.push('Gambar');
-            if (videoProvider === 'auto' && !hasGeminiMedia && !hasGrok) missingMedia.push('Video');
-            if (imageProvider === 'gemini' && !hasGeminiMedia) missingMedia.push('Gambar Gemini');
-            if (imageProvider === 'grok' && !hasGrok) missingMedia.push('Gambar Grok');
-            if (videoProvider === 'gemini' && !hasGeminiMedia) missingMedia.push('Video Gemini');
-            if (videoProvider === 'grok' && !hasGrok) missingMedia.push('Video Grok');
-
-            toggleApiKeyModal(false);
-            if (missingMedia.length) {
-                showToast(`Tersimpan. Pengaturan belum lengkap untuk: ${missingMedia.join(', ')}.`, 'warning');
+            if (imageProvider === 'auto' && !getActiveApiKey() && !getActiveGrokKey()) missingMedia.push('Gambar');
+            if (videoProvider === 'auto' && !getActiveApiKey() && !getActiveGrokKey()) missingMedia.push('Video');
+            if (imageProvider === 'gemini' && !getActiveApiKey()) missingMedia.push('Gambar Gemini');
+            if (imageProvider === 'grok' && !getActiveGrokKey()) missingMedia.push('Gambar Grok');
+            if (videoProvider === 'gemini' && !getActiveApiKey()) missingMedia.push('Video Gemini');
+            if (videoProvider === 'grok' && !getActiveGrokKey()) missingMedia.push('Video Grok');
+            const missing = [...missingScript, ...missingMedia];
+            if (missing.length) {
+                showToast(`Pengaturan disimpan. API key untuk ${missing.join(', ')} belum tersedia di paket Anda.`, 'warning');
             } else {
                 showToast('Pengaturan mesin disimpan.', 'success');
             }
-        }
-
-        function clearUserApiKey() {
-            customUserApiKey = "";
-            customGrokApiKey = "";
-            scriptProvider = "gemini";
-            imageProvider = "auto";
-            videoProvider = "auto";
-            const inp = document.getElementById('userApiKeyInput');
-            const grokInp = document.getElementById('grokApiKeyInput');
-            const scriptSel = document.getElementById('scriptProviderSelect');
-            const imageSel = document.getElementById('imageProviderSelect');
-            const videoSel = document.getElementById('videoProviderSelect');
-            if (inp) inp.value = "";
-            if (grokInp) grokInp.value = "";
-            if (scriptSel) scriptSel.value = "gemini";
-            if (imageSel) imageSel.value = "auto";
-            if (videoSel) videoSel.value = "auto";
-            updateApiKeyHeaderUI();
-            savePreferences();
-            showToast(defaultScriptApiKey
-                ? 'Kunci akses tambahan dihapus. Naskah bawaan tetap aktif.'
-                : 'Kunci akses dihapus. Lengkapi pengaturan untuk memakai generator.', 'info');
         }
 
         // =========================================================================
@@ -2530,6 +2812,7 @@
         async function generateSceneVideo(sceneNumber) {
             if (!currentGeneratedData) return;
             if (sceneVideoGenerating[sceneNumber]) return;
+            if (!requireGenerationAccess('membuat video scene')) return;
 
             const scene = (currentGeneratedData.scenes || []).find(s => s.sceneNumber === sceneNumber);
             if (!scene) return;
@@ -2546,6 +2829,9 @@
                 vidBox.innerHTML = `<div class="p-5 text-center space-y-2"><div class="w-6 h-6 mx-auto border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-purple-300 font-semibold">Merender Video AI Scene ${String(sceneNumber).padStart(3, '0')}...</p></div>`;
             }
 
+            let backgroundSuccess = false;
+            let backgroundMessage = `Video Scene ${String(sceneNumber).padStart(3, '0')} belum selesai dibuat.`;
+            startBackgroundTask(`Merender video Scene ${String(sceneNumber).padStart(3, '0')}...`);
             try {
                 if (!sceneImageStore[sceneNumber]) {
                     if (vidBox) {
@@ -2609,8 +2895,13 @@
                     vidBox.innerHTML = `<div class="w-full"><video src="${videoBlobUrl}" controls autoplay loop class="w-full max-h-[380px] rounded-xl bg-black"></video>${metaText}</div>`;
                 }
                 showToast(`Video Scene ${String(sceneNumber).padStart(3, '0')} selesai dirender!`, 'success');
+                backgroundSuccess = true;
+                backgroundMessage = `Video Scene ${String(sceneNumber).padStart(3, '0')} selesai dirender.`;
             } catch (err) {
                 const missingKey = isMissingApiKeyError(err);
+                backgroundMessage = missingKey
+                    ? `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: pengaturan API key belum lengkap.`
+                    : `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${err.message || 'kesalahan tidak diketahui'}`;
                 if (vidBox) {
                     const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `generateSceneVideo(${sceneNumber})`;
                     vidBox.innerHTML = `<div class="p-4 text-center space-y-2">
@@ -2625,6 +2916,7 @@
                     genBtn.disabled = false;
                     genBtn.classList.remove('opacity-60', 'cursor-not-allowed');
                 }
+                finishBackgroundTask(backgroundSuccess, backgroundMessage);
             }
         }
 
@@ -2701,6 +2993,9 @@
             if (box) box.classList.remove('hidden');
             updateProgressUI();
             startProgressTicker();
+            if (activeBackgroundTasks > 0 && label) {
+                updateBackgroundTask(`${Math.round(target)}% • ${label}`);
+            }
         }
 
         function hideProgress() {
@@ -3472,6 +3767,7 @@ Kembalikan HANYA JSON dengan bentuk:
         async function generateMovieScenes(showAd = true) {
             const genBtn = document.getElementById('generateBtn');
             if (genBtn?.disabled) return;
+            if (!requireGenerationAccess('membuat naskah')) return;
             const rawStory = (document.getElementById('storyInput')?.value || '').trim();
             if (!rawStory) {
                 showToast('Silakan tulis ide cerita atau sinopsis film terlebih dahulu.', 'warning');
@@ -3499,6 +3795,9 @@ Kembalikan HANYA JSON dengan bentuk:
             const visualStyle = document.getElementById('visualStyle')?.value || '';
             const styleDesc = (STYLE_DEFINITIONS[characterStyle]?.desc) || '';
 
+            let backgroundSuccess = false;
+            let backgroundMessage = 'Naskah belum selesai dibuat.';
+            startBackgroundTask('Membuat naskah film...');
             setGenerateButtonBusy(true);
 
             sceneImageStore = {};
@@ -4111,16 +4410,20 @@ INSTRUKSI TIAP SCENE:
 
                 setProgress(100, 'Selesai!', { snap: true });
                 progressHideTimer = setTimeout(hideProgress, 800);
+                backgroundSuccess = true;
+                backgroundMessage = `Naskah "${currentGeneratedData.title}" selesai (${allScenes.length} scene).`;
                 if (fallbackBatchCount > 0 && allScenes.some(isFallbackScene)) {
                     showToast(`Naskah selesai, tetapi ${fallbackBatchCount} batch memakai fallback karena respons AI belum lengkap.`, 'warning');
                 } else {
                     showToast(`Berhasil membuat "${currentGeneratedData.title}" (${blueprint.episodesCount} Episode, ${allScenes.length} Scene)!`, 'success');
                 }
             } catch (err) {
+                backgroundMessage = err.message || 'Terjadi kesalahan saat membuat naskah film.';
                 hideProgress();
-                showToast(err.message || 'Terjadi kesalahan saat membuat naskah film.', 'error');
+                showToast(backgroundMessage, 'error');
             } finally {
                 setGenerateButtonBusy(false);
+                finishBackgroundTask(backgroundSuccess, backgroundMessage);
             }
         }
 
@@ -4386,7 +4689,11 @@ INSTRUKSI TIAP SCENE:
 
         async function generateMovieThumbnail() {
             if (!currentGeneratedData) return;
+            if (!requireGenerationAccess('membuat thumbnail')) return;
             const box = document.getElementById('thumbnailPreviewBox');
+            let backgroundSuccess = false;
+            let backgroundMessage = 'Thumbnail belum selesai dibuat.';
+            startBackgroundTask('Membuat thumbnail film...');
             if (box) {
                 box.innerHTML = `<div class="p-6 text-center space-y-2"><div class="w-6 h-6 mx-auto border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-amber-300 font-medium">Merender Thumbnail Resmi Film...</p></div>`;
             }
@@ -4419,10 +4726,15 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
                 if (box) {
                     box.innerHTML = `<img src="${currentThumbnailDataUrl}" alt="Thumbnail ${safeTitle}" class="w-full h-full object-cover">`;
                 }
+                backgroundSuccess = true;
+                backgroundMessage = 'Thumbnail film selesai dibuat.';
             } catch (err) {
+                backgroundMessage = isMissingApiKeyError(err) ? 'Thumbnail gagal: pengaturan API key belum lengkap.' : `Thumbnail gagal: ${err.message || 'kesalahan tidak diketahui'}`;
                 if (box) {
                     box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'HARAP LENGKAPI PENGATURAN' : `Gagal membuat thumbnail: ${escapeHtmlText(err.message)}`}</p>`;
                 }
+            } finally {
+                finishBackgroundTask(backgroundSuccess, backgroundMessage);
             }
         }
 
@@ -4473,6 +4785,7 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
 
         async function generateSceneImage(sceneNumber) {
             if (!currentGeneratedData) return;
+            if (!requireGenerationAccess('membuat gambar scene')) return;
             const data = currentGeneratedData;
             const scene = (data.scenes || []).find(s => s.sceneNumber === sceneNumber);
             if (!scene) return;
@@ -4540,6 +4853,9 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 }
             });
 
+            let backgroundSuccess = false;
+            let backgroundMessage = `Gambar Scene ${String(sceneNumber).padStart(3, '0')} belum selesai dibuat.`;
+            startBackgroundTask(`Merender gambar Scene ${String(sceneNumber).padStart(3, '0')}...`);
             try {
                 const imgObj = await callImageModelWithFallback(parts, data.aspectRatio || '16:9');
                 const dataUrl = `data:${imgObj.mimeType};base64,${imgObj.base64}`;
@@ -4559,7 +4875,12 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 if (box) {
                     box.innerHTML = `<img src="${dataUrl}" alt="Scene ${String(sceneNumber).padStart(3, '0')}" class="w-full h-full object-cover">`;
                 }
+                backgroundSuccess = true;
+                backgroundMessage = `Gambar Scene ${String(sceneNumber).padStart(3, '0')} selesai dibuat.`;
             } catch (err) {
+                backgroundMessage = isMissingApiKeyError(err)
+                    ? `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: pengaturan API key belum lengkap.`
+                    : `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${err.message || 'kesalahan tidak diketahui'}`;
                 if (box) {
                     const missingKey = isMissingApiKeyError(err);
                     const retryAction = missingKey ? 'toggleApiKeyModal(true)' : `enqueueSceneImage(${sceneNumber})`;
@@ -4568,6 +4889,8 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                         <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Buka Pengaturan' : 'Coba Lagi'}</button>
                     </div>`;
                 }
+            } finally {
+                finishBackgroundTask(backgroundSuccess, backgroundMessage);
             }
         }
 
@@ -4798,6 +5121,10 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
         }
 
         function handleGoogleAuthAction() {
+            if (currentAuthUser && !currentAuthUser.isAnonymous) {
+                openProfileModal();
+                return;
+            }
             if (window.cloudStorageBridge) {
                 window.cloudStorageBridge.toggleGoogleSignIn();
             } else {
@@ -4873,6 +5200,12 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 isAnonymous: Boolean(user.isAnonymous)
             } : null;
             adminState.lastAuthUid = currentAuthUser?.uid || null;
+            if (currentAuthUser && !currentAuthUser.isAnonymous) {
+                loadMyApiKeys();
+            } else {
+                applyUserApiKeyData(null);
+            }
+            renderProfileModal();
             const admin = isCurrentUserAdmin();
             const btn = document.getElementById('adminPanelBtn');
             if (btn) {
@@ -4893,6 +5226,98 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 setTimeout(() => {
                     if (isCurrentUserAdmin() && !adminState.userMode) openAdminPanel();
                 }, 250);
+            }
+        }
+
+        function openProfileModal() {
+            renderProfileModal();
+            const modal = document.getElementById('profileModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.style.display = 'flex';
+        }
+
+        function closeProfileModal() {
+            const modal = document.getElementById('profileModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.style.display = 'none';
+        }
+
+        function renderProfileModal() {
+            const user = currentAuthUser;
+            const admin = isCurrentUserAdmin();
+            const nameEl = document.getElementById('profileName');
+            const emailEl = document.getElementById('profileEmail');
+            const uidEl = document.getElementById('profileUid');
+            const roleEl = document.getElementById('profileRole');
+            const avatarEl = document.getElementById('profileAvatar');
+            const packageEl = document.getElementById('profilePackageStatus');
+            const loginBtn = document.getElementById('profileLoginBtn');
+            const logoutBtn = document.getElementById('profileLogoutBtn');
+            const adminBtn = document.getElementById('profileAdminBtn');
+            const manageBtn = document.getElementById('profileManagePackageBtn');
+            const displayName = user?.displayName || user?.email || 'Belum login';
+            if (nameEl) nameEl.textContent = displayName;
+            if (emailEl) emailEl.textContent = user?.email || 'Belum login dengan Akun Google';
+            if (uidEl) uidEl.textContent = user?.uid ? `UID: ${user.uid}` : 'UID: —';
+            if (roleEl) roleEl.textContent = admin ? 'Admin ALTOPRO' : (user && !user.isAnonymous ? 'Pengguna Google' : 'Belum login');
+            if (avatarEl) avatarEl.textContent = String(displayName).trim().charAt(0).toUpperCase() || 'A';
+            if (loginBtn) loginBtn.hidden = Boolean(user && !user.isAnonymous);
+            if (logoutBtn) logoutBtn.hidden = !(user && !user.isAnonymous);
+            if (adminBtn) adminBtn.hidden = !admin;
+            if (manageBtn) manageBtn.hidden = !(user && !user.isAnonymous);
+            if (!packageEl) return;
+            if (admin) {
+                packageEl.className = 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200';
+                packageEl.textContent = 'Admin memiliki akses penuh. API key pengguna dapat diatur dari Admin Panel.';
+                return;
+            }
+            if (!user || user.isAnonymous) {
+                packageEl.className = 'p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 text-xs text-amber-200';
+                packageEl.textContent = 'Login dengan Akun Google untuk melihat status paket API key.';
+                return;
+            }
+            if (userApiKeyLoading) {
+                packageEl.className = 'p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-300';
+                packageEl.textContent = 'Memuat status paket API key...';
+                return;
+            }
+            if (!userApiKeyData) {
+                packageEl.className = 'p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 text-xs text-amber-200';
+                packageEl.textContent = 'Belum ada paket API key. Beli paket melalui Admin ALTOPRO untuk mulai generate.';
+                return;
+            }
+            const active = apiKeyDataIsActive(userApiKeyData);
+            const expires = adminDateValue(userApiKeyData.packageExpiresAt);
+            packageEl.className = active
+                ? 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200'
+                : 'p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/25 text-xs text-rose-200';
+            packageEl.innerHTML = active
+                ? `Paket <strong>${escapeHtmlText(userApiKeyData.packageName || 'Grok Premium')}</strong> aktif.<br>Sisa waktu: <strong>${escapeHtmlText(formatApiKeyRemaining(userApiKeyData.packageExpiresAt))}</strong>${expires ? `<br>Aktif sampai ${escapeHtmlText(formatAdminDate(expires))}` : ''}`
+                : `Paket API key tidak aktif${expires ? ` sejak ${escapeHtmlText(formatAdminDate(expires))}` : ''}. Perpanjang paket melalui Admin ALTOPRO.`;
+        }
+
+        async function logoutCurrentAccount() {
+            if (!currentAuthUser || currentAuthUser.isAnonymous) {
+                showToast('Anda belum login dengan Akun Google.', 'info');
+                return;
+            }
+            const bridge = window.cloudStorageBridge;
+            try {
+                if (bridge && typeof bridge.signOutAccount === 'function') {
+                    await bridge.signOutAccount();
+                } else if (bridge && typeof bridge.toggleGoogleSignIn === 'function') {
+                    await bridge.toggleGoogleSignIn();
+                }
+                applyUserApiKeyData(null);
+                closeProfileModal();
+                closeAdminPanel();
+                showToast('Anda telah logout.', 'info');
+            } catch (err) {
+                showToast(err?.message || 'Gagal logout.', 'error');
             }
         }
 
@@ -4929,9 +5354,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
 
         function adminSignOut() {
             closeAdminPanel();
-            if (window.cloudStorageBridge && typeof window.cloudStorageBridge.toggleGoogleSignIn === 'function') {
-                window.cloudStorageBridge.toggleGoogleSignIn();
-            }
+            logoutCurrentAccount();
         }
 
         function adminSetTab(tab) {
@@ -4970,14 +5393,18 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             adminState.loading = true;
             adminShowAlert('Memuat data admin...', 'info');
             try {
-                const [users, projects, logs] = await Promise.all([
+                const [users, projects, logs, apiKeys] = await Promise.all([
                     bridge.listAdminUsers(),
                     bridge.listAllProjects(),
-                    bridge.listAdminLogs().catch(() => [])
+                    bridge.listAdminLogs().catch(() => []),
+                    typeof bridge.adminListUserApiKeys === 'function'
+                        ? bridge.adminListUserApiKeys().catch(() => [])
+                        : []
                 ]);
                 adminState.users = Array.isArray(users) ? users : [];
                 adminState.projects = Array.isArray(projects) ? projects : [];
                 adminState.logs = Array.isArray(logs) ? logs : [];
+                adminState.apiKeys = Array.isArray(apiKeys) ? apiKeys : [];
                 adminState.loadedAt = new Date();
                 adminShowAlert('', 'info');
             } catch (err) {
@@ -5102,6 +5529,17 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 : adminEmptyState('Belum ada proyek cloud.');
         }
 
+        function adminApiKeyForUser(uid) {
+            return adminState.apiKeys.find(item => item.uid === uid) || null;
+        }
+
+        function adminApiKeyStatusText(data) {
+            if (!data) return 'Belum ada paket API key';
+            if (data.active === false) return 'Paket dinonaktifkan';
+            if (!apiKeyDataIsActive(data)) return 'Paket kedaluwarsa';
+            return `Paket aktif • sisa ${formatApiKeyRemaining(data.packageExpiresAt)}`;
+        }
+
         function renderAdminUsers() {
             const el = document.getElementById('adminUsersList');
             if (!el) return;
@@ -5116,18 +5554,147 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             }
             el.innerHTML = users.map(user => {
                 const projectCount = adminState.projects.filter(project => project.ownerUid === user.uid).length;
+                const keyData = adminApiKeyForUser(user.uid);
+                const keyActive = apiKeyDataIsActive(keyData);
+                const keyStatus = adminApiKeyStatusText(keyData);
                 const label = user.email || (user.isAnonymous ? 'Pengguna anonim' : 'Tanpa email');
+                const uid = escapeHtmlText(user.uid || '');
                 return `
                     <div class="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-sm font-bold text-white break-all">${escapeHtmlText(label)}</p>
-                            <p class="text-[11px] text-zinc-500 break-all mt-0.5">UID: ${escapeHtmlText(user.uid || '—')}</p>
+                            <p class="text-[11px] text-zinc-500 break-all mt-0.5">UID: ${uid || '—'}</p>
                             <p class="text-[11px] text-zinc-500 mt-1">${projectCount} proyek • Terakhir aktif: ${escapeHtmlText(formatAdminDate(user.lastSeenAt))}</p>
+                            <p class="text-[11px] mt-1 font-semibold ${keyActive ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtmlText(keyStatus)}</p>
                         </div>
-                        <button type="button" onclick="adminDeleteUserData('${escapeHtmlText(user.uid || '')}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-700 transition shrink-0">Hapus Data</button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openAdminApiKeyModal('${uid}')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition">Kelola API Key</button>
+                            <button type="button" onclick="adminDeleteUserData('${uid}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-700 transition">Hapus Data</button>
+                        </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        function toggleAdminApiKeyModal(open) {
+            const modal = document.getElementById('adminApiKeyModal');
+            if (!modal) return;
+            modal.classList.toggle('hidden', !open);
+            modal.style.display = open ? 'flex' : 'none';
+            if (!open) adminState.apiKeyTargetUid = '';
+        }
+
+        function renderAdminApiKeyStatus(data) {
+            const el = document.getElementById('adminApiKeyStatus');
+            if (!el) return;
+            if (!data) {
+                el.className = 'p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 text-xs text-amber-200';
+                el.textContent = 'Belum ada paket API key untuk pengguna ini. Isi API key dan durasi untuk mengaktifkan paket.';
+                return;
+            }
+            const active = apiKeyDataIsActive(data);
+            const started = adminDateValue(data.packageStartedAt);
+            const expires = adminDateValue(data.packageExpiresAt);
+            el.className = active
+                ? 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200'
+                : 'p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/25 text-xs text-rose-200';
+            el.innerHTML = `
+                <p class="font-bold">${active ? 'Paket aktif' : 'Paket tidak aktif'}</p>
+                <p class="mt-1">Mulai: ${started ? escapeHtmlText(formatAdminDate(started)) : '—'}</p>
+                <p>Aktif sampai: ${expires ? escapeHtmlText(formatAdminDate(expires)) : '—'}</p>
+                <p class="mt-1 font-semibold">${active ? `Sisa: ${escapeHtmlText(formatApiKeyRemaining(data.packageExpiresAt))}` : 'API key tidak dipakai untuk generate.'}</p>
+            `;
+        }
+
+        async function openAdminApiKeyModal(uid) {
+            if (!isCurrentUserAdmin() || !uid) return;
+            const user = adminMergedUsers().find(item => item.uid === uid);
+            const bridge = window.cloudStorageBridge;
+            if (!bridge || typeof bridge.getUserApiKeys !== 'function') {
+                showToast('Firebase belum siap untuk mengelola API key.', 'error');
+                return;
+            }
+            adminState.apiKeyTargetUid = uid;
+            const subtitle = document.getElementById('adminApiKeySubtitle');
+            if (subtitle) subtitle.textContent = `${user?.email || user?.displayName || 'Pengguna'} • ${uid}`;
+            let data = adminApiKeyForUser(uid);
+            try {
+                const loaded = await bridge.getUserApiKeys(uid);
+                if (loaded) data = { ...loaded, uid };
+            } catch (err) {
+                showToast(err?.message || 'Gagal memuat API key pengguna.', 'error');
+                return;
+            }
+            const geminiInput = document.getElementById('adminGeminiKeyInput');
+            const grokInput = document.getElementById('adminGrokKeyInput');
+            const daysInput = document.getElementById('adminPackageDaysInput');
+            const activeInput = document.getElementById('adminActiveCheckbox');
+            const extendInput = document.getElementById('adminExtendCheckbox');
+            if (geminiInput) geminiInput.value = data?.geminiApiKey || '';
+            if (grokInput) grokInput.value = data?.grokApiKey || '';
+            if (daysInput) daysInput.value = String(data?.packageDays || 30);
+            if (activeInput) activeInput.checked = data ? data.active !== false : true;
+            if (extendInput) extendInput.checked = Boolean(data && apiKeyDataIsActive(data));
+            renderAdminApiKeyStatus(data);
+            toggleAdminApiKeyModal(true);
+        }
+
+        async function adminSaveUserApiKey() {
+            if (!isCurrentUserAdmin()) return;
+            const uid = adminState.apiKeyTargetUid;
+            if (!uid) return;
+            const geminiApiKey = String(document.getElementById('adminGeminiKeyInput')?.value || '').trim();
+            const grokApiKey = String(document.getElementById('adminGrokKeyInput')?.value || '').trim();
+            const packageDays = Math.max(1, Math.min(365, parseInt(document.getElementById('adminPackageDaysInput')?.value || '30', 10) || 30));
+            const active = Boolean(document.getElementById('adminActiveCheckbox')?.checked);
+            const extend = Boolean(document.getElementById('adminExtendCheckbox')?.checked);
+            if (!geminiApiKey && !grokApiKey) {
+                showToast('Isi minimal satu API key (Gemini atau Grok).', 'warning');
+                return;
+            }
+            const bridge = window.cloudStorageBridge;
+            if (!bridge || typeof bridge.adminSetUserApiKeys !== 'function') {
+                showToast('Firebase belum siap untuk menyimpan API key.', 'error');
+                return;
+            }
+            try {
+                const saved = await bridge.adminSetUserApiKeys(uid, {
+                    geminiApiKey,
+                    grokApiKey,
+                    packageDays,
+                    active,
+                    extend
+                });
+                const next = saved ? { ...saved, uid } : null;
+                adminState.apiKeys = adminState.apiKeys.filter(item => item.uid !== uid);
+                if (next) adminState.apiKeys.push(next);
+                renderAdminData();
+                toggleAdminApiKeyModal(false);
+                showToast(active ? `API key pengguna aktif untuk ${packageDays} hari.` : 'API key pengguna disimpan dalam keadaan nonaktif.', 'success');
+            } catch (err) {
+                showToast(err?.message || 'Gagal menyimpan API key pengguna.', 'error');
+            }
+        }
+
+        async function adminDeleteUserApiKey() {
+            if (!isCurrentUserAdmin()) return;
+            const uid = adminState.apiKeyTargetUid;
+            if (!uid) return;
+            if (!confirm('Hapus API key dan paket pengguna ini?')) return;
+            const bridge = window.cloudStorageBridge;
+            if (!bridge || typeof bridge.adminDeleteUserApiKeys !== 'function') {
+                showToast('Firebase belum siap untuk menghapus API key.', 'error');
+                return;
+            }
+            try {
+                await bridge.adminDeleteUserApiKeys(uid);
+                adminState.apiKeys = adminState.apiKeys.filter(item => item.uid !== uid);
+                renderAdminData();
+                toggleAdminApiKeyModal(false);
+                showToast('API key pengguna dihapus.', 'success');
+            } catch (err) {
+                showToast(err?.message || 'Gagal menghapus API key pengguna.', 'error');
+            }
         }
 
         function renderAdminProjects() {
@@ -5158,7 +5725,9 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             const labels = {
                 delete_project: 'Hapus proyek',
                 delete_user_data: 'Hapus data pengguna',
-                admin_login: 'Login admin'
+                admin_login: 'Login admin',
+                set_user_api_key: 'Atur API key pengguna',
+                delete_user_api_key: 'Hapus API key pengguna'
             };
             el.innerHTML = logs.map(log => `
                 <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
@@ -5194,6 +5763,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 await window.cloudStorageBridge.adminDeleteUserData(uid);
                 adminState.users = adminState.users.filter(user => user.uid !== uid);
                 adminState.projects = adminState.projects.filter(project => project.ownerUid !== uid);
+                adminState.apiKeys = adminState.apiKeys.filter(item => item.uid !== uid);
                 renderAdminData();
                 showToast('Data pengguna dihapus dari Firestore.', 'success');
             } catch (err) {
@@ -5534,6 +6104,9 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             if (altoChatBusy) {
                 status.textContent = 'ALTO sedang mengetik...';
                 statusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+            } else if (!isCurrentUserAdmin() && !isUserApiKeyActive()) {
+                status.textContent = 'Paket API Key belum aktif';
+                statusDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
             } else if (!getChatApiKey()) {
                 status.textContent = 'Key Gemini belum tersedia';
                 statusDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
@@ -6003,6 +6576,7 @@ ACTIONS:
             const input = document.getElementById('altoChatInput');
             const text = (input?.value || '').trim();
             if (!text && altoAttachments.length === 0) return;
+            if (!requireGenerationAccess('menggunakan chat ALTO')) return;
             const attachments = altoAttachments.slice();
             const attachmentNames = attachments.map(attachment => attachment.name);
             const history = altoChatMessages.slice(-20);
@@ -6019,6 +6593,9 @@ ACTIONS:
             }
             altoAttachments = [];
             renderAltoAttachments();
+            let backgroundSuccess = false;
+            let backgroundMessage = 'Chat ALTO belum selesai diproses.';
+            startBackgroundTask('Memproses chat ALTO...');
             setAltoBusy(true);
             try {
                 const result = await callAltoAssistant(text, attachments, history);
@@ -6027,8 +6604,11 @@ ACTIONS:
                 renderAltoChat();
                 const notes = await executeAltoActions(result.actions || []);
                 notes.forEach(appendAltoSystemNote);
+                backgroundSuccess = true;
+                backgroundMessage = 'Chat ALTO selesai diproses.';
             } catch (error) {
                 const message = sanitizeAltoError(error?.message || error);
+                backgroundMessage = `Chat ALTO gagal: ${message}`;
                 altoChatMessages.push({
                     role: 'assistant',
                     text: `Maaf, ALTO sedang tidak bisa memproses pesan. ${message}`
@@ -6037,6 +6617,7 @@ ACTIONS:
                 renderAltoChat();
             } finally {
                 setAltoBusy(false);
+                finishBackgroundTask(backgroundSuccess, backgroundMessage);
             }
         }
 
@@ -6243,6 +6824,11 @@ ACTIONS:
             loadLocalProjects();
             restorePreferences();
             updateApiKeyHeaderUI();
+            renderUserApiKeyStatus();
+            updateOfflineBanner();
+            window.addEventListener('online', updateOfflineBanner);
+            window.addEventListener('offline', updateOfflineBanner);
+            setInterval(updateUserApiKeyCountdown, 30000);
             loadAltoChat();
             updateSavedBadgeAndList();
             renderCastPhotoList();
@@ -6326,7 +6912,7 @@ ACTIONS:
         window.handleGrokModelChange = handleGrokModelChange;
         window.handleVeoModelChange = handleVeoModelChange;
         window.saveUserApiKey = saveUserApiKey;
-        window.clearUserApiKey = clearUserApiKey;
+        window.refreshUserApiKeyStatus = refreshUserApiKeyStatus;
         window.contactAdmin = contactAdmin;
         window.reportAiContent = reportAiContent;
         window.confirmDeleteAccount = confirmDeleteAccount;
@@ -6358,6 +6944,13 @@ ACTIONS:
         window.handleGoogleAuthAction = handleGoogleAuthAction;
         window.toggleHistoryModal = toggleHistoryModal;
         window.onAltoAuthUserChanged = handleAuthUserChanged;
+        window.onAltoUserApiKeysChanged = function (data) {
+            userApiKeyLoading = false;
+            applyUserApiKeyData(data);
+        };
+        window.openProfileModal = openProfileModal;
+        window.closeProfileModal = closeProfileModal;
+        window.logoutCurrentAccount = logoutCurrentAccount;
         window.openAdminPanel = openAdminPanel;
         window.closeAdminPanel = closeAdminPanel;
         window.switchToUserMode = switchToUserMode;
@@ -6370,6 +6963,10 @@ ACTIONS:
         window.renderAdminData = renderAdminData;
         window.adminDeleteProject = adminDeleteProject;
         window.adminDeleteUserData = adminDeleteUserData;
+        window.openAdminApiKeyModal = openAdminApiKeyModal;
+        window.toggleAdminApiKeyModal = toggleAdminApiKeyModal;
+        window.adminSaveUserApiKey = adminSaveUserApiKey;
+        window.adminDeleteUserApiKey = adminDeleteUserApiKey;
         window.adminShowProjectDetail = adminShowProjectDetail;
         window.toggleAdminDetail = toggleAdminDetail;
         window.isAdminEmail = isAdminEmail;
@@ -6421,6 +7018,7 @@ ACTIONS:
             collectionGroup,
             addDoc,
             serverTimestamp,
+            getDoc,
             getDocs,
             onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -6433,6 +7031,7 @@ ACTIONS:
         let db = null;
         let currentUser = null;
         let unsubscribeProjects = null;
+        let unsubscribeApiKeys = null;
         let lastAdminLoginUid = null;
 
         function isAdminAccount(user) {
@@ -6470,7 +7069,7 @@ ACTIONS:
                 if (isGoogleUser) {
                     const displayName = user.displayName || user.email || 'Akun Google';
                     label.textContent = `Keluar (${displayName.split(' ')[0]})`;
-                    btn.title = `Login sebagai ${user.email || displayName} — Klik untuk keluar`;
+                    btn.title = `Login sebagai ${user.email || displayName} — Klik untuk membuka profil`;
                     btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition flex items-center justify-center';
                 } else {
                     label.textContent = 'Login Google';
@@ -6484,6 +7083,31 @@ ACTIONS:
                     ? `Tersinkronisasi dengan Akun Google: ${user.email || user.displayName} (ID: ${user.uid})`
                     : 'Login dengan Google di pojok kanan atas agar proyek tersimpan ke akun Anda';
             }
+        }
+
+        function toDateValue(value) {
+            if (!value) return null;
+            if (typeof value.toDate === 'function') return value.toDate();
+            if (typeof value.seconds === 'number') return new Date(value.seconds * 1000);
+            const parsed = new Date(value);
+            return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function subscribeToUserApiKeys(user) {
+            if (unsubscribeApiKeys) {
+                unsubscribeApiKeys();
+                unsubscribeApiKeys = null;
+            }
+            if (!db || !user) return;
+            unsubscribeApiKeys = onSnapshot(
+                doc(db, 'artifacts', appId, 'users', user.uid, 'private', 'apiKeys'),
+                (snapshot) => {
+                    if (typeof window.onAltoUserApiKeysChanged === 'function') {
+                        window.onAltoUserApiKeysChanged(snapshot.exists() ? snapshot.data() : null);
+                    }
+                },
+                (err) => console.warn('Gagal memantau paket API key:', err)
+            );
         }
 
         function subscribeToUserProjects(user) {
@@ -6569,9 +7193,19 @@ ACTIONS:
                     }
                     if (user && !user.isAnonymous) {
                         subscribeToUserProjects(user);
-                    } else if (unsubscribeProjects) {
-                        unsubscribeProjects();
-                        unsubscribeProjects = null;
+                        subscribeToUserApiKeys(user);
+                    } else {
+                        if (unsubscribeProjects) {
+                            unsubscribeProjects();
+                            unsubscribeProjects = null;
+                        }
+                        if (unsubscribeApiKeys) {
+                            unsubscribeApiKeys();
+                            unsubscribeApiKeys = null;
+                        }
+                        if (typeof window.onAltoUserApiKeysChanged === 'function') {
+                            window.onAltoUserApiKeysChanged(null);
+                        }
                     }
                 });
             }
@@ -6597,6 +7231,74 @@ ACTIONS:
             },
             isAdmin() {
                 return isAdminAccount(currentUser);
+            },
+            async getMyApiKeys() {
+                if (!currentUser || !db) return null;
+                const snapshot = await getDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'private', 'apiKeys'));
+                return snapshot.exists() ? snapshot.data() : null;
+            },
+            async getUserApiKeys(uid) {
+                if (!currentUser || !db) throw new Error('Firebase belum siap.');
+                if (currentUser.uid !== uid && !isAdminAccount(currentUser)) throw new Error('Akses ditolak.');
+                const snapshot = await getDoc(doc(db, 'artifacts', appId, 'users', uid, 'private', 'apiKeys'));
+                return snapshot.exists() ? snapshot.data() : null;
+            },
+            async adminListUserApiKeys() {
+                requireAdmin();
+                const snapshot = await getDocs(collectionGroup(db, 'private'));
+                return snapshot.docs
+                    .filter(item => item.id === 'apiKeys')
+                    .map(item => ({
+                        uid: item.ref.parent.parent?.id || '',
+                        ...item.data()
+                    }));
+            },
+            async adminSetUserApiKeys(uid, payload = {}) {
+                requireAdmin();
+                if (!uid) throw new Error('UID pengguna tidak valid.');
+                const days = Math.max(1, Math.min(365, parseInt(payload.packageDays, 10) || 30));
+                const docRef = doc(db, 'artifacts', appId, 'users', uid, 'private', 'apiKeys');
+                const existingSnap = await getDoc(docRef);
+                const existing = existingSnap.exists() ? existingSnap.data() : null;
+                const now = new Date();
+                let startedAt = now;
+                let expiresAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+                if (payload.extend && existing) {
+                    const currentExpiry = toDateValue(existing.packageExpiresAt);
+                    if (currentExpiry && currentExpiry.getTime() > now.getTime()) {
+                        startedAt = toDateValue(existing.packageStartedAt) || now;
+                        expiresAt = new Date(currentExpiry.getTime() + days * 24 * 60 * 60 * 1000);
+                    }
+                }
+                const data = {
+                    geminiApiKey: String(payload.geminiApiKey || '').trim(),
+                    grokApiKey: String(payload.grokApiKey || '').trim(),
+                    packageName: 'Grok Premium',
+                    packageDays: days,
+                    packageStartedAt: startedAt,
+                    packageExpiresAt: expiresAt,
+                    active: payload.active !== false,
+                    updatedAt: serverTimestamp(),
+                    updatedBy: currentUser.email || currentUser.uid
+                };
+                await setDoc(docRef, data, { merge: true });
+                await logAdminAction('set_user_api_key', uid, { packageDays: days, active: data.active });
+                return { ...data, packageStartedAt: startedAt, packageExpiresAt: expiresAt };
+            },
+            async adminDeleteUserApiKeys(uid) {
+                requireAdmin();
+                if (!uid) throw new Error('UID pengguna tidak valid.');
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', uid, 'private', 'apiKeys'));
+                await logAdminAction('delete_user_api_key', uid);
+            },
+            async signOutAccount() {
+                if (!auth) throw new Error('Firebase Auth belum siap.');
+                if (!currentUser || currentUser.isAnonymous) return;
+                await signOut(auth);
+                await signInAnonymously(auth).catch(() => {});
+                if (typeof savedProjects !== 'undefined') savedProjects = [];
+                if (window.persistLocalProjects) window.persistLocalProjects([]);
+                if (window.updateSavedBadgeAndList) window.updateSavedBadgeAndList([]);
             },
             async listAdminUsers() {
                 requireAdmin();
@@ -6637,6 +7339,7 @@ ACTIONS:
                 for (const item of snapshot.docs) {
                     await deleteDoc(item.ref);
                 }
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', uid, 'private', 'apiKeys')).catch(() => {});
                 await deleteDoc(doc(db, 'artifacts', appId, 'users', uid)).catch(() => {});
                 await logAdminAction('delete_user_data', uid);
             },
