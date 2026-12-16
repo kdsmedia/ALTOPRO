@@ -1575,7 +1575,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.1.3';
+            return match ? match[1] : '1.1.4';
         }
 
         const rewardAdWaiters = new Map();
@@ -5841,7 +5841,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
 
         const ALTO_SUGGESTIONS = [
             { label: 'Buat sinopsis film', text: 'Saya ingin membuat sinopsis film baru.' },
-            { label: 'Naskah misteri 3 menit', text: 'Buatkan naskah film misteri 3 menit dengan latar Indonesia.' },
+            { label: 'Cara buat naskah 3 menit', text: 'Jelaskan cara membuat naskah film misteri 3 menit dengan latar Indonesia.' },
             { label: 'Cara render gambar', text: 'Jelaskan langkah render gambar scene di aplikasi ini.' },
             { label: 'Ganti genre', text: 'Ganti genre ke Komedi Hangat.' }
         ];
@@ -5942,7 +5942,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                                     'set_story', 'set_genre', 'set_country', 'set_language', 'set_ratio',
                                     'set_duration', 'set_visual_style', 'set_cinematography',
                                     'set_script_provider', 'set_image_provider', 'set_video_provider',
-                                    'open_api_settings', 'generate_script', 'generate_scene_image',
+                                    'open_api_settings', 'generate_scene_image',
                                     'generate_scene_video', 'open_saved_projects', 'save_project',
                                     'download_script', 'open_scene', 'scroll_to',
                                     'fill_example_story', 'start_film_interview', 'clear_chat'
@@ -6190,12 +6190,13 @@ ATURAN:
                 : '';
             altoChatMessages.push({
                 role: 'assistant',
-                text: `**Sinopsis sudah siap!**\n\n**${title}**\n\n${synopsis}${note}\n\nKlik **JADIKAN SINOPSIS** di bawah untuk memasukkan sinopsis ini ke kolom Ide Cerita / Sinopsis di beranda.`,
+                text: `**Sinopsis sudah siap!**\n\n**${title}**\n\nBaca sinopsis lengkapnya di bawah. Setelah cocok, klik **JADIKAN SINOPSIS** untuk memindahkannya ke kolom Ide Cerita / Sinopsis.${note}`,
                 synopsis,
                 synopsisTitle: title
             });
             saveAltoChat();
-            renderAltoChat();
+            if (!altoChatOpen) toggleAltoChat(true);
+            else renderAltoChat();
         }
 
         async function handleAltoFilmInterviewMessage(text) {
@@ -6291,6 +6292,20 @@ ATURAN:
                 bubble.appendChild(attachmentLine);
             }
             if (message.role === 'assistant' && message.synopsis) {
+                const card = document.createElement('div');
+                card.className = 'alto-synopsis-card mt-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3';
+                const cardLabel = document.createElement('div');
+                cardLabel.className = 'text-[10px] font-extrabold uppercase tracking-wider text-amber-300';
+                cardLabel.textContent = 'Sinopsis dari ALTO';
+                const cardTitle = document.createElement('div');
+                cardTitle.className = 'mt-1 text-sm font-bold text-white break-words';
+                cardTitle.textContent = message.synopsisTitle || 'Sinopsis Film';
+                const cardBody = document.createElement('div');
+                cardBody.className = 'mt-2 text-sm leading-relaxed text-zinc-100 whitespace-pre-wrap break-words';
+                cardBody.textContent = message.synopsis;
+                card.append(cardLabel, cardTitle, cardBody);
+                bubble.appendChild(card);
+
                 const applyButton = document.createElement('button');
                 applyButton.type = 'button';
                 applyButton.className = 'mt-3 w-full px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition';
@@ -6773,11 +6788,12 @@ ATURAN:
 - Jika pengguna menyebut "proyek ini", "naskah ini", atau "scene N", maksudnya proyek yang sedang dikerjakan.
 - Gunakan open_scene untuk membuka scene tertentu, save_project untuk menyimpan proyek, dan download_script untuk mengunduh naskah.
 - Jika pengguna ingin membuat film atau sinopsis baru, gunakan action **start_film_interview**. Jangan langsung menulis sinopsis; aplikasi akan memandu wawancara empat pertanyaan.
+- ALTO tidak pernah menjalankan generator naskah. Generate naskah hanya boleh dilakukan pengguna dengan mengklik tombol **HASILKAN NASKAH** di beranda karena tombol itu memutar iklan rewarded. Jika pengguna meminta naskah dibuat, arahkan mereka mengisi sinopsis lalu mengklik tombol tersebut; jangan menjalankan generate naskah dari chat.
 - Jika pengguna meminta perubahan form atau tindakan, kembalikan action yang sesuai.
 - Gunakan action hanya jika pengguna meminta perubahan/tindakan. Untuk pertanyaan biasa, cukup isi reply.
 - Maksimal 5 action per balasan.
 - Jika permintaan ambigu, tanya dulu. Jika sudah jelas, jalankan.
-- Untuk generate naskah/gambar/video, pastikan prasyaratnya: ide cerita sudah ada untuk naskah; naskah sudah ada untuk gambar/video. Jika memakai generate_script, sertakan set_story atau pastikan story sudah terisi.
+- Untuk generate gambar/video, pastikan naskah sudah ada. Untuk naskah, pengguna harus mengklik tombol **HASILKAN NASKAH** sendiri.
 - Jika pengguna meminta sesuatu yang tidak bisa dilakukan lewat action, jelaskan langkah manualnya.
 - Jangan menampilkan JSON mentah; isi reply dengan jawaban yang enak dibaca.
 - Jangan memberikan instruksi berbahaya, melanggar hukum, atau melanggar hak cipta.
@@ -6795,7 +6811,6 @@ ACTIONS:
 - set_image_provider (value: gemini/grok)
 - set_video_provider (value: gemini/grok)
 - open_api_settings
-- generate_script
 - generate_scene_image (value: nomor scene)
 - generate_scene_video (value: nomor scene)
 - open_saved_projects
@@ -7032,15 +7047,6 @@ ACTIONS:
                 case 'open_api_settings': {
                     toggleApiKeyModal(true);
                     return '✅ Pengaturan mesin dibuka.';
-                }
-                case 'generate_script': {
-                    const story = (document.getElementById('storyInput')?.value || '').trim();
-                    if (!story) return '⚠️ Ide cerita masih kosong. Isi ide cerita dulu.';
-                    const generateBtn = document.getElementById('generateBtn');
-                    if (generateBtn?.disabled) return '⚠️ Generator naskah sedang berjalan.';
-                    if (typeof generateMovieScenes !== 'function') return '⚠️ Generator naskah tidak tersedia.';
-                    generateMovieScenes(false);
-                    return '✅ Generator naskah dijalankan. Tutup chat untuk melihat progres.';
                 }
                 case 'generate_scene_image': {
                     const sceneNumber = parseInt(actionValue, 10);
