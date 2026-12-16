@@ -4,6 +4,13 @@
 
 Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan jenis film, alur cerita, jumlah dan nama pemeran, serta detail alur, lalu menyusun sinopsis. Sinopsis tampil sebagai kartu bacaan di chat; tombol **JADIKAN SINOPSIS** baru mengisi kolom Ide Cerita / Sinopsis setelah pengguna membacanya. ALTO tidak menjalankan generator naskah; naskah hanya dibuat lewat tombol **HASILKAN NASKAH** agar rewarded ad tetap diputar. Generate naskah dan chat ALTO tetap memakai API key Gemini default meskipun paket API key pengguna sudah habis; Admin kini dapat mengganti key default tersebut dari **Admin Panel → Pengaturan AI**. Rilis ini juga memperbaiki alur izin notifikasi dan akses ke halaman pengaturan notifikasi, serta merapikan profil pengguna menjadi tiga blok tanpa input API key manual.
 
+## Promo Paket
+
+- Popup promo tampil setiap aplikasi dibuka.
+- Banner sinematik, tiga pilihan paket (7/15/30 hari), label **Paling Populer** pada paket 30 hari, tombol **AMBIL PROMO**, dan tombol **Tutup**.
+- **AMBIL PROMO** membuka WhatsApp Admin dengan detail paket, harga, dan ID order.
+- Seluruh teks antarmuka tidak menyebut nama penyedia atau model AI internal; pengguna hanya melihat istilah **mesin AI ALTOPRO**.
+
 ## Profil & Navigasi
 
 - Tombol **Profil** selalu terlihat di header dan membuka modal profil pengguna.

@@ -38,6 +38,13 @@
             0% { background-position: 200% 0; }
             100% { background-position: -200% 0; }
         }
+        @keyframes promoCardIn {
+            from { opacity: 0; transform: translateY(18px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .promo-card {
+            animation: promoCardIn .3s ease-out both;
+        }
         .alto-progress-bar {
             background-size: 200% 100%;
             animation: altoShimmer 1.4s linear infinite;
@@ -50,6 +57,7 @@
         @media (prefers-reduced-motion: reduce) {
             .alto-progress-bar,
             .alto-skeleton,
+            .promo-card,
             .animate-spin {
                 animation: none !important;
             }
@@ -277,7 +285,7 @@
                             <input id="castPhotoInput" type="file" accept="image/*" multiple class="hidden" onchange="handleCastPhotoFiles(event)">
                         </div>
                         <div id="castPhotoList" class="space-y-2"></div>
-                        <p class="text-[11px] text-zinc-500 leading-relaxed">Foto referensi dikirim ke model Gemini image yang mendukung input gambar. Kemiripan tetap bergantung pada model, izin API, dan kuota.</p>
+                        <p class="text-[11px] text-zinc-500 leading-relaxed">Foto referensi dikirim ke model AI gambar yang mendukung input gambar. Kemiripan tetap bergantung pada model, izin API, dan kuota.</p>
                     </div>
 
                     <!-- Tombol Generate Utama -->
@@ -458,51 +466,51 @@
                         <div>
                             <label for="scriptProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Naskah</label>
                             <select id="scriptProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                                <option value="gemini" selected>Gemini</option>
-                                <option value="grok">Grok</option>
+                                <option value="gemini" selected>ALTO Core</option>
+                                <option value="grok">ALTO Turbo</option>
                             </select>
                         </div>
                         <div>
                             <label for="imageProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Gambar</label>
                             <select id="imageProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                                <option value="auto" selected>Otomatis (Gemini + Grok)</option>
-                                <option value="gemini">Gemini</option>
-                                <option value="grok">Grok</option>
+                                <option value="auto" selected>Otomatis (ALTO Core + ALTO Turbo)</option>
+                                <option value="gemini">ALTO Core</option>
+                                <option value="grok">ALTO Turbo</option>
                             </select>
                         </div>
                         <div>
                             <label for="videoProviderSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Video</label>
                             <select id="videoProviderSelect" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                                <option value="auto" selected>Otomatis (Gemini + Grok)</option>
-                                <option value="gemini">Gemini</option>
-                                <option value="grok">Grok</option>
+                                <option value="auto" selected>Otomatis (ALTO Core + ALTO Turbo)</option>
+                                <option value="gemini">ALTO Core</option>
+                                <option value="grok">ALTO Turbo</option>
                             </select>
                         </div>
                     </div>
-                    <p class="text-[11px] text-zinc-500">API key Gemini dan Grok diatur Admin sesuai paket yang dibeli. Paket yang habis otomatis menonaktifkan API key.</p>
-                    <p class="text-[11px] text-zinc-500">Mode Otomatis untuk Gambar/Video memakai Grok lebih dulu, lalu Gemini bila Grok gagal. Pilih Gemini atau Grok untuk mengunci satu provider.</p>
+                    <p class="text-[11px] text-zinc-500">API key AI diatur Admin sesuai paket yang dibeli. Paket yang habis otomatis menonaktifkan API key.</p>
+                    <p class="text-[11px] text-zinc-500">Mode Otomatis memakai mesin utama lebih dulu, lalu mesin cadangan bila gagal. Pilih satu mesin untuk mengunci hasil.</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="grokModelSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Model Grok Naskah</label>
+                        <label for="grokModelSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Model Naskah</label>
                         <select id="grokModelSelect" onchange="handleGrokModelChange()" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                            <option value="grok-4.7" selected>grok-4.7</option>
-                            <option value="grok-4.6">grok-4.6</option>
-                            <option value="grok-4.5">grok-4.5</option>
+                            <option value="grok-4.7" selected>ALTO Script 4.7</option>
+                            <option value="grok-4.6">ALTO Script 4.6</option>
+                            <option value="grok-4.5">ALTO Script 4.5</option>
                         </select>
                     </div>
                     <div>
-                        <label for="veoModelSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Model Video Gemini</label>
+                        <label for="veoModelSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Model Video</label>
                         <select id="veoModelSelect" onchange="handleVeoModelChange()" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
-                            <option value="gemini-omni-1.2-flash" selected>Gemini Omni Flash 1.2</option>
-                            <option value="gemini-omni-1.1-flash">Gemini Omni Flash 1.1</option>
+                            <option value="gemini-omni-1.2-flash" selected>ALTO Video Omni 1.2</option>
+                            <option value="gemini-omni-1.1-flash">ALTO Video Omni 1.1</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <label for="grokImageQualitySelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kualitas Gambar Grok</label>
+                    <label for="grokImageQualitySelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kualitas Gambar</label>
                     <select id="grokImageQualitySelect" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-100 p-2.5 outline-none">
                         <option value="standard">Standar — 1K Low ($0.04/gambar)</option>
                         <option value="balanced">Seimbang — 1K Medium ($0.06/gambar)</option>
@@ -600,9 +608,9 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <h4 class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Daftar Harga Paket</h4>
-                            <p class="text-[11px] text-zinc-500 mt-0.5">Grok Premium untuk gambar dan video. Naskah dan chat ALTO tetap memakai key default.</p>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">ALTOPRO Premium untuk gambar dan video. Naskah dan chat ALTO tetap memakai key default.</p>
                         </div>
-                        <span class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300">GROK PREMIUM</span>
+                        <span class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300">ALTOPRO PREMIUM</span>
                     </div>
                     <div id="profilePackageList" class="space-y-2"></div>
                     <select id="apiKeyPackageSelect" class="hidden" onchange="updateApiKeyPackageInfo('apiKey')">
@@ -652,6 +660,103 @@
         </div>
     </div>
 
+    <!-- Popup Promo Paket -->
+    <div id="promoPopup" class="fixed inset-0 z-[120] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4" style="position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;" role="dialog" aria-modal="true" aria-labelledby="promoTitle" onclick="if(event.target===this) closePromoPopup()">
+        <div class="promo-card w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-zinc-950 border border-amber-500/30 shadow-2xl shadow-amber-500/20 relative">
+            <button type="button" onclick="closePromoPopup()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-zinc-300 hover:text-white border border-white/10 flex items-center justify-center transition" aria-label="Tutup promo">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <div class="relative h-44 overflow-hidden bg-zinc-900">
+                <svg viewBox="0 0 480 220" class="w-full h-full" role="img" aria-label="Ilustrasi promo sinematik ALTOPRO">
+                    <defs>
+                        <linearGradient id="promoBg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#18181b"></stop>
+                            <stop offset="0.55" stop-color="#3b2508"></stop>
+                            <stop offset="1" stop-color="#09090b"></stop>
+                        </linearGradient>
+                        <radialGradient id="promoGlow" cx="0.75" cy="0.2" r="0.8">
+                            <stop offset="0" stop-color="#f59e0b" stop-opacity="0.65"></stop>
+                            <stop offset="1" stop-color="#f59e0b" stop-opacity="0"></stop>
+                        </radialGradient>
+                        <linearGradient id="promoGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#fde68a"></stop>
+                            <stop offset="0.5" stop-color="#f59e0b"></stop>
+                            <stop offset="1" stop-color="#c2410c"></stop>
+                        </linearGradient>
+                        <linearGradient id="promoLens" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#fef3c7"></stop>
+                            <stop offset="0.35" stop-color="#f59e0b"></stop>
+                            <stop offset="1" stop-color="#7c2d12"></stop>
+                        </linearGradient>
+                    </defs>
+                    <rect width="480" height="220" fill="url(#promoBg)"></rect>
+                    <rect width="480" height="220" fill="url(#promoGlow)"></rect>
+                    <g opacity="0.18" stroke="#fbbf24" fill="none">
+                        <path d="M-20 190 L160 10"></path>
+                        <path d="M10 210 L190 30"></path>
+                        <path d="M300 220 L480 40"></path>
+                    </g>
+                    <g transform="translate(48 46)">
+                        <rect x="0" y="18" width="132" height="92" rx="14" fill="#0c0a09" stroke="url(#promoGold)" stroke-width="2"></rect>
+                        <rect x="20" y="0" width="54" height="22" rx="7" fill="#27272a" stroke="#f59e0b" stroke-opacity="0.6"></rect>
+                        <circle cx="66" cy="64" r="36" fill="#111111" stroke="url(#promoGold)" stroke-width="3"></circle>
+                        <circle cx="66" cy="64" r="24" fill="url(#promoLens)" opacity="0.9"></circle>
+                        <circle cx="58" cy="56" r="7" fill="#fff7ed" opacity="0.65"></circle>
+                        <circle cx="122" cy="36" r="5" fill="#f59e0b"></circle>
+                    </g>
+                    <g transform="translate(208 40)">
+                        <text x="0" y="0" fill="#fbbf24" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="4">ALTOPRO PREMIUM</text>
+                        <text x="0" y="34" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800">CINEMATIC</text>
+                        <text x="0" y="63" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800">AI STUDIO</text>
+                        <text x="0" y="88" fill="#d4d4d8" font-family="Inter, Arial, sans-serif" font-size="11">Ide. Naskah. Visual. Film.</text>
+                    </g>
+                    <g fill="#fbbf24">
+                        <circle cx="420" cy="42" r="3"></circle>
+                        <circle cx="448" cy="82" r="2"></circle>
+                        <circle cx="392" cy="112" r="2"></circle>
+                        <path d="M428 128l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" opacity="0.9"></path>
+                    </g>
+                </svg>
+                <div class="absolute left-4 top-4 px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow-lg">Promo Spesial</div>
+            </div>
+
+            <div class="p-5 pt-4 space-y-4">
+                <div class="text-center">
+                    <p class="text-[10px] font-black uppercase tracking-[0.25em] text-amber-400">ALTOPRO Premium</p>
+                    <h2 id="promoTitle" class="mt-1 text-2xl font-black text-white leading-tight">Ubah Ide Menjadi Film Sinematik</h2>
+                    <p class="mt-2 text-xs text-zinc-400 leading-relaxed">Buka akses penuh untuk membuat gambar dan video AI berkualitas sinema. Pilih paket favoritmu, lalu ambil promo melalui WhatsApp.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2" role="group" aria-label="Pilih paket promo">
+                    <button type="button" data-promo-days="7" onclick="selectPromoPackage(7)" aria-pressed="false" class="promo-plan rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-amber-500/50 p-2.5 text-center transition">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">7 Hari</span>
+                        <span class="mt-1 block text-sm font-black text-white">Rp 126.000</span>
+                    </button>
+                    <button type="button" data-promo-days="15" onclick="selectPromoPackage(15)" aria-pressed="false" class="promo-plan rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-amber-500/50 p-2.5 text-center transition">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400">15 Hari</span>
+                        <span class="mt-1 block text-sm font-black text-white">Rp 270.000</span>
+                    </button>
+                    <button type="button" data-promo-days="30" onclick="selectPromoPackage(30)" aria-pressed="true" class="promo-plan rounded-xl border border-amber-400 bg-amber-500/15 hover:border-amber-300 p-2.5 text-center transition relative">
+                        <span class="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[8px] font-black uppercase tracking-wider whitespace-nowrap">Paling Populer</span>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-300">30 Hari</span>
+                        <span class="mt-1 block text-sm font-black text-white">Rp 540.000</span>
+                    </button>
+                </div>
+
+                <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3">
+                    <p class="text-[11px] text-amber-100 leading-relaxed"><strong class="text-amber-300">Yang kamu dapat:</strong> akses penuh gambar &amp; video AI, pembaruan fitur, dan bantuan Admin.</p>
+                </div>
+
+                <p id="promoSelectedLabel" class="text-center text-xs font-bold text-amber-300">30 Hari — Rp 540.000</p>
+
+                <button type="button" onclick="claimPromo()" class="w-full px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-zinc-950 text-sm font-black uppercase tracking-wider shadow-lg shadow-amber-500/25 transition">AMBIL PROMO</button>
+                <button type="button" onclick="closePromoPopup()" class="w-full px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-bold border border-zinc-800 transition">Tutup</button>
+                <p class="text-center text-[10px] text-zinc-600">Promo terbatas. Aktivasi paket dilakukan Admin setelah konfirmasi.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Proyek Tersimpan -->
     <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="w-full max-w-2xl rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
@@ -697,10 +802,10 @@
         <div id="altoChatMessages" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-zinc-900" aria-live="polite"></div>
         <div id="altoChatSuggestions" class="px-3 pb-2 flex flex-wrap gap-2"></div>
         <div class="shrink-0 px-3 pb-2">
-            <button type="button" onclick="toggleAltoPackageMenu()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-bold transition" title="Daftar harga paket Grok Premium" aria-label="Daftar harga paket Grok Premium">
+            <button type="button" onclick="toggleAltoPackageMenu()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-bold transition" title="Daftar harga paket ALTOPRO Premium" aria-label="Daftar harga paket ALTOPRO Premium">
                 <span class="flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    Daftar Harga Grok Premium
+                    Daftar Harga ALTOPRO Premium
                 </span>
                 <span id="altoPackageChevron" class="text-[10px]">▼</span>
             </button>
@@ -858,9 +963,9 @@
                         </div>
                         <div id="adminDefaultKeyStatus" class="p-3.5 rounded-xl bg-zinc-950/70 border border-zinc-800 text-xs text-zinc-300"></div>
                         <div>
-                            <label for="adminDefaultGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key Default</label>
-                            <input id="adminDefaultGeminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
-                            <p class="text-[11px] text-zinc-500 mt-1.5">Dipakai untuk generate naskah Gemini dan chat ALTO. Key gambar/video tetap diatur per pengguna di tab Pengguna.</p>
+                            <label for="adminDefaultGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kunci AI Default (Naskah &amp; Chat)</label>
+                            <input id="adminDefaultGeminiKeyInput" type="password" placeholder="Masukkan kunci..." autocomplete="off" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                            <p class="text-[11px] text-zinc-500 mt-1.5">Dipakai untuk generate naskah dan chat ALTO. Key gambar/video tetap diatur per pengguna di tab Pengguna.</p>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <button type="button" onclick="adminDeleteDefaultGeminiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-800 transition">Hapus Key Default</button>
@@ -903,12 +1008,12 @@
             <div class="p-5 space-y-4 overflow-y-auto">
                 <div id="adminApiKeyStatus" class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-300"></div>
                 <div>
-                    <label for="adminGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key <span class="text-zinc-500">(opsional)</span></label>
-                    <input id="adminGeminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                    <label for="adminGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kunci AI Naskah &amp; Chat <span class="text-zinc-500">(opsional)</span></label>
+                    <input id="adminGeminiKeyInput" type="password" placeholder="Masukkan kunci..." autocomplete="off" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
                 </div>
                 <div>
-                    <label for="adminGrokKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Grok (xAI) API Key <span class="text-zinc-500">(opsional)</span></label>
-                    <input id="adminGrokKeyInput" type="password" placeholder="xai-..." autocomplete="off" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-purple-500 text-sm text-zinc-100 p-3 outline-none transition">
+                    <label for="adminGrokKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kunci AI Gambar &amp; Video <span class="text-zinc-500">(opsional)</span></label>
+                    <input id="adminGrokKeyInput" type="password" placeholder="Masukkan kunci..." autocomplete="off" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-purple-500 text-sm text-zinc-100 p-3 outline-none transition">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -1395,13 +1500,13 @@
             if (!userApiKeyData) {
                 card.className = 'p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25';
                 card.innerHTML = '<p class="text-xs font-bold text-amber-300">Belum ada paket API key</p>'
-                    + '<p class="text-[11px] text-zinc-400 mt-1">Beli paket API key melalui Admin ALTOPRO untuk gambar/video. Generate naskah dan chat ALTO tetap bisa dipakai dengan API key Gemini default.</p>'
+                    + '<p class="text-[11px] text-zinc-400 mt-1">Beli paket API key melalui Admin ALTOPRO untuk gambar/video. Generate naskah dan chat ALTO tetap bisa dipakai dengan kunci AI default.</p>'
                     + '<button type="button" onclick="orderApiKeyPackage(\'apiKey\')" class="mt-2 w-full px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-extrabold transition">Beli Paket API Key</button>';
                 return;
             }
             const active = apiKeyDataIsActive(userApiKeyData);
             const expired = !active && userApiKeyData.active !== false;
-            const packageName = userApiKeyData.packageName || 'Grok Premium';
+            const packageName = displayPackageName(userApiKeyData.packageName);
             const started = adminDateValue(userApiKeyData.packageStartedAt);
             const expires = adminDateValue(userApiKeyData.packageExpiresAt);
             card.className = active
@@ -1601,12 +1706,12 @@
                     <ul class="list-disc pl-5 space-y-1.5">
                         <li>API key diberikan oleh Admin sesuai paket yang dibeli, disimpan di akun Firebase Anda, dan hanya dipakai untuk memanggil layanan AI terkait. API key tidak ditampilkan penuh di aplikasi.</li>
                         <li>Proyek dan riwayat chat disimpan secara lokal di perangkat. Jika Anda login dengan Google, proyek dapat disinkronkan ke Firebase.</li>
-                        <li>Prompt, lampiran, dan hasil generasi dikirim ke penyedia AI yang dipilih, yaitu Google Gemini dan/atau xAI Grok.</li>
+                        <li>Prompt, lampiran, dan hasil generasi dikirim ke penyedia layanan AI pihak ketiga yang bekerja sama dengan ALTOPRO.</li>
                         <li>Aplikasi menampilkan iklan melalui Google AdMob. AdMob dapat memproses ID perangkat, data penggunaan, dan data diagnostik untuk menayangkan serta mengukur iklan.</li>
                         <li>Aplikasi tidak menjual data pribadi dan tidak meminta data pembayaran di dalam aplikasi.</li>
                     </ul>
                     <p><strong class="text-white">Izin perangkat.</strong> Akses file atau foto hanya dipakai saat Anda melampirkan atau mengunduh berkas.</p>
-                    <p><strong class="text-white">Pihak ketiga.</strong> Layanan yang dapat terlibat: Google Gemini, xAI Grok, Firebase, Google AdMob, dan Google Play. Penggunaan layanan tersebut mengikuti kebijakan masing-masing penyedia.</p>
+                    <p><strong class="text-white">Pihak ketiga.</strong> Layanan yang dapat terlibat: penyedia layanan AI, Firebase, Google AdMob, dan Google Play. Penggunaan layanan tersebut mengikuti kebijakan masing-masing penyedia.</p>
                     <p><strong class="text-white">Kontak.</strong> Pertanyaan tentang privasi dapat disampaikan melalui tombol <strong>Kontak Admin via WhatsApp</strong> di pengaturan.</p>
                     <button type="button" onclick="confirmDeleteAccount()" class="w-full px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
                         Hapus Akun & Data
@@ -1620,7 +1725,7 @@
                 html: `
                     <p><strong class="text-white">Konten AI.</strong> Naskah, gambar, video, dan saran yang dihasilkan AI dapat tidak akurat, tidak lengkap, atau tidak sesuai harapan. Periksa kembali sebelum digunakan.</p>
                     <p><strong class="text-white">Tanggung jawab pengguna.</strong> Anda bertanggung jawab atas konten yang dimasukkan dan digunakan, termasuk kepatuhan terhadap hak cipta, merek, privasi, dan hukum yang berlaku.</p>
-                    <p><strong class="text-white">Layanan pihak ketiga.</strong> Ketersediaan dan kualitas hasil bergantung pada Google Gemini, xAI Grok, dan layanan pendukung lainnya. ALTOPRO tidak menjamin layanan tersebut selalu tersedia.</p>
+                    <p><strong class="text-white">Layanan pihak ketiga.</strong> Ketersediaan dan kualitas hasil bergantung pada penyedia layanan AI dan layanan pendukung lainnya. ALTOPRO tidak menjamin layanan tersebut selalu tersedia.</p>
                     <p><strong class="text-white">Tanpa jaminan.</strong> Aplikasi disediakan apa adanya. ALTOPRO tidak menjamin hasil tertentu, keuntungan komersial, atau kelayakan konten untuk tujuan tertentu.</p>
                     <button type="button" onclick="reportAiContent()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition">
                         Laporkan Konten AI
@@ -1812,15 +1917,15 @@
             }
 
             const missingScript = [];
-            if (scriptProvider === 'gemini' && !getScriptApiKey()) missingScript.push('Naskah Gemini');
-            if (scriptProvider === 'grok' && !getActiveGrokKey()) missingScript.push('Naskah Grok');
+            if (scriptProvider === 'gemini' && !getScriptApiKey()) missingScript.push('Naskah');
+            if (scriptProvider === 'grok' && !getActiveGrokKey()) missingScript.push('Naskah');
             const missingMedia = [];
             if (imageProvider === 'auto' && !getActiveApiKey() && !getActiveGrokKey()) missingMedia.push('Gambar');
             if (videoProvider === 'auto' && !getActiveApiKey() && !getActiveGrokKey()) missingMedia.push('Video');
-            if (imageProvider === 'gemini' && !getActiveApiKey()) missingMedia.push('Gambar Gemini');
-            if (imageProvider === 'grok' && !getActiveGrokKey()) missingMedia.push('Gambar Grok');
-            if (videoProvider === 'gemini' && !getActiveApiKey()) missingMedia.push('Video Gemini');
-            if (videoProvider === 'grok' && !getActiveGrokKey()) missingMedia.push('Video Grok');
+            if (imageProvider === 'gemini' && !getActiveApiKey()) missingMedia.push('Gambar');
+            if (imageProvider === 'grok' && !getActiveGrokKey()) missingMedia.push('Gambar');
+            if (videoProvider === 'gemini' && !getActiveApiKey()) missingMedia.push('Video');
+            if (videoProvider === 'grok' && !getActiveGrokKey()) missingMedia.push('Video');
             const missing = [...missingScript, ...missingMedia];
             if (missing.length) {
                 showToast(`Pengaturan disimpan. API key untuk ${missing.join(', ')} belum tersedia di paket Anda.`, 'warning');
@@ -1832,6 +1937,12 @@
         // =========================================================================
         // 3. UTILITAS UI & FILTER KEAMANAN AI
         // =========================================================================
+        function stripProviderNames(value) {
+            return String(value == null ? '' : value)
+                .replace(/\b(google\s+)?gemini\b/gi, 'mesin AI')
+                .replace(/\b(xai\s+)?grok\b/gi, 'mesin AI');
+        }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
@@ -1843,7 +1954,7 @@
             };
             const el = document.createElement('div');
             el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 break-words ${colors[type] || colors.info}`;
-            el.textContent = message;
+            el.textContent = stripProviderNames(message);
             container.appendChild(el);
             setTimeout(() => {
                 el.style.opacity = '0';
@@ -1869,7 +1980,7 @@
         function getRenderErrorMessage(error) {
             return isMissingApiKeyError(error)
                 ? 'API KEY DIKELOLA ADMIN'
-                : String(error?.message || error || 'Terjadi kesalahan.');
+                : stripProviderNames(error?.message || error || 'Terjadi kesalahan.');
         }
 
         function sanitizeForAISafety(text) {
@@ -2087,7 +2198,7 @@
                     added++;
                     renderCastPhotoList();
                 } catch (err) {
-                    showToast(`Foto ${file.name} dilewati: ${err.message}`, 'warning');
+                    showToast(`Foto ${file.name} dilewati: ${stripProviderNames(err.message)}`, 'warning');
                 }
             }
             event.target.value = '';
@@ -2124,7 +2235,7 @@
         }
 
         // =========================================================================
-        // 6. PEMANGGILAN API GEMINI & GROK (TEXT, IMAGE & VIDEO GENERATION)
+        // 6. PEMANGGILAN MESIN AI (TEKS, GAMBAR & VIDEO)
         // =========================================================================
         async function fetchWithRetry(url, options, maxRetries = 4) {
             let delay = 1800;
@@ -2196,7 +2307,7 @@
 
             const key = getScriptApiKey();
             if (!key) {
-                throw new Error('Pengaturan naskah Gemini belum lengkap.');
+                throw new Error('Pengaturan naskah belum lengkap.');
             }
             const isBiblePrompt = /Buat Master Production Bible untuk film berikut/i.test(promptText);
             const modelFallbacks = isBiblePrompt
@@ -2266,12 +2377,12 @@
                     clearTimeout(timeoutId);
                 }
             }
-            throw new Error(failures.join('\n\n') || 'Semua model Gemini gagal memproses permintaan.');
+            throw new Error(failures.join('\n\n') || 'Semua model naskah gagal memproses permintaan.');
         }
 
         async function callGrokStructuredJSON(promptText, schemaObj, options = {}) {
             const grokKey = getActiveGrokKey();
-            if (!grokKey) throw new Error('Pengaturan naskah Grok belum lengkap.');
+            if (!grokKey) throw new Error('Pengaturan naskah belum lengkap.');
             const url = 'https://api.x.ai/v1/chat/completions';
             const models = [selectedGrokModel || 'grok-4.7', 'grok-4.7', 'grok-4.6', 'grok-4.5', 'grok-4.3']
                 .filter((model, index, list) => model && list.indexOf(model) === index);
@@ -2302,7 +2413,7 @@
                     });
                     const data = await res.json();
                     const rawText = data?.choices?.[0]?.message?.content;
-                    if (!rawText) throw new Error(`Respon Grok ${model} kosong.`);
+                    if (!rawText) throw new Error('Respon mesin naskah kosong.');
                     const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
                     const parsed = JSON.parse(cleaned);
                     assertExpectedScenes(parsed, options);
@@ -2314,11 +2425,11 @@
                         throw new Error(failures.join('\n\n'));
                     }
                     if (index < models.length - 1) {
-                        console.warn(`[CinePrompt] ${model} gagal, mencoba model Grok cadangan berikutnya.`, message);
+                        console.warn(`[CinePrompt] ${model} gagal, mencoba model naskah cadangan berikutnya.`, message);
                     }
                 }
             }
-            throw new Error(failures.join('\n\n') || 'Semua model Grok gagal memproses permintaan.');
+            throw new Error(failures.join('\n\n') || 'Semua model naskah gagal memproses permintaan.');
         }
 
         async function callGeminiImageModel(parts, aspectRatio = '16:9') {
@@ -2335,7 +2446,7 @@
 
             if (effectiveImageProvider === 'grok') {
                 if (!grokKey) {
-                    throw new Error('Pengaturan gambar Grok belum lengkap.');
+                    throw new Error('Pengaturan gambar belum lengkap.');
                 }
                 const referenceParts = refs.slice(0, 5);
                 const referenceLabels = referenceParts.map((part, index) =>
@@ -2389,7 +2500,7 @@
                         const fallbackBody = { ...body };
                         delete fallbackBody.quality;
                         delete fallbackBody.resolution;
-                        console.warn('[CinePrompt] Grok menolak quality/resolution; mencoba tanpa parameter tersebut.');
+                        console.warn('[CinePrompt] Mesin gambar menolak quality/resolution; mencoba tanpa parameter tersebut.');
                         res = await sendImageRequest(fallbackBody);
                     } else {
                         throw error;
@@ -2401,7 +2512,7 @@
                 if (b64) return { mimeType: first?.mime_type || 'image/png', base64: b64 };
                 if (first?.url) {
                     const imageResponse = await fetch(first.url);
-                    if (!imageResponse.ok) throw new Error(`Gagal mengambil gambar Grok (${imageResponse.status}).`);
+                    if (!imageResponse.ok) throw new Error(`Gagal mengambil gambar (${imageResponse.status}).`);
                     const blob = await imageResponse.blob();
                     const dataUrl = await new Promise((resolve, reject) => {
                         const reader = new FileReader();
@@ -2411,11 +2522,11 @@
                     });
                     return { mimeType: blob.type || 'image/png', base64: dataUrl.split(',')[1] || '' };
                 }
-                throw new Error(data?.error?.message || 'Grok tidak mengirim gambar.');
+                throw new Error(data?.error?.message || 'Mesin gambar tidak mengirim gambar.');
             }
 
             if (!geminiKey) {
-                throw new Error('Pengaturan gambar Gemini belum lengkap.');
+                throw new Error('Pengaturan gambar belum lengkap.');
             }
 
             const continuityNote = refs.length
@@ -2718,7 +2829,7 @@
                 if ((status === 400 || status === 422) && videoBody.generate_audio) {
                     const fallbackBody = { ...videoBody };
                     delete fallbackBody.generate_audio;
-                    console.warn('[CinePrompt] Grok menolak generate_audio; mencoba tanpa parameter tersebut.');
+                    console.warn('[CinePrompt] Mesin video menolak generate_audio; mencoba tanpa parameter tersebut.');
                     startRes = await sendVideoRequest(fallbackBody);
                 } else {
                     throw error;
@@ -2727,7 +2838,7 @@
             const startJson = await startRes.json();
             const requestId = startJson?.request_id || startJson?.id;
             if (!requestId) {
-                throw new Error(startJson?.error?.message || 'Endpoint video Grok tidak mengembalikan request_id.');
+                throw new Error(startJson?.error?.message || 'Endpoint video tidak mengembalikan request_id.');
             }
             let videoUrl = '';
             for (let attempt = 0; attempt < 120; attempt++) {
@@ -2741,7 +2852,7 @@
                 const status = String(pollJson?.status || pollJson?.data?.status || '').toLowerCase();
                 const videoPayload = pollJson?.video || pollJson?.data?.video || null;
                 if (videoPayload?.respect_moderation === false || pollJson?.respect_moderation === false) {
-                    throw new Error('Video Grok ditolak oleh moderasi. Ubah aksi atau prompt scene lalu coba lagi.');
+                    throw new Error('Video ditolak oleh moderasi. Ubah aksi atau prompt scene lalu coba lagi.');
                 }
                 const progressValue = Number(pollJson?.progress ?? pollJson?.data?.progress);
                 if (Number.isFinite(progressValue) && typeof options.onProgress === 'function') {
@@ -2759,15 +2870,15 @@
                     const pollError = errorObj?.message
                         || errorObj?.code
                         || (typeof errorObj === 'string' ? errorObj : '')
-                        || `Grok gagal membuat video (${status}).`;
+                        || `Gagal membuat video (${status}).`;
                     throw new Error(String(pollError));
                 }
             }
             if (!videoUrl) {
-                throw new Error('Waktu tunggu video Grok habis (10 menit). Coba lagi nanti.');
+                throw new Error('Waktu tunggu video habis (10 menit). Coba lagi nanti.');
             }
             const dl = await fetch(videoUrl);
-            if (!dl.ok) throw new Error(`Gagal mengunduh video Grok (${dl.status}).`);
+            if (!dl.ok) throw new Error(`Gagal mengunduh video (${dl.status}).`);
             const blob = await dl.blob();
             return URL.createObjectURL(blob);
         }
@@ -3006,14 +3117,14 @@
                         let candidateUrl = '';
                         if (attempt.provider === 'grok') {
                             const grokKey = getActiveGrokKey();
-                            if (!grokKey) throw new Error('Pengaturan video Grok belum lengkap.');
+                            if (!grokKey) throw new Error('Pengaturan video belum lengkap.');
                             candidateUrl = await generateGrokVideoBlob(scene, grokKey, {
                                 simplified: attempt.simplified,
                                 onProgress: reportVideoProgress
                             });
                         } else {
                             const geminiKey = getActiveApiKey();
-                            if (!geminiKey) throw new Error('Pengaturan video Gemini belum lengkap.');
+                            if (!geminiKey) throw new Error('Pengaturan video belum lengkap.');
                             candidateUrl = await generateGeminiVideoBlob(scene, geminiKey, { simplified: attempt.simplified });
                         }
                         if (vidBox) {
@@ -3051,11 +3162,11 @@
                 const missingKey = isMissingApiKeyError(err);
                 backgroundMessage = missingKey
                     ? `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: API key belum diaktifkan Admin.`
-                    : `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${err.message || 'kesalahan tidak diketahui'}`;
+                    : `Video Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${stripProviderNames(err.message) || 'kesalahan tidak diketahui'}`;
                 if (vidBox) {
                     const retryAction = missingKey ? 'showApiKeyAdminHelp()' : `generateSceneVideo(${sceneNumber})`;
                     vidBox.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400">${missingKey ? 'API KEY DIKELOLA ADMIN' : `Gagal render video: ${escapeHtmlText(err.message)}`}</p>
+                        <p class="text-xs text-rose-400">${missingKey ? 'API KEY DIKELOLA ADMIN' : `Gagal render video: ${escapeHtmlText(stripProviderNames(err.message))}`}</p>
                         <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Hubungi Admin' : 'Coba Lagi'}</button>
                     </div>`;
                 }
@@ -4568,7 +4679,7 @@ INSTRUKSI TIAP SCENE:
                     showToast(`Berhasil membuat "${currentGeneratedData.title}" (${blueprint.episodesCount} Episode, ${allScenes.length} Scene)!`, 'success');
                 }
             } catch (err) {
-                backgroundMessage = err.message || 'Terjadi kesalahan saat membuat naskah film.';
+                backgroundMessage = stripProviderNames(err.message) || 'Terjadi kesalahan saat membuat naskah film.';
                 hideProgress();
                 showToast(backgroundMessage, 'error');
             } finally {
@@ -4792,7 +4903,7 @@ INSTRUKSI TIAP SCENE:
 
                                 <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5">
                                     <div class="flex items-start justify-between gap-2">
-                                        <span class="min-w-0 text-[11px] font-bold uppercase tracking-wider text-zinc-400 break-words">Prompt Video AI (Siap Copy ke Gemini Omni / Grok)</span>
+                                        <span class="min-w-0 text-[11px] font-bold uppercase tracking-wider text-zinc-400 break-words">Prompt Video AI (Siap Copy)</span>
                                         <button type="button" onclick="copySceneBlock(${sc.sceneNumber})" class="shrink-0 px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-[11px] font-semibold transition">
                                             Salin Scene ${numStr}
                                         </button>
@@ -4879,9 +4990,9 @@ Safety Rule: 100% family-friendly PG general audience, no weapons, no violence, 
                 backgroundSuccess = true;
                 backgroundMessage = 'Thumbnail film selesai dibuat.';
             } catch (err) {
-                backgroundMessage = isMissingApiKeyError(err) ? 'Thumbnail gagal: API key belum diaktifkan Admin.' : `Thumbnail gagal: ${err.message || 'kesalahan tidak diketahui'}`;
+                backgroundMessage = isMissingApiKeyError(err) ? 'Thumbnail gagal: API key belum diaktifkan Admin.' : `Thumbnail gagal: ${stripProviderNames(err.message) || 'kesalahan tidak diketahui'}`;
                 if (box) {
-                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'API KEY DIKELOLA ADMIN' : `Gagal membuat thumbnail: ${escapeHtmlText(err.message)}`}</p>`;
+                    box.innerHTML = `<p class="text-xs text-rose-400 p-4 text-center whitespace-pre-line">${isMissingApiKeyError(err) ? 'API KEY DIKELOLA ADMIN' : `Gagal membuat thumbnail: ${escapeHtmlText(stripProviderNames(err.message))}`}</p>`;
                 }
             } finally {
                 finishBackgroundTask(backgroundSuccess, backgroundMessage);
@@ -5042,12 +5153,12 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             } catch (err) {
                 backgroundMessage = isMissingApiKeyError(err)
                     ? `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: API key belum diaktifkan Admin.`
-                    : `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${err.message || 'kesalahan tidak diketahui'}`;
+                    : `Gambar Scene ${String(sceneNumber).padStart(3, '0')} gagal: ${stripProviderNames(err.message) || 'kesalahan tidak diketahui'}`;
                 if (box) {
                     const missingKey = isMissingApiKeyError(err);
                     const retryAction = missingKey ? 'showApiKeyAdminHelp()' : `enqueueSceneImage(${sceneNumber})`;
                     box.innerHTML = `<div class="p-4 text-center space-y-2">
-                        <p class="text-xs text-rose-400 whitespace-pre-line">${missingKey ? 'API KEY DIKELOLA ADMIN' : `Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${escapeHtmlText(err.message)}`}</p>
+                        <p class="text-xs text-rose-400 whitespace-pre-line">${missingKey ? 'API KEY DIKELOLA ADMIN' : `Gagal merender Scene ${String(sceneNumber).padStart(3, '0')}: ${escapeHtmlText(stripProviderNames(err.message))}`}</p>
                         <button type="button" onclick="${retryAction}" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-200">${missingKey ? 'Hubungi Admin' : 'Coba Lagi'}</button>
                     </div>`;
                 }
@@ -5205,7 +5316,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                     showToast(`Proyek "${copyItem.title}" tersimpan permanen di browser ini. Login Google untuk sinkronisasi cloud.`, 'success');
                 }
             } catch (err) {
-                showToast(err.message || 'Gagal menyimpan proyek.', 'error');
+                showToast(stripProviderNames(err.message) || 'Gagal menyimpan proyek.', 'error');
             }
         }
 
@@ -5534,7 +5645,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 ? 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200'
                 : 'p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/25 text-xs text-rose-200';
             packageEl.innerHTML = active
-                ? `Paket <strong>${escapeHtmlText(userApiKeyData.packageName || 'Grok Premium')}</strong> aktif.<br>Sisa waktu: <strong>${escapeHtmlText(formatApiKeyRemaining(userApiKeyData.packageExpiresAt))}</strong>${expires ? `<br>Aktif sampai ${escapeHtmlText(formatAdminDate(expires))}` : ''}`
+                ? `Paket <strong>${escapeHtmlText(displayPackageName(userApiKeyData.packageName))}</strong> aktif.<br>Sisa waktu: <strong>${escapeHtmlText(formatApiKeyRemaining(userApiKeyData.packageExpiresAt))}</strong>${expires ? `<br>Aktif sampai ${escapeHtmlText(formatAdminDate(expires))}` : ''}`
                 : `Paket API key tidak aktif${expires ? ` sejak ${escapeHtmlText(formatAdminDate(expires))}` : ''}. Perpanjang paket melalui Admin ALTOPRO.`;
         }
 
@@ -5692,7 +5803,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 if (previewEl) previewEl.textContent = maskApiKey(remoteKey);
                 statusEl.className = 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200';
                 statusEl.innerHTML = `<p class="font-bold">API key cloud aktif</p>
-                    <p class="mt-1">Dipakai untuk generate naskah Gemini dan chat ALTO.</p>
+                    <p class="mt-1">Dipakai untuk generate naskah dan chat ALTO.</p>
                     ${updatedAt ? `<p class="mt-1 text-[11px] text-emerald-300/80">Diperbarui ${escapeHtmlText(updatedAt)}${adminState.defaultScriptKeyUpdatedBy ? ` oleh ${escapeHtmlText(adminState.defaultScriptKeyUpdatedBy)}` : ''}</p>` : ''}`;
             } else if (fallbackKey) {
                 if (sourceEl) sourceEl.textContent = 'Build';
@@ -5705,10 +5816,10 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 if (previewEl) previewEl.textContent = '—';
                 statusEl.className = 'p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/25 text-xs text-rose-200';
                 statusEl.innerHTML = `<p class="font-bold">Belum ada API key default</p>
-                    <p class="mt-1">Generate naskah Gemini dan chat ALTO akan gagal sampai key diisi.</p>`;
+                    <p class="mt-1">Generate naskah dan chat ALTO akan gagal sampai key diisi.</p>`;
             }
             const input = document.getElementById('adminDefaultGeminiKeyInput');
-            if (input) input.placeholder = remoteKey ? `Ganti key (${maskApiKey(remoteKey)})` : 'AIza...';
+            if (input) input.placeholder = remoteKey ? `Ganti key (${maskApiKey(remoteKey)})` : 'Masukkan kunci...';
         }
 
         async function adminSaveDefaultGeminiKey() {
@@ -5717,7 +5828,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             const input = document.getElementById('adminDefaultGeminiKeyInput');
             const key = String(input?.value || '').trim();
             if (key.length < 20) {
-                showToast('API key Gemini terlalu pendek.', 'warning');
+                showToast('Kunci AI terlalu pendek.', 'warning');
                 return;
             }
             if (!bridge || typeof bridge.setDefaultGeminiKey !== 'function') {
@@ -5730,7 +5841,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                     ? result
                     : { geminiApiKey: key, updatedAt: new Date(), updatedByEmail: currentAuthUser?.email || '' });
                 if (input) input.value = '';
-                showToast('API key default Gemini disimpan.', 'success');
+                showToast('Kunci AI default disimpan.', 'success');
             } catch (err) {
                 showToast(err?.message || 'Gagal menyimpan API key default.', 'error');
             }
@@ -5738,7 +5849,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
 
         async function adminDeleteDefaultGeminiKey() {
             if (!isCurrentUserAdmin()) return;
-            if (!confirm('Hapus API key default Gemini? Generate naskah dan chat ALTO akan memakai key bawaan build bila tersedia.')) return;
+            if (!confirm('Hapus kunci AI default? Generate naskah dan chat ALTO akan memakai kunci bawaan build bila tersedia.')) return;
             const bridge = window.cloudStorageBridge;
             if (!bridge || typeof bridge.deleteDefaultGeminiKey !== 'function') {
                 showToast('Firebase belum siap untuk menghapus API key default.', 'error');
@@ -5747,7 +5858,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             try {
                 await bridge.deleteDefaultGeminiKey();
                 applyDefaultScriptKeyData(null);
-                showToast('API key default Gemini dihapus.', 'success');
+                showToast('Kunci AI default dihapus.', 'success');
             } catch (err) {
                 showToast(err?.message || 'Gagal menghapus API key default.', 'error');
             }
@@ -6022,7 +6133,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             const active = Boolean(document.getElementById('adminActiveCheckbox')?.checked);
             const extend = Boolean(document.getElementById('adminExtendCheckbox')?.checked);
             if (!geminiApiKey && !grokApiKey) {
-                showToast('Isi minimal satu API key (Gemini atau Grok).', 'warning');
+                showToast('Isi minimal satu kunci AI.', 'warning');
                 return;
             }
             const bridge = window.cloudStorageBridge;
@@ -6101,8 +6212,8 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 admin_login: 'Login admin',
                 set_user_api_key: 'Atur API key pengguna',
                 delete_user_api_key: 'Hapus API key pengguna',
-                set_default_script_api_key: 'Atur API key default Gemini',
-                delete_default_script_api_key: 'Hapus API key default Gemini'
+                set_default_script_api_key: 'Atur kunci AI default',
+                delete_default_script_api_key: 'Hapus kunci AI default'
             };
             el.innerHTML = logs.map(log => `
                 <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
@@ -6237,13 +6348,19 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
         ];
 
         const API_KEY_PACKAGES = [
-            { days: 7, price: 126000, description: 'Akses penuh Grok Premium.' },
-            { days: 15, price: 270000, description: 'Akses penuh Grok Premium.' },
-            { days: 30, price: 540000, description: 'Akses penuh Grok Premium.' }
+            { days: 7, price: 126000, description: 'Akses penuh gambar & video AI.' },
+            { days: 15, price: 270000, description: 'Akses penuh gambar & video AI.' },
+            { days: 30, price: 540000, description: 'Akses penuh gambar & video AI.' }
         ];
 
         function formatRupiah(value) {
             return 'Rp ' + Number(value).toLocaleString('id-ID');
+        }
+
+        function displayPackageName(value) {
+            const name = String(value || '').trim();
+            if (!name || /gemini|grok/i.test(name)) return 'ALTOPRO Premium';
+            return name;
         }
 
         function getApiKeyPackage(scope) {
@@ -6271,11 +6388,11 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             const time = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear()
                 + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
             return [
-                'Halo ALTO, saya ingin membeli paket Grok Premium.',
+                'Halo ALTO, saya ingin mengambil promo paket ALTOPRO Premium.',
                 '',
                 'Detail Order:',
                 '• Paket: ' + pkg.days + ' Hari',
-                '• Layanan: Grok Premium (The X Subscription)',
+                '• Layanan: ALTOPRO Premium',
                 '• Harga: ' + formatRupiah(pkg.price),
                 '• ID Order: ' + orderId,
                 '• Aplikasi: CinePrompt AI',
@@ -6291,8 +6408,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             return `https://wa.me/${ALTO_ORDER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
         }
 
-        function orderApiKeyPackage(scope) {
-            const pkg = getApiKeyPackage(scope);
+        function openApiKeyOrder(pkg) {
             const message = buildApiKeyOrderMessage(pkg);
             const url = buildAltoOrderWhatsAppUrl(message);
             showToast('Membuka WhatsApp dengan detail order...', 'success');
@@ -6301,6 +6417,59 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 return;
             }
             window.location.href = url;
+        }
+
+        function orderApiKeyPackage(scope) {
+            openApiKeyOrder(getApiKeyPackage(scope));
+        }
+
+        let promoSelectedDays = 30;
+        let promoOpen = false;
+
+        function promoPackage(days = promoSelectedDays) {
+            return API_KEY_PACKAGES.find(pkg => pkg.days === Number(days)) || API_KEY_PACKAGES[API_KEY_PACKAGES.length - 1];
+        }
+
+        function selectPromoPackage(days) {
+            promoSelectedDays = promoPackage(days).days;
+            document.querySelectorAll('[data-promo-days]').forEach(btn => {
+                const selected = Number(btn.dataset.promoDays) === promoSelectedDays;
+                btn.classList.toggle('border-amber-400', selected);
+                btn.classList.toggle('bg-amber-500/15', selected);
+                btn.classList.toggle('border-zinc-800', !selected);
+                btn.classList.toggle('bg-zinc-900/70', !selected);
+                btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+            const label = document.getElementById('promoSelectedLabel');
+            if (label) {
+                const pkg = promoPackage();
+                label.textContent = `${pkg.days} Hari — ${formatRupiah(pkg.price)}`;
+            }
+        }
+
+        function openPromoPopup() {
+            const popup = document.getElementById('promoPopup');
+            if (!popup) return;
+            selectPromoPackage(promoSelectedDays);
+            popup.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            promoOpen = true;
+            const selected = popup.querySelector(`[data-promo-days="${promoSelectedDays}"]`);
+            if (selected) selected.focus({ preventScroll: true });
+        }
+
+        function closePromoPopup() {
+            const popup = document.getElementById('promoPopup');
+            if (!popup) return;
+            popup.style.display = 'none';
+            document.body.style.overflow = '';
+            promoOpen = false;
+        }
+
+        function claimPromo() {
+            const pkg = promoPackage();
+            closePromoPopup();
+            openApiKeyOrder(pkg);
         }
 
         function toggleAltoPackageMenu() {
@@ -6818,7 +6987,7 @@ ATURAN:
                 status.textContent = 'ALTO sedang mengetik...';
                 statusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
             } else if (!getChatApiKey()) {
-                status.textContent = 'Key Gemini belum tersedia';
+                status.textContent = 'Kunci AI belum tersedia';
                 statusDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
             } else {
                 status.textContent = 'Asisten CinePrompt • Online';
@@ -6981,7 +7150,7 @@ ATURAN:
                     }
                     altoAttachments.push(attachment);
                 } catch (err) {
-                    showToast(err.message || 'Gagal membaca file.', 'error');
+                    showToast(stripProviderNames(err.message) || 'Gagal membaca file.', 'error');
                 }
             }
             renderAltoAttachments();
@@ -7031,7 +7200,7 @@ ATURAN:
             [defaultScriptApiKey, getActiveApiKey(), getActiveGrokKey()].forEach(key => {
                 if (key) text = text.split(key).join('[key]');
             });
-            return text;
+            return stripProviderNames(text);
         }
 
         function altoOptionList(id) {
@@ -7125,7 +7294,7 @@ ATURAN:
                 lines.push(`Thumbnail resmi: ${currentThumbnailDataUrl ? 'sudah ada' : 'belum ada'}.`);
             }
 
-            lines.push(`Mesin: naskah=${scriptProvider}; gambar=${imageProvider}; video=${videoProvider}. Key naskah=${getScriptApiKey() ? 'siap' : 'belum'}; key Gemini media=${getActiveApiKey() ? 'siap' : 'belum'}; key Grok=${getActiveGrokKey() ? 'siap' : 'belum'}.`);
+            lines.push(`Mesin: naskah=${scriptProvider}; gambar=${imageProvider}; video=${videoProvider}. Key naskah=${getScriptApiKey() ? 'siap' : 'belum'}; kunci media=${getActiveApiKey() ? 'siap' : 'belum'}; kunci cadangan=${getActiveGrokKey() ? 'siap' : 'belum'}.`);
             return lines.join('\n');
         }
 
@@ -7171,6 +7340,7 @@ ${projectContext}
 ATURAN:
 - Jawab dalam Bahasa Indonesia yang ramah, ringkas, dan praktis. Ikuti bahasa pengguna bila berbeda.
 - Jangan pernah menampilkan, mengulang, atau membocorkan kunci akses.
+- Jangan pernah menyebut nama penyedia atau model AI internal. Sebut hanya "mesin AI ALTOPRO".
 - Jangan mengarang fitur atau nilai yang tidak ada. Gunakan hanya nilai valid di atas.
 - Gunakan bagian "PROYEK YANG SEDANG DIKERJAKAN" sebagai sumber kebenaran tentang proyek yang sedang dibuka. Jawab pertanyaan tentang judul, sinopsis, karakter, lokasi, episode, scene, dan status render berdasarkan data itu.
 - Jangan mengarang detail proyek yang tidak ada. Jika detail scene tidak tercantum karena konteks dipotong, katakan detail itu tidak tersedia di chat dan minta pengguna membuka scene tersebut.
@@ -7411,7 +7581,7 @@ ACTIONS:
                         return '⚠️ Pengaturan mesin AI dan API key dikelola Admin ALTOPRO.';
                     }
                     const provider = actionValue.toLowerCase();
-                    if (!['gemini', 'grok'].includes(provider)) return '⚠️ Provider tidak valid.';
+                    if (!['gemini', 'grok'].includes(provider)) return '⚠️ Mesin tidak valid.';
                     const mapping = {
                         set_script_provider: ['scriptProvider', 'scriptProviderSelect', 'Naskah'],
                         set_image_provider: ['imageProvider', 'imageProviderSelect', 'Gambar'],
@@ -7573,8 +7743,16 @@ ACTIONS:
             }
 
             document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && promoOpen) {
+                    closePromoPopup();
+                    return;
+                }
                 if (event.key === 'Escape' && altoChatOpen) toggleAltoChat(false);
             });
+
+            setTimeout(() => {
+                if (!promoOpen) openPromoPopup();
+            }, 700);
         }
 
         function restorePreferences() {
@@ -8035,7 +8213,7 @@ ACTIONS:
                 const data = {
                     geminiApiKey: String(payload.geminiApiKey || '').trim(),
                     grokApiKey: String(payload.grokApiKey || '').trim(),
-                    packageName: 'Grok Premium',
+                    packageName: 'ALTOPRO Premium',
                     packageDays: days,
                     packageStartedAt: startedAt,
                     packageExpiresAt: expiresAt,
@@ -8131,7 +8309,7 @@ ACTIONS:
                         }
                     }
                 } catch (err) {
-                    if (window.showToast) window.showToast(err.message || 'Login Google dibatalkan atau gagal.', 'error');
+                    if (window.showToast) window.showToast(stripProviderNames(err.message) || 'Login Google dibatalkan atau gagal.', 'error');
                 }
             },
             async saveProjectToCloud(projectObj) {
@@ -8178,7 +8356,7 @@ ACTIONS:
                     window.showToast(`Berhasil login sebagai ${result.user.displayName || result.user.email}!`, 'success');
                 }
             } catch (err) {
-                if (window.showToast) window.showToast(err.message || 'Login Google gagal.', 'error');
+                if (window.showToast) window.showToast(stripProviderNames(err.message) || 'Login Google gagal.', 'error');
             }
         };
 
