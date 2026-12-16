@@ -11,6 +11,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -849,6 +851,32 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isNetworkAvailable() {
             return MainActivity.this.isNetworkAvailable();
+        }
+
+        @JavascriptInterface
+        public void playNotificationSound() {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    final ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 55);
+                    tone.startTone(ToneGenerator.TONE_PROP_BEEP, 130);
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        try {
+                            tone.startTone(ToneGenerator.TONE_PROP_BEEP, 130);
+                        } catch (RuntimeException ignored) {
+                        }
+                    }, 190);
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                        try {
+                            tone.release();
+                        } catch (RuntimeException ignored) {
+                        }
+                    }, 800);
+                } catch (RuntimeException ignored) {
+                }
+            });
         }
 
         @JavascriptInterface

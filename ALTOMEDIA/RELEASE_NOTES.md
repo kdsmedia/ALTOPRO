@@ -11,6 +11,13 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 - **AMBIL PROMO** membuka WhatsApp Admin dengan detail paket, harga, dan ID order.
 - Seluruh teks antarmuka tidak menyebut nama penyedia atau model AI internal; pengguna hanya melihat istilah **mesin AI ALTOPRO**.
 
+## Notifikasi Pembelian
+
+- Notifikasi pembelian dan klaim promo muncul otomatis setiap 3 menit di blok bawah header.
+- Tersedia 50 akun contoh unik dengan paket 7, 15, atau 30 hari agar tampilan lebih natural.
+- Teks notifikasi memakai format **Telah membeli paket** atau **Telah KLAIM PROMO**.
+- Setiap notifikasi diiringi bunyi bip-bip dan dapat ditutup manual.
+
 ## Profil & Navigasi
 
 - Tombol **Profil** selalu terlihat di header dan membuka modal profil pengguna.

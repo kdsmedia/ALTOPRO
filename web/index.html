@@ -45,6 +45,28 @@
         .promo-card {
             animation: promoCardIn .3s ease-out both;
         }
+        @keyframes fakeNotificationIn {
+            from { opacity: 0; transform: translateY(-120%) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fakeNotificationOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(-110%) scale(.98); }
+        }
+        @keyframes fakeNotificationProgress {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+        .fake-notification {
+            animation: fakeNotificationIn .45s cubic-bezier(.2, .8, .2, 1) both;
+        }
+        .fake-notification.is-leaving {
+            animation: fakeNotificationOut .35s ease-in both;
+        }
+        .fake-notification-progress {
+            transform-origin: left center;
+            animation: fakeNotificationProgress 5.2s linear forwards;
+        }
         .alto-progress-bar {
             background-size: 200% 100%;
             animation: altoShimmer 1.4s linear infinite;
@@ -58,6 +80,8 @@
             .alto-progress-bar,
             .alto-skeleton,
             .promo-card,
+            .fake-notification,
+            .fake-notification-progress,
             .animate-spin {
                 animation: none !important;
             }
@@ -104,6 +128,11 @@
             </div>
         </div>
     </header>
+
+    <!-- Notifikasi pembelian -->
+    <div id="fakeNotificationStack" class="fixed left-0 right-0 top-12 sm:top-14 z-30 px-3 sm:px-6 lg:px-8 pointer-events-none" aria-live="polite" aria-atomic="false">
+        <div id="fakeNotificationList" class="max-w-7xl mx-auto flex flex-col items-center gap-2"></div>
+    </div>
 
     <!-- Offline / koneksi -->
     <div id="offlineBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3">
@@ -6474,6 +6503,162 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             openApiKeyOrder(pkg);
         }
 
+        const FAKE_NOTIFICATION_INTERVAL_MS = 180000;
+        const FAKE_NOTIFICATION_USERS = [
+            'rizky.pratama27@gmail.com',
+            'ayu.lestari88@gmail.com',
+            'bagas.saputra12@gmail.com',
+            'citra.dewi95@gmail.com',
+            'dimas.arya21@gmail.com',
+            'eka.putri17@gmail.com',
+            'fajar.nugroho33@gmail.com',
+            'gita.maharani44@gmail.com',
+            'hendra.wijaya55@gmail.com',
+            'indah.permata66@gmail.com',
+            'joko.santoso77@gmail.com',
+            'kartika.sari89@gmail.com',
+            'lukman.hakim90@gmail.com',
+            'mega.wulandari11@gmail.com',
+            'naufal.rizky14@gmail.com',
+            'oscar.mahendra23@gmail.com',
+            'putri.anindya31@gmail.com',
+            'qori.ramadhan42@gmail.com',
+            'rani.anggraini53@gmail.com',
+            'satria.pamungkas64@gmail.com',
+            'tania.putri75@gmail.com',
+            'udin.hermawan86@gmail.com',
+            'vina.octavia97@gmail.com',
+            'wahyu.saputra08@gmail.com',
+            'yulia.rahman19@gmail.com',
+            'zaki.firmansyah20@gmail.com',
+            'aditya.prasetyo30@gmail.com',
+            'bella.kusuma41@gmail.com',
+            'candra.winata52@gmail.com',
+            'dian.puspita63@gmail.com',
+            'erik.kurniawan74@gmail.com',
+            'fitri.handayani85@gmail.com',
+            'galih.permana96@gmail.com',
+            'hasna.azizah07@gmail.com',
+            'irfan.maulana18@gmail.com',
+            'jasmine.amelia29@gmail.com',
+            'kevin.ardiansyah40@gmail.com',
+            'laras.ati51@gmail.com',
+            'miko.saputra62@gmail.com',
+            'nabila.zahra73@gmail.com',
+            'oka.pratama84@gmail.com',
+            'prisca.amelia95@gmail.com',
+            'rafi.akbar06@gmail.com',
+            'sinta.marlina17@gmail.com',
+            'taufik.hidayat28@gmail.com',
+            'ulil.albab39@gmail.com',
+            'vera.melinda50@gmail.com',
+            'yusuf.hamzah61@gmail.com',
+            'zulfa.nabila72@gmail.com',
+            'arif.budiman83@gmail.com'
+        ];
+        const FAKE_NOTIFICATION_PACKAGES = [
+            'ALTOPRO Premium 7 Hari',
+            'ALTOPRO Premium 15 Hari',
+            'ALTOPRO Premium 30 Hari'
+        ];
+
+        let fakeNotificationTimer = null;
+        let fakeNotificationQueue = [];
+        let fakeNotificationLastEmail = '';
+        let fakeNotificationAudioContext = null;
+
+        function nextFakeNotificationUser() {
+            if (!fakeNotificationQueue.length) {
+                fakeNotificationQueue = FAKE_NOTIFICATION_USERS.slice();
+                for (let i = fakeNotificationQueue.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [fakeNotificationQueue[i], fakeNotificationQueue[j]] = [fakeNotificationQueue[j], fakeNotificationQueue[i]];
+                }
+            }
+            let email = fakeNotificationQueue.pop();
+            if (email === fakeNotificationLastEmail && fakeNotificationQueue.length) {
+                fakeNotificationQueue.unshift(email);
+                email = fakeNotificationQueue.pop();
+            }
+            fakeNotificationLastEmail = email;
+            return email;
+        }
+
+        function playFakeNotificationSound() {
+            if (window.AltoNative && typeof window.AltoNative.playNotificationSound === 'function') {
+                try {
+                    window.AltoNative.playNotificationSound();
+                    return;
+                } catch (_) {
+                }
+            }
+            try {
+                const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtor) return;
+                if (!fakeNotificationAudioContext) fakeNotificationAudioContext = new AudioCtor();
+                const ctx = fakeNotificationAudioContext;
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                const start = ctx.currentTime;
+                [0, 0.18].forEach((offset, index) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(index === 0 ? 880 : 1175, start + offset);
+                    gain.gain.setValueAtTime(0.0001, start + offset);
+                    gain.gain.exponentialRampToValueAtTime(0.14, start + offset + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.12);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(start + offset);
+                    osc.stop(start + offset + 0.14);
+                });
+            } catch (_) {
+            }
+        }
+
+        function showFakePurchaseNotification() {
+            if (document.hidden) return;
+            const list = document.getElementById('fakeNotificationList');
+            if (!list) return;
+            const email = nextFakeNotificationUser();
+            const isClaim = Math.random() < 0.3;
+            const pkg = isClaim
+                ? 'ALTOPRO Premium 30 Hari'
+                : FAKE_NOTIFICATION_PACKAGES[Math.floor(Math.random() * FAKE_NOTIFICATION_PACKAGES.length)];
+            const action = isClaim ? 'Telah KLAIM PROMO' : 'Telah membeli paket';
+            const el = document.createElement('div');
+            el.className = 'fake-notification pointer-events-auto relative w-full max-w-md overflow-hidden rounded-2xl border border-emerald-500/35 bg-zinc-950/95 shadow-2xl shadow-black/50 backdrop-blur-xl p-3 pr-10';
+            el.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] sm:text-xs leading-snug text-zinc-300"><span class="font-extrabold text-white break-all">${email}</span> <span class="font-bold text-amber-300">${action}</span> <span class="font-extrabold text-white">${pkg}</span></p>
+                        <p class="mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400">Pembelian terverifikasi • Baru saja</p>
+                    </div>
+                </div>
+                <button type="button" data-notif-close class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition" aria-label="Tutup notifikasi">×</button>
+                <div class="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500/15"><div class="fake-notification-progress h-full bg-gradient-to-r from-emerald-400 to-amber-400"></div></div>
+            `;
+            list.prepend(el);
+            while (list.children.length > 3) list.lastElementChild.remove();
+            playFakeNotificationSound();
+            let dismissed = false;
+            const dismiss = () => {
+                if (dismissed || !el.isConnected) return;
+                dismissed = true;
+                el.classList.add('is-leaving');
+                setTimeout(() => el.remove(), 360);
+            };
+            el.querySelector('[data-notif-close]')?.addEventListener('click', dismiss);
+            setTimeout(dismiss, 5200);
+        }
+
+        function startFakeNotifications() {
+            if (fakeNotificationTimer) return;
+            fakeNotificationTimer = setInterval(showFakePurchaseNotification, FAKE_NOTIFICATION_INTERVAL_MS);
+        }
+
         function toggleAltoPackageMenu() {
             const menu = document.getElementById('altoPackageMenu');
             const chevron = document.getElementById('altoPackageChevron');
@@ -7716,6 +7901,7 @@ ACTIONS:
             window.addEventListener('online', updateOfflineBanner);
             window.addEventListener('offline', updateOfflineBanner);
             setInterval(updateUserApiKeyCountdown, 30000);
+            startFakeNotifications();
             loadAltoChat();
             updateSavedBadgeAndList();
             renderCastPhotoList();
@@ -7897,6 +8083,10 @@ ACTIONS:
         window.autoGrowAltoInput = autoGrowAltoInput;
         window.removeAltoAttachment = removeAltoAttachment;
         window.sendAltoSuggestion = sendAltoSuggestion;
+        window.showFakePurchaseNotification = showFakePurchaseNotification;
+        window.playFakeNotificationSound = playFakeNotificationSound;
+        window.FAKE_NOTIFICATION_USERS = FAKE_NOTIFICATION_USERS;
+        window.FAKE_NOTIFICATION_INTERVAL_MS = FAKE_NOTIFICATION_INTERVAL_MS;
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', initCinePromptApp);
