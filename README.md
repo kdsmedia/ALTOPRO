@@ -74,6 +74,14 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   pengguna diminta memperpanjang paket melalui Admin.
 - Mesin **Naskah**, **Gambar**, dan **Video** memakai konfigurasi default
   aplikasi; pengguna tidak dapat mengubahnya.
+- Tab **Pengaturan AI** di Admin Panel menyimpan **API key Gemini default**
+  untuk generate naskah dan chat ALTO. Key disimpan di Firestore
+  (`artifacts/{appId}/config/defaultApiKeys`) dan hanya dapat ditulis Admin; pengguna yang
+  login membacanya untuk memanggil Gemini.
+- API key default dari Admin Panel menggantikan key bawaan build. Jika key
+  panel dihapus, aplikasi kembali memakai key bawaan build bila tersedia.
+- Key default dapat dibaca pengguna yang login karena dipakai di WebView;
+  gunakan key dengan kuota terbatas, pantau pemakaian, dan rotasi bila perlu.
 - Naskah Gemini memakai `gemini-3.8-flash` (cadangan: `gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) dan key naskah bawaan bila paket tidak menyertakan key Gemini; naskah Grok memakai `grok-4.7`.
 - Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0` dengan kualitas default **Detail** (`2k` + `medium`); Admin dapat memilih **Standar** (`1k` + `low`) atau **Seimbang** (`1k` + `medium`). Prompt gambar mendahulukan subjek sebelum aturan kontinuitas.
 - Video Gemini memakai `gemini-omni-1.2-flash`; video Grok memakai `grok-imagine-video-1.5` dengan mode image-to-video, reference-to-video, audio native, progress persentase dari API, deteksi `respect_moderation`, dan polling maksimal 10 menit.
@@ -93,7 +101,7 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - Input Grok memakai data URI base64 yang didukung dokumentasi, sehingga tidak perlu mengunggah ulang file ke Files API. Audio video memakai `generate_audio: true` agar dialog dan ambience tetap dihasilkan model.
 - Jika API menolak parameter opsional `quality`/`resolution` atau `generate_audio`, aplikasi mencoba ulang tanpa parameter tersebut agar render tidak gagal total. Progress video dari polling ditampilkan di kartu scene, dan respons `respect_moderation: false` langsung menghasilkan pesan moderasi yang jelas.
 - Download gambar/video memakai native bridge: `data:`/`blob:` diubah menjadi byte lalu disimpan ke MediaStore/Downloads lewat background executor, dengan fallback ke folder aplikasi bila MediaStore gagal.
-- API key pengguna dibaca dari Firestore saat login dan tidak ditulis ke localStorage. API key hanya dapat diubah Admin.
+- API key pengguna dan key default Gemini dibaca dari Firestore saat login dan tidak ditulis ke localStorage. API key hanya dapat diubah Admin.
 
 ## Key Naskah Bawaan
 
@@ -105,6 +113,9 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - Key bawaan dipakai untuk **Naskah Gemini** dan **Chat ALTO**, termasuk saat
   paket API key pengguna sudah habis. Gambar dan Video memerlukan paket API key
   yang dikelola Admin.
+- Admin dapat mengganti key bawaan tanpa build ulang lewat **Admin Panel →
+  Pengaturan AI**. Key dari panel disimpan di Firestore dan dipakai lebih dulu;
+  key build menjadi cadangan.
 - Untuk build ulang, buat `apikeys.properties`:
 
   ```properties
@@ -288,6 +299,13 @@ keyPassword=<password aman>
 - Tombol **APIKEY** membuka form API key Gemini/Grok, durasi paket dalam hari,
   opsi aktif untuk gambar & video, dan tombol **SIMPAN**. Setelah disimpan,
   masa aktif pengguna mengikuti durasi tersebut.
+- Tab **Pengaturan AI** menyimpan API key Gemini default untuk generate naskah
+  dan chat ALTO. Status menampilkan key yang aktif dalam bentuk tersamarkan,
+  waktu pembaruan, dan admin yang terakhir mengubah. Tombol **Hapus Key
+  Default** mengembalikan aplikasi ke key bawaan build.
+- Key default disimpan di `artifacts/{appId}/config/defaultApiKeys`; `firestore.rules`
+  mengizinkan pengguna login membaca key tersebut dan hanya Admin yang dapat
+  menulis.
 - Admin dapat menghapus proyek cloud atau seluruh data Firestore pengguna.
   Akun Google pengguna tidak dihapus.
 - Pengecekan email di JavaScript hanya untuk tampilan. Akses data tetap

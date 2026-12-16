@@ -37,6 +37,13 @@ service cloud.firestore {
       allow read: if isAdmin();
     }
 
+    // Key default untuk naskah dan chat ALTO dapat dibaca pengguna yang login,
+    // tetapi hanya admin yang dapat mengubahnya.
+    match /artifacts/{appId}/config/{docId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /artifacts/{appId}/adminLogs/{logId} {
       allow read, create: if isAdmin();
       allow update, delete: if false;

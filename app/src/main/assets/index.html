@@ -787,6 +787,7 @@
                     <button type="button" data-admin-tab="users" onclick="adminSetTab('users')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Pengguna</button>
                     <button type="button" data-admin-tab="projects" onclick="adminSetTab('projects')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Proyek</button>
                     <button type="button" data-admin-tab="logs" onclick="adminSetTab('logs')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Log Admin</button>
+                    <button type="button" data-admin-tab="settings" onclick="adminSetTab('settings')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Pengaturan AI</button>
                 </div>
 
                 <section id="adminOverviewTab" class="space-y-4">
@@ -843,6 +844,29 @@
                         <p class="text-[11px] text-zinc-500">Catatan tindakan admin terbaru</p>
                     </div>
                     <div id="adminLogsList" class="space-y-2"></div>
+                </section>
+
+                <section id="adminSettingsTab" class="hidden space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Pengaturan AI</h3>
+                        <p class="text-[11px] text-zinc-500">API key default untuk generate naskah dan chat ALTO.</p>
+                    </div>
+                    <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] text-zinc-500">Sumber: <strong id="adminDefaultKeySource" class="text-zinc-300">—</strong></span>
+                            <span id="adminDefaultKeyPreview" class="text-[11px] font-mono text-zinc-400">—</span>
+                        </div>
+                        <div id="adminDefaultKeyStatus" class="p-3.5 rounded-xl bg-zinc-950/70 border border-zinc-800 text-xs text-zinc-300"></div>
+                        <div>
+                            <label for="adminDefaultGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Google Gemini API Key Default</label>
+                            <input id="adminDefaultGeminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
+                            <p class="text-[11px] text-zinc-500 mt-1.5">Dipakai untuk generate naskah Gemini dan chat ALTO. Key gambar/video tetap diatur per pengguna di tab Pengguna.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="adminDeleteDefaultGeminiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-800 transition">Hapus Key Default</button>
+                            <button type="button" onclick="adminSaveDefaultGeminiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">SIMPAN KEY DEFAULT</button>
+                        </div>
+                    </div>
                 </section>
             </div>
         </main>
@@ -917,12 +941,13 @@
         // 1. STATE & KONSTANTA PRODUKSI
         // =========================================================================
         const apiKey = "";
-        const defaultScriptApiKey = (() => {
+        const nativeDefaultScriptApiKey = (() => {
             const key = String(window.CINEPROMPT_DEFAULT_SCRIPT_API_KEY || '').trim();
             try { delete window.CINEPROMPT_DEFAULT_SCRIPT_API_KEY; } catch (e) {}
             document.getElementById('cineprompt-native-config')?.remove();
             return key;
         })();
+        let defaultScriptApiKey = nativeDefaultScriptApiKey;
         let userApiKeyData = null;
         let userApiKeyLoading = false;
         let userApiKeyExpiryNotified = false;
@@ -955,6 +980,9 @@
             logs: [],
             apiKeys: [],
             apiKeyTargetUid: '',
+            defaultScriptKey: '',
+            defaultScriptKeyUpdatedAt: null,
+            defaultScriptKeyUpdatedBy: '',
             loadedAt: null,
             loading: false,
             tab: 'overview',
@@ -5568,7 +5596,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
         }
 
         function adminSetTab(tab) {
-            const allowed = ['overview', 'users', 'projects', 'logs'];
+            const allowed = ['overview', 'users', 'projects', 'logs', 'settings'];
             const next = allowed.includes(tab) ? tab : 'overview';
             adminState.tab = next;
             allowed.forEach(name => {
@@ -5586,6 +5614,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             if (next === 'users') renderAdminUsers();
             if (next === 'projects') renderAdminProjects();
             if (next === 'logs') renderAdminLogs();
+            if (next === 'settings') renderAdminSettings();
         }
 
         async function refreshAdminData() {
@@ -5603,18 +5632,22 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             adminState.loading = true;
             adminShowAlert('Memuat data admin...', 'info');
             try {
-                const [users, projects, logs, apiKeys] = await Promise.all([
+                const [users, projects, logs, apiKeys, defaultScriptKey] = await Promise.all([
                     bridge.listAdminUsers(),
                     bridge.listAllProjects(),
                     bridge.listAdminLogs().catch(() => []),
                     typeof bridge.adminListUserApiKeys === 'function'
                         ? bridge.adminListUserApiKeys().catch(() => [])
-                        : []
+                        : [],
+                    typeof bridge.getDefaultGeminiKey === 'function'
+                        ? bridge.getDefaultGeminiKey().catch(() => null)
+                        : null
                 ]);
                 adminState.users = Array.isArray(users) ? users : [];
                 adminState.projects = Array.isArray(projects) ? projects : [];
                 adminState.logs = Array.isArray(logs) ? logs : [];
                 adminState.apiKeys = Array.isArray(apiKeys) ? apiKeys : [];
+                applyDefaultScriptKeyData(defaultScriptKey);
                 adminState.loadedAt = new Date();
                 adminShowAlert('', 'info');
             } catch (err) {
@@ -5623,6 +5656,108 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 adminState.loading = false;
                 renderAdminData();
             }
+        }
+
+        function maskApiKey(key) {
+            const value = String(key || '').trim();
+            if (!value) return '—';
+            return value.length <= 8 ? '••••' : `${value.slice(0, 4)}••••${value.slice(-4)}`;
+        }
+
+        function getDefaultGeminiKey() {
+            return String(defaultScriptApiKey || '').trim();
+        }
+
+        function applyDefaultScriptKeyData(data) {
+            const key = String(data?.geminiApiKey || '').trim();
+            adminState.defaultScriptKey = key;
+            adminState.defaultScriptKeyUpdatedAt = data?.updatedAt || null;
+            adminState.defaultScriptKeyUpdatedBy = data?.updatedByEmail || data?.updatedBy || '';
+            defaultScriptApiKey = key || nativeDefaultScriptApiKey;
+            renderAdminSettings();
+        }
+
+        function renderAdminSettings() {
+            const statusEl = document.getElementById('adminDefaultKeyStatus');
+            const sourceEl = document.getElementById('adminDefaultKeySource');
+            const previewEl = document.getElementById('adminDefaultKeyPreview');
+            if (!statusEl) return;
+            const remoteKey = adminState.defaultScriptKey;
+            const fallbackKey = nativeDefaultScriptApiKey;
+            const updatedAt = adminState.defaultScriptKeyUpdatedAt
+                ? formatAdminDate(adminState.defaultScriptKeyUpdatedAt)
+                : '';
+            if (remoteKey) {
+                if (sourceEl) sourceEl.textContent = 'Cloud';
+                if (previewEl) previewEl.textContent = maskApiKey(remoteKey);
+                statusEl.className = 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200';
+                statusEl.innerHTML = `<p class="font-bold">API key cloud aktif</p>
+                    <p class="mt-1">Dipakai untuk generate naskah Gemini dan chat ALTO.</p>
+                    ${updatedAt ? `<p class="mt-1 text-[11px] text-emerald-300/80">Diperbarui ${escapeHtmlText(updatedAt)}${adminState.defaultScriptKeyUpdatedBy ? ` oleh ${escapeHtmlText(adminState.defaultScriptKeyUpdatedBy)}` : ''}</p>` : ''}`;
+            } else if (fallbackKey) {
+                if (sourceEl) sourceEl.textContent = 'Build';
+                if (previewEl) previewEl.textContent = maskApiKey(fallbackKey);
+                statusEl.className = 'p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 text-xs text-amber-200';
+                statusEl.innerHTML = `<p class="font-bold">Key bawaan build aktif</p>
+                    <p class="mt-1">Belum ada key dari panel. Aplikasi memakai key bawaan build.</p>`;
+            } else {
+                if (sourceEl) sourceEl.textContent = 'Belum diatur';
+                if (previewEl) previewEl.textContent = '—';
+                statusEl.className = 'p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/25 text-xs text-rose-200';
+                statusEl.innerHTML = `<p class="font-bold">Belum ada API key default</p>
+                    <p class="mt-1">Generate naskah Gemini dan chat ALTO akan gagal sampai key diisi.</p>`;
+            }
+            const input = document.getElementById('adminDefaultGeminiKeyInput');
+            if (input) input.placeholder = remoteKey ? `Ganti key (${maskApiKey(remoteKey)})` : 'AIza...';
+        }
+
+        async function adminSaveDefaultGeminiKey() {
+            if (!isCurrentUserAdmin()) return;
+            const bridge = window.cloudStorageBridge;
+            const input = document.getElementById('adminDefaultGeminiKeyInput');
+            const key = String(input?.value || '').trim();
+            if (key.length < 20) {
+                showToast('API key Gemini terlalu pendek.', 'warning');
+                return;
+            }
+            if (!bridge || typeof bridge.setDefaultGeminiKey !== 'function') {
+                showToast('Firebase belum siap untuk menyimpan API key default.', 'error');
+                return;
+            }
+            try {
+                const result = await bridge.setDefaultGeminiKey(key);
+                applyDefaultScriptKeyData(result && typeof result === 'object'
+                    ? result
+                    : { geminiApiKey: key, updatedAt: new Date(), updatedByEmail: currentAuthUser?.email || '' });
+                if (input) input.value = '';
+                showToast('API key default Gemini disimpan.', 'success');
+            } catch (err) {
+                showToast(err?.message || 'Gagal menyimpan API key default.', 'error');
+            }
+        }
+
+        async function adminDeleteDefaultGeminiKey() {
+            if (!isCurrentUserAdmin()) return;
+            if (!confirm('Hapus API key default Gemini? Generate naskah dan chat ALTO akan memakai key bawaan build bila tersedia.')) return;
+            const bridge = window.cloudStorageBridge;
+            if (!bridge || typeof bridge.deleteDefaultGeminiKey !== 'function') {
+                showToast('Firebase belum siap untuk menghapus API key default.', 'error');
+                return;
+            }
+            try {
+                await bridge.deleteDefaultGeminiKey();
+                applyDefaultScriptKeyData(null);
+                showToast('API key default Gemini dihapus.', 'success');
+            } catch (err) {
+                showToast(err?.message || 'Gagal menghapus API key default.', 'error');
+            }
+        }
+
+        async function loadDefaultGeminiKey() {
+            const bridge = window.cloudStorageBridge;
+            if (!bridge || typeof bridge.getDefaultGeminiKey !== 'function') return;
+            const data = await bridge.getDefaultGeminiKey();
+            applyDefaultScriptKeyData(data);
         }
 
         function adminMergedUsers() {
@@ -5965,7 +6100,9 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
                 delete_user_data: 'Hapus data pengguna',
                 admin_login: 'Login admin',
                 set_user_api_key: 'Atur API key pengguna',
-                delete_user_api_key: 'Hapus API key pengguna'
+                delete_user_api_key: 'Hapus API key pengguna',
+                set_default_script_api_key: 'Atur API key default Gemini',
+                delete_default_script_api_key: 'Hapus API key default Gemini'
             };
             el.innerHTML = logs.map(log => `
                 <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
@@ -7559,6 +7696,11 @@ ACTIONS:
         window.toggleAdminApiKeyModal = toggleAdminApiKeyModal;
         window.adminSaveUserApiKey = adminSaveUserApiKey;
         window.adminDeleteUserApiKey = adminDeleteUserApiKey;
+        window.adminSaveDefaultGeminiKey = adminSaveDefaultGeminiKey;
+        window.adminDeleteDefaultGeminiKey = adminDeleteDefaultGeminiKey;
+        window.getDefaultGeminiKey = getDefaultGeminiKey;
+        window.renderAdminSettings = renderAdminSettings;
+        window.loadDefaultGeminiKey = loadDefaultGeminiKey;
         window.adminShowProjectDetail = adminShowProjectDetail;
         window.toggleAdminDetail = toggleAdminDetail;
         window.isAdminEmail = isAdminEmail;
@@ -7766,6 +7908,9 @@ ACTIONS:
                 onAuthStateChanged(auth, (user) => {
                     currentUser = user;
                     updateGoogleButtonUI(user);
+                    if (user && db && typeof window.loadDefaultGeminiKey === 'function') {
+                        window.loadDefaultGeminiKey().catch(err => console.warn('Gagal memuat API key default:', err));
+                    }
                     if (user && db) {
                         setDoc(doc(db, 'artifacts', appId, 'users', user.uid), {
                             uid: user.uid,
@@ -7823,6 +7968,31 @@ ACTIONS:
             },
             isAdmin() {
                 return isAdminAccount(currentUser);
+            },
+            async getDefaultGeminiKey() {
+                if (!currentUser || !db) return null;
+                const snapshot = await getDoc(doc(db, 'artifacts', appId, 'config', 'defaultApiKeys'));
+                return snapshot.exists() ? snapshot.data() : null;
+            },
+            async setDefaultGeminiKey(key) {
+                requireAdmin();
+                const value = String(key || '').trim();
+                if (!value) throw new Error('API key default tidak valid.');
+                const docRef = doc(db, 'artifacts', appId, 'config', 'defaultApiKeys');
+                const updatedAt = new Date();
+                const updatedByEmail = currentUser.email || currentUser.uid;
+                await setDoc(docRef, {
+                    geminiApiKey: value,
+                    updatedAt: serverTimestamp(),
+                    updatedByEmail
+                }, { merge: true });
+                await logAdminAction('set_default_script_api_key', 'global', { configured: true });
+                return { geminiApiKey: value, updatedAt, updatedByEmail };
+            },
+            async deleteDefaultGeminiKey() {
+                requireAdmin();
+                await deleteDoc(doc(db, 'artifacts', appId, 'config', 'defaultApiKeys'));
+                await logAdminAction('delete_default_script_api_key', 'global');
             },
             async getMyApiKeys() {
                 if (!currentUser || !db) return null;
