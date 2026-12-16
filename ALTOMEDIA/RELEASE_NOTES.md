@@ -1,15 +1,17 @@
-# Release Notes — ALTOPRO 1.1.4 (38)
+# Release Notes — ALTOPRO 1.1.5 (39)
 
 ## Ringkasan
 
-Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan jenis film, alur cerita, jumlah dan nama pemeran, serta detail alur, lalu menyusun sinopsis. Sinopsis tampil sebagai kartu bacaan di chat; tombol **JADIKAN SINOPSIS** baru mengisi kolom Ide Cerita / Sinopsis setelah pengguna membacanya. ALTO tidak menjalankan generator naskah; naskah hanya dibuat lewat tombol **HASILKAN NASKAH** agar rewarded ad tetap diputar. Generate naskah dan chat ALTO tetap memakai API key Gemini default meskipun paket API key pengguna sudah habis. Rilis ini juga memperbaiki alur izin notifikasi dan akses ke halaman pengaturan notifikasi.
+Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan jenis film, alur cerita, jumlah dan nama pemeran, serta detail alur, lalu menyusun sinopsis. Sinopsis tampil sebagai kartu bacaan di chat; tombol **JADIKAN SINOPSIS** baru mengisi kolom Ide Cerita / Sinopsis setelah pengguna membacanya. ALTO tidak menjalankan generator naskah; naskah hanya dibuat lewat tombol **HASILKAN NASKAH** agar rewarded ad tetap diputar. Generate naskah dan chat ALTO tetap memakai API key Gemini default meskipun paket API key pengguna sudah habis. Rilis ini juga memperbaiki alur izin notifikasi dan akses ke halaman pengaturan notifikasi, serta merapikan profil pengguna menjadi tiga blok tanpa input API key manual.
 
 ## Profil & Navigasi
 
 - Tombol **Profil** selalu terlihat di header dan membuka modal profil pengguna.
-- Menu ikon gembok API key manual di header dihapus.
-- Status paket dan pilihan mesin dibuka dari **Profil → Lihat Paket & Mesin**.
-- Tombol **Pengaturan Notifikasi** tersedia di modal profil.
+- Modal profil berisi tiga blok: **Data Profil**, **Daftar Harga Paket**, dan **Tentang & Bantuan**.
+- Foto profil di header dan modal mengikuti foto Akun Google. Jika tidak ada foto atau gagal dimuat, tampil inisial nama.
+- Tidak ada input API key manual untuk pengguna. API key hanya diatur Admin dari Admin Panel.
+- Daftar harga paket tampil langsung di profil; pilihan mesin dibuka lewat tombol **Pengaturan Mesin AI**.
+- Tombol **Pengaturan Notifikasi** tersedia di blok Data Profil.
 
 ## Izin & Notifikasi
 
@@ -31,10 +33,11 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 
 ## Paket API Key & Profil
 
-- Input API key manual di halaman utama dihapus untuk pengguna biasa.
-- Admin mengisi API key Gemini/Grok dan durasi paket pada akun pengguna dari Admin Panel.
+- Input API key manual di halaman utama dan profil pengguna sudah dihapus. Pengguna tidak dapat mengisi atau mengganti API key sendiri.
+- Admin mencari pengguna berdasarkan **email atau UID** di tab **Cari Pengguna**. Akun yang ditemukan tampil dengan tombol **APIKEY**.
+- Tombol **APIKEY** membuka form API key Gemini/Grok, durasi paket, dan opsi aktif. Setelah **SIMPAN**, pengguna dapat generate gambar dan video sesuai masa aktif.
 - Hitungan mundur berjalan otomatis; API key berhenti dipakai saat paket kedaluwarsa dan pengguna diminta memperpanjang.
-- Profil pengguna dan admin menampilkan status paket serta tombol **Logout**.
+- Profil pengguna menampilkan data akun, status paket, daftar harga, dan bantuan; tombol **Logout** tetap tersedia.
 - Aturan Firestore baru: pengguna hanya dapat membaca `private/apiKeys`; penulisan hanya admin.
 
 ## Admin Panel
@@ -63,16 +66,17 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 - **Tampilan timeline:** kartu scene menampilkan jendela waktu dialog dan aksi.
 - **Ekspresi per dialog:** `expression` dan `bodyLanguage` tetap wajib dan masuk ke timeline.
 - **Generate latar belakang:** foreground service, progres notifikasi, dan hasil sukses/gagal.
-- **Versi:** 1.1.4 / 38.
+- **Versi:** 1.1.5 / 39.
 
 ## Verifikasi build
 
 - `assembleDebug`, `assembleRelease`, dan `bundleRelease`: sukses.
 - `lintRelease`: 0 error, 7 warning dependency/ikon yang tidak memblokir.
-- APK: `versionCode 38`, `versionName 1.1.4`, targetSdk 36.
+- APK: `versionCode 39`, `versionName 1.1.5`, targetSdk 36.
 - APK signature: v2 valid.
 - AAB: signed dan berisi `base/assets/index.html`.
 - `web/index.html` identik byte-per-byte dengan `app/src/main/assets/index.html`.
+- UI test profil: tiga blok tampil, tiga harga paket terlihat, dan tidak ada input API key pengguna.
 - Puppeteer: tombol Pengaturan Notifikasi memanggil bridge native, label status berubah sesuai izin, dan tidak ada page error.
 
 ## Catatan

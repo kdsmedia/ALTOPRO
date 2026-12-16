@@ -17,8 +17,8 @@ if (apiKeysPropertiesFile.exists()) {
 }
 def defaultScriptApiKey = apiKeysProperties.getProperty('defaultScriptApiKey', System.getenv('DEFAULT_SCRIPT_API_KEY') ?: '')
 def escapedDefaultScriptApiKey = defaultScriptApiKey.replace('\\', '\\\\').replace('"', '\\"')
-def appVersionName = '1.1.4'
-def appVersionCode = 38
+def appVersionName = '1.1.5'
+def appVersionCode = 39
 def releaseBaseName = "ALTOPRO-${appVersionName}-${appVersionCode}"
 
 android {

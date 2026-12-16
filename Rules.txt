@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'appsidhanie@gmail.com';
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /artifacts/{appId}/users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update: if isSelf(uid) || isAdmin();
+      allow delete: if isSelf(uid) || isAdmin();
+
+      match /projects/{projectId} {
+        allow read, write: if isSelf(uid) || isAdmin();
+      }
+
+      // API key dan masa aktif paket hanya dapat ditulis admin.
+      match /private/{docId} {
+        allow read: if isSelf(uid) || isAdmin();
+        allow write: if isAdmin();
+      }
+    }
+
+    match /{path=**}/projects/{projectId} {
+      allow read: if isAdmin();
+    }
+
+    match /{path=**}/private/{docId} {
+      allow read: if isAdmin();
+    }
+
+    match /artifacts/{appId}/adminLogs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

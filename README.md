@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.1.4 / 38 |
+| Version name / code | 1.1.5 / 39 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.4-38-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.5-39-release.apk`.
 
 Nama artefak memakai format `ALTOPRO-<versionName>-<versionCode>-release.apk`
 dan `ALTOPRO-<versionName>-<versionCode>-release.aab`, sehingga nomor build
@@ -61,9 +61,14 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 
 - API key **Gemini** dan **Grok (xAI)** dikelola Admin sesuai paket yang dibeli
   pengguna. Pengguna tidak mengisi API key sendiri di halaman utama.
-- Admin menentukan durasi paket saat mengaktifkan API key. Hitungan mundur
-  berjalan otomatis; saat habis, API key tidak dipakai dan pengguna diminta
-  memperpanjang paket.
+- Admin mencari pengguna lewat **email atau UID** di tab **Cari Pengguna**.
+  Hasil pencarian menampilkan akun dan tombol **APIKEY**.
+- Tombol **APIKEY** membuka form isian API key, durasi paket, dan opsi aktif.
+  Setelah **SIMPAN**, pengguna dapat generate gambar dan video sampai masa
+  aktif berakhir. Durasi dihitung dari waktu simpan, atau ditambahkan ke sisa
+  masa aktif bila opsi perpanjangan dicentang.
+- Hitungan mundur berjalan otomatis; saat habis, API key tidak dipakai dan
+  pengguna diminta memperpanjang paket.
 - Pilih mesin secara terpisah untuk **Naskah**, **Gambar**, dan **Video**: Gemini atau Grok.
 - Naskah Gemini memakai `gemini-3.8-flash` (cadangan: `gemini-3.6-flash`, `gemini-2.5-flash`, `gemini-3.5-flash-lite`) dan key naskah bawaan bila paket tidak menyertakan key Gemini; naskah Grok memakai `grok-4.7`.
 - Gambar Gemini memakai `gemini-3-pro-image` (cadangan: `gemini-3.1-flash-image`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-2.5-flash-image`); gambar Grok memakai `grok-imagine-image-2.0`.
@@ -82,7 +87,7 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - Validasi ketat memeriksa urutan scene, cakupan beat, lokasi, pemeran, waktu, dialog formal, dan aksi/dialog duplikat. Generate berhenti dengan pesan jelas bila hasil AI tidak lolos validasi atau masih memakai fallback.
 - Gambar memakai referensi karakter/lokasi dan `images/edits` Grok; video memakai frame gambar scene sebagai input image-to-video.
 - Download gambar/video memakai native bridge: `data:`/`blob:` diubah menjadi byte lalu disimpan ke MediaStore/Downloads lewat background executor, dengan fallback ke folder aplikasi bila MediaStore gagal.
-- API Key disimpan di memori sesi (tidak ditulis ke localStorage). Isi ulang setelah aplikasi ditutup.
+- API key pengguna dibaca dari Firestore saat login dan tidak ditulis ke localStorage. API key hanya dapat diubah Admin.
 
 ## Key Naskah Bawaan
 
@@ -105,7 +110,7 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 
 ## Tentang & Bantuan
 
-- Bagian **Tentang & Bantuan** berada di dalam modal Pengaturan API Key.
+- Bagian **Tentang & Bantuan** berada di blok ketiga modal Profil pengguna.
 - Berisi **Tentang Aplikasi**, **Kebijakan Privasi**, **Disclaimer**,
   **Beri Rating**, dan **Kontak Admin via WhatsApp**.
 - **Kebijakan Privasi** menyediakan **Hapus Akun & Data** untuk menghapus
@@ -118,8 +123,12 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - Kontak Admin memakai nomor WhatsApp order yang sama; nomor tidak ditampilkan.
 - Versi aplikasi di modal Tentang dibaca dari konfigurasi native.
 - Header memiliki tombol **Profil** yang selalu terlihat dan membuka modal profil
-  pengguna. Menu ikon gembok API key manual di header sudah dihapus; pengaturan
-  mesin dan status paket dibuka dari **Profil → Lihat Paket & Mesin**.
+  pengguna. Profil berisi tiga blok: **Data Profil**, **Daftar Harga Paket**, dan
+  **Tentang & Bantuan**.
+- Foto profil di header dan modal profil mengikuti foto Akun Google yang sedang
+  login. Jika akun tidak punya foto atau gambar gagal dimuat, tampil inisial nama.
+- Pengguna tidak memiliki input API key manual. API key hanya diatur Admin dari
+  Admin Panel; pengguna dapat membuka **Pengaturan Mesin AI** dari blok paket.
 
 ## Chat ALTO
 
@@ -127,7 +136,7 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   atau Escape menutup chat.
 - Panel chat memberi jarak di atas navigation bar Android; kolom input tidak
   terpotong tombol navigasi bawaan HP.
-- Popup Pengaturan API Key diratakan ke atas dan diberi jarak bawah agar tidak
+- Popup Pengaturan Mesin AI diratakan ke atas dan diberi jarak bawah agar tidak
   tertutup navigation bar.
 - Ikon chat melayang bersih: tanpa background/blok dan tanpa teks "AI".
 - Panel chat memakai permukaan lebih terang dengan border amber, berbeda dari
@@ -194,7 +203,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.1.4-38-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.1.5-39-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -219,7 +228,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.4-38-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.5-39-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key bawaan untuk naskah dan chat ALTO kosong. Pengguna tidak mengisi key
@@ -266,6 +275,11 @@ keyPassword=<password aman>
 - Panel menampilkan ringkasan pengguna, proyek, jumlah scene, aktivitas tujuh
   hari terakhir, daftar pengguna, semua proyek cloud, detail scene, dan log
   tindakan admin.
+- Tab **Cari Pengguna** mencari akun berdasarkan email atau UID. Jika akun
+  ditemukan, kartu akun tampil dengan tombol **APIKEY**.
+- Tombol **APIKEY** membuka form API key Gemini/Grok, durasi paket dalam hari,
+  opsi aktif untuk gambar & video, dan tombol **SIMPAN**. Setelah disimpan,
+  masa aktif pengguna mengikuti durasi tersebut.
 - Admin dapat menghapus proyek cloud atau seluruh data Firestore pengguna.
   Akun Google pengguna tidak dihapus.
 - Pengecekan email di JavaScript hanya untuk tampilan. Akses data tetap
@@ -285,7 +299,8 @@ keyPassword=<password aman>
 - Render gambar memakai model Gemini image terbaru (`gemini-3.1-flash-image`,
   dengan fallback `gemini-3-pro-image`, `gemini-3.1-flash-lite-image`, dan
   `gemini-2.5-flash-image`). API key dikelola Admin; pengguna membuka
-  **Profil → Lihat Paket & Mesin** untuk melihat status paket dan memilih mesin.
+  **Profil → Pengaturan Mesin AI** untuk memilih mesin, dan melihat harga paket
+  langsung di blok **Daftar Harga Paket**.
 - Bila memakai Grok, render gambar memakai `grok-imagine-image-2.0`.
 - Generator naskah memakai Gemini `gemini-3.6-flash` (fallback
   `gemini-3.5-flash-lite`) atau Grok `grok-4.7`, sesuai pilihan mesin. Alur

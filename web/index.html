@@ -80,7 +80,10 @@
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <button id="googleAuthBtn" type="button" onclick="openProfileModal()" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center gap-1.5" title="Buka profil pengguna" aria-label="Buka profil pengguna">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <img id="googleAuthAvatar" alt="Foto profil" referrerpolicy="no-referrer" decoding="async" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover shrink-0 hidden">
+                    <span id="googleAuthAvatarFallback" class="inline-flex shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    </span>
                     <span id="googleAuthBtnLabel" class="text-[11px] sm:text-xs font-extrabold whitespace-nowrap">Profil</span>
                 </button>
                 <button id="adminPanelBtn" type="button" onclick="openAdminPanel()" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition items-center justify-center" title="Buka Admin Panel" aria-label="Buka Admin Panel">
@@ -427,17 +430,17 @@
         </div>
     </main>
 
-    <!-- Modal Pengaturan API Key (Gemini & Grok) -->
+    <!-- Modal Pengaturan Mesin AI -->
     <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/75 backdrop-blur-sm p-4 pt-16 pb-24" style="position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;padding-top:64px;padding-bottom:96px;">
         <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px);">
             <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 shrink-0 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-lg font-bold text-white break-words">Pengaturan Mesin & Paket API</h3>
-                        <p class="text-xs text-zinc-400 break-words">Status paket API key dan pilihan mesin untuk naskah, gambar, dan video.</p>
+                        <h3 class="text-lg font-bold text-white break-words">Pengaturan Mesin AI</h3>
+                        <p class="text-xs text-zinc-400 break-words">Pilih mesin untuk naskah, gambar, dan video.</p>
                     </div>
                 </div>
                 <button type="button" onclick="toggleApiKeyModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition">
@@ -447,7 +450,7 @@
 
             <div class="p-5 space-y-4 overflow-y-auto">
                 <div id="userApiKeyStatusCard" class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800"></div>
-                <p class="text-[11px] text-zinc-500 -mt-1">API key dikelola oleh Admin ALTOPRO pada akun pengguna yang sudah membeli paket. Pengguna tidak dapat mengisi atau mengganti API key sendiri.</p>
+                <p class="text-[11px] text-zinc-500 -mt-1">API key diatur oleh Admin ALTOPRO pada akun pengguna yang sudah membeli paket. Pengguna tidak dapat mengisi atau mengganti API key sendiri.</p>
 
                 <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-3">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Pilih Mesin AI</div>
@@ -497,53 +500,6 @@
                         </select>
                     </div>
                 </div>
-
-                <div class="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Daftar Harga Paket API Key Grok</div>
-                            <p class="text-[11px] text-zinc-500 mt-0.5">Pilih durasi untuk melihat harga. Transaksi dilakukan di luar aplikasi melalui WhatsApp ALTO.</p>
-                        </div>
-                        <span class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300">GROK PREMIUM</span>
-                    </div>
-                    <select id="apiKeyPackageSelect" onchange="updateApiKeyPackageInfo('apiKey')" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-2.5 outline-none">
-                        <option value="7">7 Hari — Rp 126.000</option>
-                        <option value="15">15 Hari — Rp 270.000</option>
-                        <option value="30" selected>30 Hari — Rp 540.000</option>
-                    </select>
-                    <div id="apiKeyPackageInfo" class="rounded-lg bg-zinc-900/80 border border-zinc-800 px-3 py-2 text-[11px] text-zinc-400"></div>
-                    <button type="button" onclick="orderApiKeyPackage('apiKey')" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-                        Pesan via WhatsApp
-                    </button>
-                    <p class="text-[10px] text-zinc-500">Pesan otomatis berisi paket, layanan, harga, dan ID order. Aplikasi tidak memproses pembayaran; transaksi dilakukan di luar aplikasi melalui chat WhatsApp ALTO.</p>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Tentang & Bantuan</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" onclick="showAppInfo('about')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
-                            <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Tentang Aplikasi
-                        </button>
-                        <button type="button" onclick="showAppInfo('privacy')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
-                            <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                            Kebijakan Privasi
-                        </button>
-                        <button type="button" onclick="showAppInfo('disclaimer')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
-                            <svg class="w-4 h-4 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
-                            Disclaimer
-                        </button>
-                        <button type="button" onclick="rateApp()" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
-                            <svg class="w-4 h-4 shrink-0 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
-                            Beri Rating
-                        </button>
-                        <button type="button" onclick="contactAdmin()" class="sm:col-span-2 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition text-left">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"></path></svg>
-                            Kontak Admin via WhatsApp
-                        </button>
-                    </div>
-                </div>
             </div>
 
             <div class="p-5 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-950">
@@ -554,7 +510,7 @@
                     <button type="button" onclick="toggleApiKeyModal(false)" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
                         Tutup
                     </button>
-                    <button type="button" onclick="saveUserApiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">
+                    <button type="button" onclick="saveEnginePreferences()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">
                         Simpan Pengaturan
                     </button>
                 </div>
@@ -590,10 +546,13 @@
 
     <!-- Modal Profil Pengguna / Admin -->
     <div id="profileModal" class="fixed inset-0 z-[95] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-4 pt-16 pb-24" style="position:fixed;inset:0;z-index:95;display:none;align-items:flex-start;justify-content:center;padding-top:64px;padding-bottom:96px;">
-        <div class="w-full max-w-md rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden">
+        <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px);">
             <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div id="profileAvatar" class="w-11 h-11 shrink-0 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 font-extrabold">A</div>
+                    <div id="profileAvatar" class="w-11 h-11 shrink-0 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 font-extrabold overflow-hidden">
+                        <img id="profileAvatarImg" alt="Foto profil" referrerpolicy="no-referrer" decoding="async" class="w-full h-full object-cover hidden">
+                        <span id="profileAvatarFallback">A</span>
+                    </div>
                     <div class="min-w-0">
                         <h3 class="text-lg font-bold text-white break-words">Profil Akun</h3>
                         <p id="profileRole" class="text-xs text-amber-300 font-semibold">—</p>
@@ -603,22 +562,81 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <div class="p-5 space-y-3">
-                <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2">
-                    <p id="profileName" class="text-sm font-bold text-white break-words">Belum login</p>
-                    <p id="profileEmail" class="text-xs text-zinc-400 break-all">—</p>
-                    <p id="profileUid" class="text-[10px] text-zinc-600 break-all">—</p>
-                </div>
-                <div id="profilePackageStatus" class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-300"></div>
-                <div class="grid grid-cols-1 gap-2">
-                    <button id="profileLoginBtn" type="button" onclick="handleGoogleAuthAction()" class="w-full px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-extrabold transition">Login dengan Google</button>
-                    <button id="profileManagePackageBtn" type="button" onclick="closeProfileModal(); toggleApiKeyModal(true)" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Lihat Paket & Mesin</button>
-                    <button id="profileNotificationBtn" type="button" onclick="openNotificationSettings()" class="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-zinc-700 transition">Pengaturan Notifikasi</button>
-                    <button id="profileAdminBtn" type="button" onclick="closeProfileModal(); openAdminPanel()" class="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold border border-zinc-700 transition">Buka Admin Panel</button>
-                    <button id="profileLogoutBtn" type="button" onclick="logoutCurrentAccount()" class="w-full px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-extrabold border border-rose-500/30 transition">Logout</button>
-                </div>
-                <p class="text-[11px] text-zinc-500 leading-relaxed">Aktifkan notifikasi agar progres generate latar belakang dan hasilnya terlihat.</p>
+
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <!-- Blok 1: Data Profil -->
+                <section id="profileDataBlock" class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Data Profil</h4>
+                        <span class="px-2 py-0.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[10px] font-bold text-zinc-500">AKUN</span>
+                    </div>
+                    <div class="space-y-1">
+                        <p id="profileName" class="text-sm font-bold text-white break-words">Belum login</p>
+                        <p id="profileEmail" class="text-xs text-zinc-400 break-all">—</p>
+                        <p id="profileUid" class="text-[10px] text-zinc-600 break-all">—</p>
+                    </div>
+                    <div id="profilePackageStatus" class="p-3.5 rounded-xl bg-zinc-950/70 border border-zinc-800 text-xs text-zinc-300"></div>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button id="profileLoginBtn" type="button" onclick="handleGoogleAuthAction()" class="w-full px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-extrabold transition">Login dengan Google</button>
+                        <button id="profileNotificationBtn" type="button" onclick="openNotificationSettings()" class="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-zinc-700 transition">Pengaturan Notifikasi</button>
+                        <button id="profileAdminBtn" type="button" onclick="closeProfileModal(); openAdminPanel()" class="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold border border-zinc-700 transition">Buka Admin Panel</button>
+                        <button id="profileLogoutBtn" type="button" onclick="logoutCurrentAccount()" class="w-full px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-extrabold border border-rose-500/30 transition">Logout</button>
+                    </div>
+                    <p class="text-[11px] text-zinc-500 leading-relaxed">Aktifkan notifikasi agar progres generate latar belakang dan hasilnya terlihat.</p>
+                </section>
+
+                <!-- Blok 2: Daftar Harga Paket -->
+                <section id="profilePackageBlock" class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/25 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Daftar Harga Paket</h4>
+                            <p class="text-[11px] text-zinc-500 mt-0.5">Grok Premium untuk gambar dan video. Naskah dan chat ALTO tetap memakai key default.</p>
+                        </div>
+                        <span class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300">GROK PREMIUM</span>
+                    </div>
+                    <div id="profilePackageList" class="space-y-2"></div>
+                    <select id="apiKeyPackageSelect" class="hidden" onchange="updateApiKeyPackageInfo('apiKey')">
+                        <option value="7">7 Hari — Rp 126.000</option>
+                        <option value="15">15 Hari — Rp 270.000</option>
+                        <option value="30" selected>30 Hari — Rp 540.000</option>
+                    </select>
+                    <div id="apiKeyPackageInfo" class="rounded-lg bg-zinc-950/80 border border-zinc-800 px-3 py-2 text-[11px] text-zinc-400"></div>
+                    <button type="button" onclick="orderApiKeyPackage('apiKey')" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        Pesan via WhatsApp
+                    </button>
+                    <button id="profileEngineBtn" type="button" onclick="closeProfileModal(); toggleApiKeyModal(true)" class="w-full px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-bold border border-zinc-700 transition">Pengaturan Mesin AI</button>
+                    <p class="text-[10px] text-zinc-500">Pesan otomatis berisi paket, layanan, harga, dan ID order. Aplikasi tidak memproses pembayaran; transaksi dilakukan di luar aplikasi melalui chat WhatsApp ALTO.</p>
+                </section>
+
+                <!-- Blok 3: Tentang & Bantuan -->
+                <section id="profileHelpBlock" class="p-4 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Tentang &amp; Bantuan</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="showAppInfo('about')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Tentang Aplikasi
+                        </button>
+                        <button type="button" onclick="showAppInfo('privacy')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            Kebijakan Privasi
+                        </button>
+                        <button type="button" onclick="showAppInfo('disclaimer')" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
+                            Disclaimer
+                        </button>
+                        <button type="button" onclick="rateApp()" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0 text-yellow-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                            Beri Rating
+                        </button>
+                        <button type="button" onclick="contactAdmin()" class="sm:col-span-2 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition text-left">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z"></path></svg>
+                            Kontak Admin via WhatsApp
+                        </button>
+                    </div>
+                </section>
             </div>
+
             <div class="p-4 border-t border-zinc-800 flex justify-end bg-zinc-950">
                 <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">Tutup</button>
             </div>
@@ -785,13 +803,17 @@
                 </section>
 
                 <section id="adminUsersTab" class="hidden space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                         <div>
-                            <h3 class="text-sm font-bold text-white">Pengguna</h3>
-                            <p class="text-[11px] text-zinc-500">Daftar akun yang tercatat di Firestore</p>
+                            <h3 class="text-sm font-bold text-white">Cari Pengguna</h3>
+                            <p class="text-[11px] text-zinc-500">Cari berdasarkan email atau UID, lalu atur API key dan durasi paket.</p>
                         </div>
-                        <input id="adminUserSearch" type="search" oninput="renderAdminUsers()" placeholder="Cari email atau UID..." class="w-full sm:w-72 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-500 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2.5 outline-none transition">
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <input id="adminUserSearch" type="search" oninput="renderAdminUsers()" onkeydown="if(event.key==='Enter'){event.preventDefault();adminSearchUser();}" placeholder="Email atau UID pengguna..." class="w-full sm:w-72 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-500 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2.5 outline-none transition">
+                            <button type="button" onclick="adminSearchUser()" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Cari</button>
+                        </div>
                     </div>
+                    <p id="adminUserSearchMeta" class="text-[11px] text-zinc-500"></p>
                     <div id="adminUsersList" class="space-y-2"></div>
                 </section>
 
@@ -838,7 +860,7 @@
         <div class="w-full max-w-lg rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px);">
             <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <h3 class="text-lg font-bold text-white break-words">Kelola API Key Pengguna</h3>
+                    <h3 class="text-lg font-bold text-white break-words">APIKEY Pengguna</h3>
                     <p id="adminApiKeySubtitle" class="text-xs text-zinc-400 break-words">—</p>
                 </div>
                 <button type="button" onclick="toggleAdminApiKeyModal(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition" aria-label="Tutup">
@@ -861,17 +883,17 @@
                         <input id="adminPackageDaysInput" type="number" min="1" max="365" step="1" value="30" class="w-full rounded-xl bg-zinc-900 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
                     </div>
                     <div class="space-y-2 pt-6">
-                        <label class="flex items-center gap-2 text-xs text-zinc-300"><input id="adminActiveCheckbox" type="checkbox" checked class="accent-amber-500"> Aktifkan API key</label>
-                        <label class="flex items-center gap-2 text-xs text-zinc-300"><input id="adminExtendCheckbox" type="checkbox" checked class="accent-amber-500"> Perpanjang dari masa aktif saat ini</label>
+                        <label class="flex items-center gap-2 text-xs text-zinc-300"><input id="adminActiveCheckbox" type="checkbox" checked class="accent-amber-500"> Aktifkan untuk gambar &amp; video</label>
+                        <label class="flex items-center gap-2 text-xs text-zinc-300"><input id="adminExtendCheckbox" type="checkbox" class="accent-amber-500"> Tambah durasi dari masa aktif saat ini</label>
                     </div>
                 </div>
-                <p class="text-[11px] text-zinc-500">Hitungan mundur dimulai saat API key diaktifkan. Jika durasi habis, API key otomatis tidak dipakai dan pengguna diminta memperpanjang paket.</p>
+                <p class="text-[11px] text-zinc-500">Setelah disimpan dan diaktifkan, pengguna dapat generate gambar dan video sampai masa aktif berakhir. Jika durasi habis, API key otomatis tidak dipakai.</p>
             </div>
             <div class="p-4 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-950">
                 <button type="button" onclick="adminDeleteUserApiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-800 transition">Hapus Key</button>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="toggleAdminApiKeyModal(false)" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">Batal</button>
-                    <button type="button" onclick="adminSaveUserApiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Simpan API Key</button>
+                    <button type="button" onclick="adminSaveUserApiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">SIMPAN</button>
                 </div>
             </div>
         </div>
@@ -892,8 +914,6 @@
             document.getElementById('cineprompt-native-config')?.remove();
             return key;
         })();
-        let customUserApiKey = "";
-        let customGrokApiKey = "";
         let userApiKeyData = null;
         let userApiKeyLoading = false;
         let userApiKeyExpiryNotified = false;
@@ -1258,13 +1278,6 @@
             return isCurrentUserAdmin() || isUserApiKeyActive();
         }
 
-        function maskApiKey(value) {
-            const key = String(value || '').trim();
-            if (!key) return '—';
-            if (key.length <= 8) return '••••••••';
-            return `${key.slice(0, 4)}••••${key.slice(-4)}`;
-        }
-
         function formatApiKeyRemaining(expiresValue) {
             const expires = adminDateValue(expiresValue);
             if (!expires) return 'tanpa batas waktu';
@@ -1282,8 +1295,6 @@
         function applyUserApiKeyData(data) {
             userApiKeyData = data || null;
             const active = apiKeyDataIsActive(userApiKeyData);
-            customUserApiKey = active ? String(userApiKeyData.geminiApiKey || '').trim() : '';
-            customGrokApiKey = active ? String(userApiKeyData.grokApiKey || '').trim() : '';
             if (active) userApiKeyExpiryNotified = false;
             updateApiKeyHeaderUI();
             renderUserApiKeyStatus();
@@ -1354,10 +1365,6 @@
             const packageName = userApiKeyData.packageName || 'Grok Premium';
             const started = adminDateValue(userApiKeyData.packageStartedAt);
             const expires = adminDateValue(userApiKeyData.packageExpiresAt);
-            const keyLines = [
-                userApiKeyData.geminiApiKey ? `Gemini: ${maskApiKey(userApiKeyData.geminiApiKey)}` : '',
-                userApiKeyData.grokApiKey ? `Grok: ${maskApiKey(userApiKeyData.grokApiKey)}` : ''
-            ].filter(Boolean).join(' • ') || 'API key belum diisi';
             card.className = active
                 ? 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25'
                 : 'p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/25';
@@ -1366,7 +1373,7 @@
                     <p class="text-xs font-bold ${active ? 'text-emerald-300' : 'text-rose-300'}">${active ? 'Paket API Key Aktif' : (expired ? 'Paket API Key Kedaluwarsa' : 'Paket API Key Dinonaktifkan')}</p>
                     <span class="text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-rose-300'}">${escapeHtmlText(packageName)}</span>
                 </div>
-                <p class="text-[11px] text-zinc-400 mt-1">${escapeHtmlText(keyLines)}</p>
+                <p class="text-[11px] text-zinc-400 mt-1">API key dikelola Admin sesuai paket aktif.</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 text-[10px] text-zinc-500">
                     <p>Mulai: ${started ? escapeHtmlText(formatAdminDate(started)) : '—'}</p>
                     <p>Aktif sampai: ${expires ? escapeHtmlText(formatAdminDate(expires)) : '—'}</p>
@@ -1575,7 +1582,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.1.4';
+            return match ? match[1] : '1.1.5';
         }
 
         const rewardAdWaiters = new Map();
@@ -1723,7 +1730,7 @@
             selectedVeoModel = document.getElementById('veoModelSelect')?.value || 'gemini-omni-1.2-flash';
         }
 
-        function saveUserApiKey() {
+        function saveEnginePreferences() {
             const scriptSel = document.getElementById('scriptProviderSelect');
             const imageSel = document.getElementById('imageProviderSelect');
             const videoSel = document.getElementById('videoProviderSelect');
@@ -5166,6 +5173,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                 isAnonymous: Boolean(user.isAnonymous)
             } : null;
             adminState.lastAuthUid = currentAuthUser?.uid || null;
+            setAvatarPhoto('googleAuthAvatar', 'googleAuthAvatarFallback', currentAuthUser?.photoURL, null);
             if (currentAuthUser && !currentAuthUser.isAnonymous) {
                 loadMyApiKeys();
             } else {
@@ -5224,6 +5232,60 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             showToast('Pengaturan notifikasi hanya tersedia di aplikasi Android.', 'info');
         }
 
+        function renderProfilePackageList() {
+            const list = document.getElementById('profilePackageList');
+            if (!list) return;
+            const selected = Number(document.getElementById('apiKeyPackageSelect')?.value || 30);
+            list.innerHTML = API_KEY_PACKAGES.map(pkg => {
+                const active = pkg.days === selected;
+                return `<button type="button" onclick="selectApiKeyPackage(${pkg.days})" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition ${active ? 'bg-amber-500/15 border-amber-500/60 text-amber-200' : 'bg-zinc-950/70 border-zinc-800 text-zinc-300 hover:border-amber-500/40'}">
+                    <span>
+                        <span class="block text-xs font-bold">${pkg.days} Hari</span>
+                        <span class="block text-[10px] ${active ? 'text-amber-300/80' : 'text-zinc-500'}">${pkg.description}</span>
+                    </span>
+                    <strong class="shrink-0 text-sm ${active ? 'text-amber-300' : 'text-zinc-100'}">${formatRupiah(pkg.price)}</strong>
+                </button>`;
+            }).join('');
+        }
+
+        function selectApiKeyPackage(days) {
+            const select = document.getElementById('apiKeyPackageSelect');
+            if (select) select.value = String(days);
+            updateApiKeyPackageInfo('apiKey');
+            renderProfilePackageList();
+        }
+
+        function setAvatarPhoto(imgId, fallbackId, photoURL, fallbackText, altText) {
+            const img = document.getElementById(imgId);
+            const fallback = document.getElementById(fallbackId);
+            if (!img) return;
+            if (fallback && fallbackText !== null && fallbackText !== undefined) fallback.textContent = fallbackText;
+            const url = String(photoURL || '').trim();
+            const showFallback = () => {
+                img.hidden = true;
+                img.classList.add('hidden');
+                img.removeAttribute('src');
+                if (fallback) {
+                    fallback.hidden = false;
+                    fallback.classList.remove('hidden');
+                    if (fallbackText !== null && fallbackText !== undefined) fallback.textContent = fallbackText;
+                }
+            };
+            img.onerror = showFallback;
+            if (!url) {
+                showFallback();
+                return;
+            }
+            img.alt = altText || (fallbackText ? `Foto profil ${fallbackText}` : 'Foto profil');
+            img.src = url;
+            img.hidden = false;
+            img.classList.remove('hidden');
+            if (fallback) {
+                fallback.hidden = true;
+                fallback.classList.add('hidden');
+            }
+        }
+
         function renderProfileModal() {
             const user = currentAuthUser;
             const admin = isCurrentUserAdmin();
@@ -5231,29 +5293,31 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             const emailEl = document.getElementById('profileEmail');
             const uidEl = document.getElementById('profileUid');
             const roleEl = document.getElementById('profileRole');
-            const avatarEl = document.getElementById('profileAvatar');
             const packageEl = document.getElementById('profilePackageStatus');
             const loginBtn = document.getElementById('profileLoginBtn');
             const logoutBtn = document.getElementById('profileLogoutBtn');
             const adminBtn = document.getElementById('profileAdminBtn');
-            const manageBtn = document.getElementById('profileManagePackageBtn');
+            const engineBtn = document.getElementById('profileEngineBtn');
             const notificationBtn = document.getElementById('profileNotificationBtn');
             const displayName = user?.displayName || user?.email || 'Belum login';
+            const avatarInitial = String(displayName).trim().charAt(0).toUpperCase() || 'A';
             if (nameEl) nameEl.textContent = displayName;
             if (emailEl) emailEl.textContent = user?.email || 'Belum login dengan Akun Google';
             if (uidEl) uidEl.textContent = user?.uid ? `UID: ${user.uid}` : 'UID: —';
             if (roleEl) roleEl.textContent = admin ? 'Admin ALTOPRO' : (user && !user.isAnonymous ? 'Pengguna Google' : 'Belum login');
-            if (avatarEl) avatarEl.textContent = String(displayName).trim().charAt(0).toUpperCase() || 'A';
+            setAvatarPhoto('profileAvatarImg', 'profileAvatarFallback', user?.photoURL, avatarInitial, `Foto profil ${displayName}`);
             if (loginBtn) loginBtn.hidden = Boolean(user && !user.isAnonymous);
             if (logoutBtn) logoutBtn.hidden = !(user && !user.isAnonymous);
             if (adminBtn) adminBtn.hidden = !admin;
-            if (manageBtn) manageBtn.hidden = !(user && !user.isAnonymous);
+            if (engineBtn) engineBtn.hidden = !(user && !user.isAnonymous);
             if (notificationBtn) {
                 const status = window.AltoNative?.getNotificationPermissionStatus?.();
                 notificationBtn.textContent = status === 'granted' || status === 'not_required'
                     ? 'Notifikasi Aktif — Buka Pengaturan'
                     : 'Aktifkan Izin Notifikasi';
             }
+            renderProfilePackageList();
+            updateApiKeyPackageInfo('apiKey');
             if (!packageEl) return;
             if (admin) {
                 packageEl.className = 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200';
@@ -5262,7 +5326,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             }
             if (!user || user.isAnonymous) {
                 packageEl.className = 'p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 text-xs text-amber-200';
-                packageEl.textContent = 'Login dengan Akun Google untuk melihat status paket API key.';
+                packageEl.textContent = 'Login dengan Akun Google untuk melihat status paket.';
                 return;
             }
             if (userApiKeyLoading) {
@@ -5525,17 +5589,44 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             return `Paket aktif • sisa ${formatApiKeyRemaining(data.packageExpiresAt)}`;
         }
 
+        function adminSearchUser() {
+            const input = document.getElementById('adminUserSearch');
+            const query = String(input?.value || '').trim();
+            if (input && input.value !== query) input.value = query;
+            const count = renderAdminUsers();
+            if (!query) return;
+            if (!count) {
+                showToast('Pengguna tidak ditemukan. Periksa email atau UID.', 'warning');
+                return;
+            }
+            showToast(count === 1 ? 'Pengguna ditemukan.' : `${count} pengguna ditemukan.`, 'success');
+        }
+
         function renderAdminUsers() {
             const el = document.getElementById('adminUsersList');
-            if (!el) return;
+            if (!el) return 0;
+            const allUsers = adminMergedUsers();
             const query = String(document.getElementById('adminUserSearch')?.value || '').trim().toLowerCase();
-            const users = adminMergedUsers().filter(user => {
+            let users = allUsers.filter(user => {
                 if (!query) return true;
                 return `${user.email || ''} ${user.displayName || ''} ${user.uid || ''}`.toLowerCase().includes(query);
             });
+            if (query) {
+                const exact = users.filter(user =>
+                    String(user.uid || '').toLowerCase() === query ||
+                    String(user.email || '').toLowerCase() === query
+                );
+                if (exact.length) users = exact;
+            }
+            const meta = document.getElementById('adminUserSearchMeta');
+            if (meta) {
+                meta.textContent = query
+                    ? `${users.length} akun ditemukan untuk "${query}".`
+                    : `${allUsers.length} akun tercatat. Ketik email atau UID untuk mencari.`;
+            }
             if (!users.length) {
-                el.innerHTML = adminEmptyState('Tidak ada pengguna yang cocok.');
-                return;
+                el.innerHTML = adminEmptyState('Pengguna tidak ditemukan. Periksa email atau UID.');
+                return 0;
             }
             el.innerHTML = users.map(user => {
                 const projectCount = adminState.projects.filter(project => project.ownerUid === user.uid).length;
@@ -5553,12 +5644,13 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
                             <p class="text-[11px] mt-1 font-semibold ${keyActive ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtmlText(keyStatus)}</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="openAdminApiKeyModal('${uid}')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/30 transition">Kelola API Key</button>
+                            <button type="button" onclick="openAdminApiKeyModal('${uid}')" aria-label="Atur API key pengguna" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-extrabold border border-amber-500/30 transition">APIKEY</button>
                             <button type="button" onclick="adminDeleteUserData('${uid}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-700 transition">Hapus Data</button>
                         </div>
                     </div>
                 `;
             }).join('');
+            return users.length;
         }
 
         function toggleAdminApiKeyModal(open) {
@@ -5619,7 +5711,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             if (grokInput) grokInput.value = data?.grokApiKey || '';
             if (daysInput) daysInput.value = String(data?.packageDays || 30);
             if (activeInput) activeInput.checked = data ? data.active !== false : true;
-            if (extendInput) extendInput.checked = Boolean(data && apiKeyDataIsActive(data));
+            if (extendInput) extendInput.checked = false;
             renderAdminApiKeyStatus(data);
             toggleAdminApiKeyModal(true);
         }
@@ -7235,7 +7327,7 @@ ACTIONS:
         window.toggleAltoPackageMenu = toggleAltoPackageMenu;
         window.handleGrokModelChange = handleGrokModelChange;
         window.handleVeoModelChange = handleVeoModelChange;
-        window.saveUserApiKey = saveUserApiKey;
+        window.saveEnginePreferences = saveEnginePreferences;
         window.refreshUserApiKeyStatus = refreshUserApiKeyStatus;
         window.contactAdmin = contactAdmin;
         window.reportAiContent = reportAiContent;
@@ -7282,6 +7374,7 @@ ACTIONS:
         window.adminSignOut = adminSignOut;
         window.adminSetTab = adminSetTab;
         window.refreshAdminData = refreshAdminData;
+        window.adminSearchUser = adminSearchUser;
         window.renderAdminUsers = renderAdminUsers;
         window.renderAdminProjects = renderAdminProjects;
         window.renderAdminLogs = renderAdminLogs;
@@ -7389,6 +7482,7 @@ ACTIONS:
             const label = document.getElementById('googleAuthBtnLabel');
             const modalSub = document.getElementById('historyModalSubtitle');
             const isGoogleUser = Boolean(user && !user.isAnonymous);
+            setAvatarPhoto('googleAuthAvatar', 'googleAuthAvatarFallback', isGoogleUser ? user?.photoURL : '', null);
 
             if (btn && label) {
                 const displayName = user?.displayName || user?.email || '';
