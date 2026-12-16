@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.1.2 / 36 |
+| Version name / code | 1.1.3 / 37 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.2-36-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.3-37-release.apk`.
 
 Nama artefak memakai format `ALTOPRO-<versionName>-<versionCode>-release.apk`
 dan `ALTOPRO-<versionName>-<versionCode>-release.aab`, sehingga nomor build
@@ -117,6 +117,9 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
 - Beri Rating membuka Google Play untuk paket `com.altomedia.cineprompt`.
 - Kontak Admin memakai nomor WhatsApp order yang sama; nomor tidak ditampilkan.
 - Versi aplikasi di modal Tentang dibaca dari konfigurasi native.
+- Header memiliki tombol **Profil** yang selalu terlihat dan membuka modal profil
+  pengguna. Menu ikon gembok API key manual di header sudah dihapus; pengaturan
+  mesin dan status paket dibuka dari **Profil → Lihat Paket & Mesin**.
 
 ## Chat ALTO
 
@@ -137,6 +140,9 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   ALTO menyusun sinopsis dan menampilkan tombol **JADIKAN SINOPSIS**.
 - Tombol **JADIKAN SINOPSIS** langsung mengisi kolom **Ide Cerita / Sinopsis** di
   beranda tanpa copy-paste, menutup chat, lalu menggulir ke kolom tersebut.
+- Di Android 13+, izin notifikasi diminta lewat dialog sistem saat pertama
+  membuka aplikasi. Notification channel dibuat saat startup, dan tombol
+  **Pengaturan Notifikasi** tersedia di Profil jika izin pernah ditolak.
 - Tombol **Pesan via WhatsApp** membuka chat WhatsApp langsung ke nomor order
   dengan detail paket sudah terisi. Nomor tidak ditampilkan di antarmuka.
 - ALTO bisa mengobrol, memberi saran, menganalisis lampiran, dan menjalankan
@@ -167,8 +173,8 @@ terlihat langsung dan tidak tertukar dengan arsip rilis lama.
   termasuk saat paket API key habis.
 - Gambar dan Video Gemini memerlukan paket API key Gemini yang dikelola Admin.
 - Gambar dan Video Grok memerlukan paket API key Grok yang dikelola Admin.
-- Jika key belum diisi, kotak render gambar/video menampilkan teks merah
-  **HARAP MASUKAN APIKEY** dan tombol **Isi API Key**.
+- Jika paket API key belum aktif, kotak render gambar/video menampilkan pesan
+  paket belum aktif dan tombol **Buka Pengaturan**.
 - Naskah Gemini tetap bisa di-generate tanpa mengisi API Key karena memakai
   key bawaan.
 
@@ -184,7 +190,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.1.2-36-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.1.3-37-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -209,7 +215,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.2-36-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.3-37-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key bawaan untuk naskah dan chat ALTO kosong. Pengguna tidak mengisi key
@@ -274,8 +280,8 @@ keyPassword=<password aman>
   `firestore.rules` juga harus diperbarui agar cocok.
 - Render gambar memakai model Gemini image terbaru (`gemini-3.1-flash-image`,
   dengan fallback `gemini-3-pro-image`, `gemini-3.1-flash-lite-image`, dan
-  `gemini-2.5-flash-image`). Isi Gemini API Key lewat ikon gembok di header;
-  tanpa key, tombol render menampilkan pesan bahwa API Key belum diisi.
+  `gemini-2.5-flash-image`). API key dikelola Admin; pengguna membuka
+  **Profil → Lihat Paket & Mesin** untuk melihat status paket dan memilih mesin.
 - Bila memakai Grok, render gambar memakai `grok-imagine-image-2.0`.
 - Generator naskah memakai Gemini `gemini-3.6-flash` (fallback
   `gemini-3.5-flash-lite`) atau Grok `grok-4.7`, sesuai pilihan mesin. Alur

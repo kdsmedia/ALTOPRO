@@ -191,7 +191,7 @@ public class GenerationService extends Service {
         return new Notification.Builder(this);
     }
 
-    private static void ensureChannels(Context context) {
+    static void ensureChannels(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             return;
         }

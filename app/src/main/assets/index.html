@@ -79,16 +79,9 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button id="apiKeyBtn" type="button" onclick="toggleApiKeyModal(true)" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 transition flex items-center justify-center" title="Buka pengaturan mesin AI" aria-label="Buka pengaturan mesin AI">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4"></path>
-                    </svg>
-                    <span id="apiKeyStatusDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-zinc-950"></span>
-                    <span id="apiKeyBtnLabel" class="hidden">Pengaturan</span>
-                </button>
-                <button id="googleAuthBtn" type="button" onclick="openProfileModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center" title="Buka profil akun" aria-label="Buka profil akun">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-                    <span id="googleAuthBtnLabel" class="hidden">Login Google</span>
+                <button id="googleAuthBtn" type="button" onclick="openProfileModal()" class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center gap-1.5" title="Buka profil pengguna" aria-label="Buka profil pengguna">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <span id="googleAuthBtnLabel" class="text-[11px] sm:text-xs font-extrabold whitespace-nowrap">Profil</span>
                 </button>
                 <button id="adminPanelBtn" type="button" onclick="openAdminPanel()" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition items-center justify-center" title="Buka Admin Panel" aria-label="Buka Admin Panel">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 4v5c0 4.418-2.986 8.166-7 9-4.014-.834-7-4.582-7-9V7l7-4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path></svg>
@@ -620,9 +613,11 @@
                 <div class="grid grid-cols-1 gap-2">
                     <button id="profileLoginBtn" type="button" onclick="handleGoogleAuthAction()" class="w-full px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-xs font-extrabold transition">Login dengan Google</button>
                     <button id="profileManagePackageBtn" type="button" onclick="closeProfileModal(); toggleApiKeyModal(true)" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Lihat Paket & Mesin</button>
+                    <button id="profileNotificationBtn" type="button" onclick="openNotificationSettings()" class="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold border border-zinc-700 transition">Pengaturan Notifikasi</button>
                     <button id="profileAdminBtn" type="button" onclick="closeProfileModal(); openAdminPanel()" class="w-full px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold border border-zinc-700 transition">Buka Admin Panel</button>
                     <button id="profileLogoutBtn" type="button" onclick="logoutCurrentAccount()" class="w-full px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-extrabold border border-rose-500/30 transition">Logout</button>
                 </div>
+                <p class="text-[11px] text-zinc-500 leading-relaxed">Aktifkan notifikasi agar progres generate latar belakang dan hasilnya terlihat.</p>
             </div>
             <div class="p-4 border-t border-zinc-800 flex justify-end bg-zinc-950">
                 <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">Tutup</button>
@@ -1496,36 +1491,6 @@
         }
 
         function updateApiKeyHeaderUI() {
-            const dot = document.getElementById('apiKeyStatusDot');
-            const label = document.getElementById('apiKeyBtnLabel');
-            const btn = document.getElementById('apiKeyBtn');
-            const active = isUserApiKeyActive();
-            const admin = isCurrentUserAdmin();
-
-            if (dot) {
-                const dotBase = 'absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-zinc-950';
-                dot.className = dotBase + (active || admin ? ' bg-emerald-400' : (userApiKeyData ? ' bg-rose-400' : ' bg-amber-400'));
-            }
-
-            if (label) {
-                if (admin) {
-                    label.textContent = 'Admin';
-                } else if (active) {
-                    label.textContent = 'Paket Aktif';
-                } else if (userApiKeyData) {
-                    label.textContent = 'Perlu Perpanjang';
-                } else {
-                    label.textContent = 'Belum Ada Paket';
-                }
-            }
-
-            if (btn) {
-                const packageInfo = active
-                    ? `Paket aktif • sisa ${formatApiKeyRemaining(userApiKeyData.packageExpiresAt)}`
-                    : (admin ? 'Admin — akses penuh' : 'Paket API key belum aktif');
-                btn.title = `Naskah: ${scriptProvider.toUpperCase()} • Gambar: ${imageProvider.toUpperCase()} • Video: ${videoProvider.toUpperCase()} • ${packageInfo}`;
-                btn.setAttribute('aria-label', `Buka pengaturan mesin AI. ${btn.title}`);
-            }
             updateAltoStatus();
         }
 
@@ -1610,7 +1575,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.1.2';
+            return match ? match[1] : '1.1.3';
         }
 
         const rewardAdWaiters = new Map();
@@ -5247,6 +5212,18 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             modal.style.display = 'none';
         }
 
+        function openNotificationSettings() {
+            if (window.AltoNative && typeof window.AltoNative.requestOrOpenNotificationSettings === 'function') {
+                window.AltoNative.requestOrOpenNotificationSettings();
+                return;
+            }
+            if (window.AltoNative && typeof window.AltoNative.openNotificationSettings === 'function') {
+                window.AltoNative.openNotificationSettings();
+                return;
+            }
+            showToast('Pengaturan notifikasi hanya tersedia di aplikasi Android.', 'info');
+        }
+
         function renderProfileModal() {
             const user = currentAuthUser;
             const admin = isCurrentUserAdmin();
@@ -5260,6 +5237,7 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             const logoutBtn = document.getElementById('profileLogoutBtn');
             const adminBtn = document.getElementById('profileAdminBtn');
             const manageBtn = document.getElementById('profileManagePackageBtn');
+            const notificationBtn = document.getElementById('profileNotificationBtn');
             const displayName = user?.displayName || user?.email || 'Belum login';
             if (nameEl) nameEl.textContent = displayName;
             if (emailEl) emailEl.textContent = user?.email || 'Belum login dengan Akun Google';
@@ -5270,6 +5248,12 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
             if (logoutBtn) logoutBtn.hidden = !(user && !user.isAnonymous);
             if (adminBtn) adminBtn.hidden = !admin;
             if (manageBtn) manageBtn.hidden = !(user && !user.isAnonymous);
+            if (notificationBtn) {
+                const status = window.AltoNative?.getNotificationPermissionStatus?.();
+                notificationBtn.textContent = status === 'granted' || status === 'not_required'
+                    ? 'Notifikasi Aktif — Buka Pengaturan'
+                    : 'Aktifkan Izin Notifikasi';
+            }
             if (!packageEl) return;
             if (admin) {
                 packageEl.className = 'p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/25 text-xs text-emerald-200';
@@ -7284,6 +7268,7 @@ ACTIONS:
         };
         window.openProfileModal = openProfileModal;
         window.closeProfileModal = closeProfileModal;
+        window.openNotificationSettings = openNotificationSettings;
         window.logoutCurrentAccount = logoutCurrentAccount;
         window.openAdminPanel = openAdminPanel;
         window.closeAdminPanel = closeAdminPanel;
@@ -7400,16 +7385,15 @@ ACTIONS:
             const isGoogleUser = Boolean(user && !user.isAnonymous);
 
             if (btn && label) {
-                if (isGoogleUser) {
-                    const displayName = user.displayName || user.email || 'Akun Google';
-                    label.textContent = `Keluar (${displayName.split(' ')[0]})`;
-                    btn.title = `Login sebagai ${user.email || displayName} — Klik untuk membuka profil`;
-                    btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition flex items-center justify-center';
-                } else {
-                    label.textContent = 'Login Google';
-                    btn.title = 'Login dengan Akun Google untuk menyimpan proyek';
-                    btn.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center';
-                }
+                const displayName = user?.displayName || user?.email || '';
+                label.textContent = 'Profil';
+                btn.title = isGoogleUser
+                    ? `Profil ${displayName} — buka pengaturan akun`
+                    : 'Buka profil pengguna — login dengan Google untuk menyimpan proyek';
+                btn.setAttribute('aria-label', btn.title);
+                btn.className = isGoogleUser
+                    ? 'h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition flex items-center justify-center gap-1.5'
+                    : 'h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 shadow-sm transition flex items-center justify-center gap-1.5';
             }
 
             if (modalSub) {

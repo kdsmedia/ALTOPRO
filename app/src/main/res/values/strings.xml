@@ -16,4 +16,10 @@
     <string name="generation_channel_progress_desc">Notifikasi proses generate yang berjalan di latar belakang.</string>
     <string name="generation_channel_done">Hasil generate</string>
     <string name="generation_channel_done_desc">Notifikasi saat proses generate selesai atau gagal.</string>
+    <string name="notification_permission_title">Aktifkan notifikasi</string>
+    <string name="notification_permission_message">ALTOPRO memerlukan izin notifikasi untuk menampilkan progres generate dan memberi tahu saat hasil sudah siap.</string>
+    <string name="notification_permission_allow">Izinkan</string>
+    <string name="notification_permission_later">Nanti</string>
+    <string name="notification_permission_denied">Izin notifikasi belum aktif. Buka Profil → Pengaturan Notifikasi untuk mengaktifkannya.</string>
+    <string name="notification_settings_unavailable">Pengaturan notifikasi tidak dapat dibuka di perangkat ini.</string>
 </resources>

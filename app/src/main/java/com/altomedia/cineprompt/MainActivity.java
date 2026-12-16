@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.ConnectivityManager;
@@ -21,6 +22,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
@@ -80,11 +82,13 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/assets/index.html";
-    private static final String APP_VERSION = "1.1.2";
+    private static final String APP_VERSION = "1.1.3";
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_STORAGE_PERMISSION = 1002;
     private static final int REQUEST_NOTIFICATION_PERMISSION = 1003;
+    private static final String PERMISSION_PREFS = "altopro_permissions";
+    private static final String PREF_NOTIFICATION_REQUESTED = "notification_requested";
 
     private static final String BANNER_AD_UNIT_ID = BuildConfig.DEBUG
             ? "ca-app-pub-3940256099942544/6300978111"
@@ -141,6 +145,7 @@ public class MainActivity extends Activity {
     private String pendingFileName;
     private String pendingMimeType;
     private boolean googleSignInInProgress;
+    private boolean notificationPermissionRequestInFlight;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -156,7 +161,8 @@ public class MainActivity extends Activity {
         applySystemBarInsets();
         configureWebView();
         setupAds();
-        requestNotificationPermissionIfNeeded();
+        GenerationService.ensureChannels(this);
+        rootLayout.postDelayed(this::requestNotificationPermissionIfNeeded, 500);
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(START_URL);
@@ -198,13 +204,77 @@ public class MainActivity extends Activity {
     }
 
     private void requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || notificationPermissionRequestInFlight
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+        SharedPreferences prefs = getSharedPreferences(PERMISSION_PREFS, MODE_PRIVATE);
+        if (!prefs.getBoolean(PREF_NOTIFICATION_REQUESTED, false)) {
+            prefs.edit().putBoolean(PREF_NOTIFICATION_REQUESTED, true).apply();
+            requestNotificationPermission();
+            return;
+        }
+        if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.notification_permission_title)
+                    .setMessage(R.string.notification_permission_message)
+                    .setPositiveButton(R.string.notification_permission_allow,
+                            (dialog, which) -> requestNotificationPermission())
+                    .setNegativeButton(R.string.notification_permission_later, null)
+                    .show();
+        }
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || notificationPermissionRequestInFlight) {
+            return;
+        }
+        notificationPermissionRequestInFlight = true;
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                REQUEST_NOTIFICATION_PERMISSION);
+    }
+
+    private void requestOrOpenNotificationSettings() {
+        if (notificationPermissionRequestInFlight) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    REQUEST_NOTIFICATION_PERMISSION);
+            SharedPreferences prefs = getSharedPreferences(PERMISSION_PREFS, MODE_PRIVATE);
+            boolean asked = prefs.getBoolean(PREF_NOTIFICATION_REQUESTED, false);
+            if (!asked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                if (!asked) {
+                    prefs.edit().putBoolean(PREF_NOTIFICATION_REQUESTED, true).apply();
+                }
+                requestNotificationPermission();
+                return;
+            }
+        }
+        openNotificationSettings();
+    }
+
+    private void openNotificationSettings() {
+        Intent intent;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        } else {
+            intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName()));
+        }
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException firstError) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (ActivityNotFoundException ignored) {
+                toast(getString(R.string.notification_settings_unavailable));
+            }
         }
     }
 
@@ -752,6 +822,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openNotificationSettings() {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(MainActivity.this::openNotificationSettings);
+        }
+
+        @JavascriptInterface
+        public void requestOrOpenNotificationSettings() {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(MainActivity.this::requestOrOpenNotificationSettings);
+        }
+
+        @JavascriptInterface
+        public String getNotificationPermissionStatus() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                return "not_required";
+            }
+            return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED ? "granted" : "denied";
+        }
+
+        @JavascriptInterface
         public boolean isNetworkAvailable() {
             return MainActivity.this.isNetworkAvailable();
         }
@@ -900,6 +995,11 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_NOTIFICATION_PERMISSION) {
+            notificationPermissionRequestInFlight = false;
+            if (grantResults.length == 0
+                    || grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+                toast(getString(R.string.notification_permission_denied));
+            }
             return;
         }
         if (requestCode != REQUEST_STORAGE_PERMISSION || pendingBytes == null) {
