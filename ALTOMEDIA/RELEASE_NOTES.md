@@ -4,6 +4,13 @@
 
 Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan jenis film, alur cerita, jumlah dan nama pemeran, serta detail alur, lalu menyusun sinopsis. Sinopsis tampil sebagai kartu bacaan di chat; tombol **JADIKAN SINOPSIS** baru mengisi kolom Ide Cerita / Sinopsis setelah pengguna membacanya. ALTO tidak menjalankan generator naskah; naskah hanya dibuat lewat tombol **HASILKAN NASKAH** agar rewarded ad tetap diputar. Generate naskah dan chat ALTO tetap memakai API key Gemini default meskipun paket API key pengguna sudah habis; Admin kini dapat mengganti key default tersebut dari **Admin Panel → Pengaturan AI**. Rilis ini juga memperbaiki alur izin notifikasi dan akses ke halaman pengaturan notifikasi, serta merapikan profil pengguna menjadi tiga blok tanpa input API key manual.
 
+## Perbaikan Sesi & Generate
+
+- Logout membersihkan seluruh data sesi: proyek lokal, preferensi, riwayat chat, hasil generate, state admin, `localStorage`, dan `sessionStorage`.
+- Logout menghentikan foreground service, progres notifikasi, dan wake lock; listener Firestore dilepas sebelum halaman dimuat ulang ke keadaan bersih.
+- Generate naskah memakai fallback `gemini-3.1-flash-lite` dan `gemini-3.5-flash-lite` saat model utama penuh atau tidak tersedia.
+- Error generate dicatat ke console dan pesan kuota AI ditampilkan lebih jelas.
+
 ## Promo Paket
 
 - Popup promo tampil setiap aplikasi dibuka.
@@ -116,10 +123,10 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 
 ## Verifikasi build
 
-- `assembleDebug`, `assembleRelease`, dan `bundleRelease`: sukses.
-- `lintRelease`: 0 error, 7 warning dependency/ikon yang tidak memblokir.
+- `clean assembleRelease bundleRelease lintRelease`: sukses.
+- `lintRelease`: build sukses; warning metadata Kotlin dari `play-services-ads-25.5.0` tidak memblokir.
 - APK: `versionCode 39`, `versionName 1.1.5`, targetSdk 36.
-- APK signature: v2 valid.
+- APK signature: valid, sertifikat `CN=ALTOMEDIA`.
 - AAB: signed dan berisi `base/assets/index.html`.
 - `web/index.html` identik byte-per-byte dengan `app/src/main/assets/index.html`.
 - UI test profil: tiga blok tampil, tiga harga paket terlihat, serta tidak ada input API key atau tombol pengaturan mesin untuk pengguna.
