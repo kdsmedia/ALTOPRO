@@ -137,6 +137,211 @@
             height: 0 !important;
             background: transparent !important;
         }
+        #adminPanel {
+            overflow-x: hidden;
+            background:
+                radial-gradient(900px 420px at 8% -8%, rgba(245, 158, 11, 0.14), transparent 62%),
+                radial-gradient(700px 380px at 100% 0%, rgba(234, 88, 12, 0.08), transparent 58%),
+                #09090b;
+        }
+        .admin-header {
+            background: rgba(9, 9, 11, 0.84);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 16px 44px rgba(0, 0, 0, 0.32);
+        }
+        .admin-brand-icon {
+            background: linear-gradient(145deg, rgba(251, 191, 36, 0.22), rgba(234, 88, 12, 0.08));
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(245, 158, 11, 0.12);
+        }
+        .admin-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            height: 2.25rem;
+            padding: 0 0.7rem;
+            border-radius: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(24, 24, 27, 0.72);
+            color: #d4d4d8;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+        }
+        .admin-action-btn:hover {
+            background: rgba(39, 39, 42, 0.92);
+            border-color: rgba(255, 255, 255, 0.13);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .admin-action-btn:active { transform: translateY(0); }
+        .admin-action-primary {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-color: rgba(251, 191, 36, 0.55);
+            color: #18181b;
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.18);
+        }
+        .admin-action-primary:hover {
+            background: linear-gradient(135deg, #fcd34d, #f59e0b);
+            color: #09090b;
+        }
+        .admin-action-danger {
+            background: rgba(244, 63, 94, 0.08);
+            border-color: rgba(244, 63, 94, 0.22);
+            color: #fda4af;
+        }
+        .admin-action-danger:hover {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(244, 63, 94, 0.35);
+            color: #fecdd3;
+        }
+        .admin-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-height: 2.5rem;
+            padding: 0.5rem 0.7rem;
+            border-radius: 0.9rem;
+            white-space: nowrap;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .admin-nav-btn:hover { transform: translateY(-1px); }
+        .admin-nav-icon {
+            display: grid;
+            place-items: center;
+            width: 1.9rem;
+            height: 1.9rem;
+            flex-shrink: 0;
+            border-radius: 0.65rem;
+            background: rgba(255, 255, 255, 0.055);
+        }
+        .admin-nav-btn.is-active .admin-nav-icon {
+            background: rgba(9, 9, 11, 0.13);
+        }
+        .admin-nav-btn.is-active .admin-nav-desc {
+            color: rgba(24, 24, 27, 0.62);
+        }
+        .admin-stat-card {
+            position: relative;
+            overflow: hidden;
+            padding: 1rem;
+            border-radius: 1.05rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: linear-gradient(160deg, rgba(30, 30, 34, 0.9), rgba(18, 18, 21, 0.86));
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .admin-stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(251, 191, 36, 0.2);
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.3);
+        }
+        .admin-stat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.5), transparent);
+            opacity: 0.55;
+        }
+        .admin-stat-icon {
+            display: grid;
+            place-items: center;
+            width: 2.2rem;
+            height: 2.2rem;
+            flex-shrink: 0;
+            border-radius: 0.8rem;
+            border: 1px solid;
+        }
+        .admin-card {
+            border-radius: 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: linear-gradient(165deg, rgba(24, 24, 27, 0.88), rgba(17, 17, 20, 0.8));
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+        }
+        .admin-eyebrow {
+            font-size: 0.5625rem;
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #fbbf24;
+        }
+        .admin-input {
+            border-radius: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(9, 9, 11, 0.76);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .admin-input:focus {
+            border-color: rgba(245, 158, 11, 0.65);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+            outline: none;
+        }
+        .admin-service-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.65rem 0.8rem;
+            border-radius: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.055);
+            background: rgba(9, 9, 11, 0.52);
+            font-size: 0.6875rem;
+        }
+        #adminUsersList > div,
+        #adminProjectsList > div,
+        #adminLogsList > div,
+        #adminRecentProjects > button {
+            border-radius: 0.9rem !important;
+            border-color: rgba(255, 255, 255, 0.06) !important;
+            background: linear-gradient(160deg, rgba(24, 24, 27, 0.9), rgba(18, 18, 21, 0.86)) !important;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+        #adminUsersList > div:hover,
+        #adminProjectsList > div:hover,
+        #adminLogsList > div:hover,
+        #adminRecentProjects > button:hover {
+            transform: translateY(-1px);
+            border-color: rgba(251, 191, 36, 0.2) !important;
+            background: linear-gradient(160deg, rgba(32, 32, 36, 0.95), rgba(20, 20, 24, 0.92)) !important;
+        }
+        @media (min-width: 1024px) {
+            .admin-nav-btn {
+                width: 100%;
+                min-height: 3rem;
+                padding: 0.65rem 0.8rem;
+            }
+            .admin-nav-desc { display: block; }
+        }
+        @media (max-width: 1023px) {
+            .admin-nav-desc { display: none !important; }
+            .admin-nav-btn {
+                flex-direction: column;
+                justify-content: center;
+                gap: 0.25rem;
+                min-height: 3.4rem;
+                padding: 0.45rem 0.2rem;
+                text-align: center;
+                white-space: normal;
+            }
+            .admin-nav-btn > span:last-child {
+                width: 100%;
+                text-align: center;
+            }
+            .admin-nav-btn > span:last-child > span:first-child {
+                font-size: 10px;
+                line-height: 1.15;
+            }
+            .admin-nav-icon {
+                width: 1.55rem;
+                height: 1.55rem;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-amber-500 selection:text-zinc-950">
@@ -957,143 +1162,252 @@
     </section>
 
     <!-- Admin Panel -->
-    <div id="adminPanel" class="fixed inset-0 z-[70] hidden flex-col bg-zinc-950 text-zinc-100" style="position:fixed;inset:0;z-index:70;display:none;flex-direction:column;">
-        <header class="shrink-0 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-md">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div id="adminPanel" class="fixed inset-0 z-[70] hidden flex-col text-zinc-100" style="position:fixed;inset:0;z-index:70;display:none;flex-direction:column;">
+        <header class="admin-header shrink-0">
+            <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 4v5c0 4.418-2.986 8.166-7 9-4.014-.834-7-4.582-7-9V7l7-4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path></svg>
+                    <div class="admin-brand-icon w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl flex items-center justify-center text-amber-300">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 4v5c0 4.418-2.986 8.166-7 9-4.014-.834-7-4.582-7-9V7l7-4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path></svg>
                     </div>
                     <div class="min-w-0">
-                        <h2 class="text-lg font-extrabold text-white">Admin Panel</h2>
-                        <p id="adminHeaderSubtitle" class="text-[11px] text-zinc-400 truncate">ALTOPRO / CinePrompt AI</p>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-base sm:text-lg font-black tracking-tight text-white">Admin Panel</h2>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-emerald-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+                                Live
+                            </span>
+                        </div>
+                        <p id="adminHeaderSubtitle" class="text-[10px] sm:text-[11px] text-zinc-500 truncate">ALTOPRO / CinePrompt AI</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" onclick="refreshAdminData()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">Muat Ulang</button>
-                    <button type="button" onclick="switchToUserMode()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Mode Pengguna</button>
-                    <button type="button" onclick="openProfileModal()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">Profil Admin</button>
-                    <button type="button" onclick="adminSignOut()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold border border-rose-500/30 transition">Logout</button>
-                    <button type="button" onclick="closeAdminPanel()" class="ml-auto w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 flex items-center justify-center transition" title="Tutup Admin Panel" aria-label="Tutup Admin Panel">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
+                    <button type="button" onclick="refreshAdminData()" class="admin-action-btn" title="Muat ulang data admin" aria-label="Muat ulang data admin">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M5.5 9A7.5 7.5 0 0119 7.5M18.5 15A7.5 7.5 0 015 16.5"></path></svg>
+                        <span class="hidden sm:inline">Muat Ulang</span>
+                    </button>
+                    <button type="button" onclick="switchToUserMode()" class="admin-action-btn admin-action-primary" title="Beralih ke mode pengguna" aria-label="Beralih ke mode pengguna">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"></path></svg>
+                        <span>Mode Pengguna</span>
+                    </button>
+                    <button type="button" onclick="openProfileModal()" class="admin-action-btn" title="Buka profil admin" aria-label="Buka profil admin">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"></path></svg>
+                        <span class="hidden sm:inline">Profil Admin</span>
+                    </button>
+                    <button type="button" onclick="adminSignOut()" class="admin-action-btn admin-action-danger" title="Logout admin" aria-label="Logout admin">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        <span class="hidden sm:inline">Logout</span>
+                    </button>
+                    <button type="button" onclick="closeAdminPanel()" class="w-9 h-9 shrink-0 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-white/10 flex items-center justify-center transition" title="Tutup Admin Panel" aria-label="Tutup Admin Panel">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
             </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto">
-            <div class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
-                <div id="adminAlert" class="hidden rounded-xl border px-4 py-3 text-xs font-semibold"></div>
+        <main class="flex-1 min-h-0 overflow-hidden">
+            <div class="max-w-[1600px] mx-auto h-full flex flex-col lg:flex-row">
+                <aside class="shrink-0 lg:w-64 xl:w-72 lg:border-r lg:border-white/5 lg:bg-zinc-950/35">
+                    <div class="px-3 pt-3 lg:p-4">
+                        <p class="hidden lg:block px-2 mb-2 text-[9px] font-black uppercase tracking-[0.22em] text-zinc-600">Menu Admin</p>
+                        <nav class="grid grid-cols-5 lg:flex lg:flex-col gap-1 lg:gap-1.5 pb-1 lg:pb-0" aria-label="Menu admin">
+                            <button type="button" data-admin-tab="overview" onclick="adminSetTab('overview')" class="admin-tab-btn admin-nav-btn is-active shrink-0 bg-amber-500 text-zinc-950 border border-amber-400/40 shadow-lg shadow-amber-500/20">
+                                <span class="admin-nav-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h5v7H4V5zm10-1h5a1 1 0 011 1v3h-6V4zM4 15h6v5H5a1 1 0 01-1-1v-4zm10-4h6v9a1 1 0 01-1 1h-5v-10z"></path></svg></span>
+                                <span class="min-w-0 text-left"><span class="block text-[11px] font-extrabold tracking-tight">Ringkasan</span><span class="admin-nav-desc block text-[9px] font-medium text-zinc-500 mt-0.5">Statistik &amp; status</span></span>
+                            </button>
+                            <button type="button" data-admin-tab="users" onclick="adminSetTab('users')" class="admin-tab-btn admin-nav-btn shrink-0 bg-zinc-900/60 text-zinc-400 border border-white/5 hover:bg-zinc-800 hover:text-zinc-100">
+                                <span class="admin-nav-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 10a4 4 0 100-8 4 4 0 000 8zM23 20v-2a4 4 0 00-3-3.87M16 2.13a4 4 0 010 7.75"></path></svg></span>
+                                <span class="min-w-0 text-left"><span class="block text-[11px] font-extrabold tracking-tight">Pengguna</span><span class="admin-nav-desc block text-[9px] font-medium text-zinc-500 mt-0.5">Akun &amp; API key</span></span>
+                            </button>
+                            <button type="button" data-admin-tab="projects" onclick="adminSetTab('projects')" class="admin-tab-btn admin-nav-btn shrink-0 bg-zinc-900/60 text-zinc-400 border border-white/5 hover:bg-zinc-800 hover:text-zinc-100">
+                                <span class="admin-nav-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path></svg></span>
+                                <span class="min-w-0 text-left"><span class="block text-[11px] font-extrabold tracking-tight">Proyek</span><span class="admin-nav-desc block text-[9px] font-medium text-zinc-500 mt-0.5">Semua karya</span></span>
+                            </button>
+                            <button type="button" data-admin-tab="logs" onclick="adminSetTab('logs')" class="admin-tab-btn admin-nav-btn shrink-0 bg-zinc-900/60 text-zinc-400 border border-white/5 hover:bg-zinc-800 hover:text-zinc-100">
+                                <span class="admin-nav-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"></path></svg></span>
+                                <span class="min-w-0 text-left"><span class="block text-[11px] font-extrabold tracking-tight">Log Admin</span><span class="admin-nav-desc block text-[9px] font-medium text-zinc-500 mt-0.5">Audit aktivitas</span></span>
+                            </button>
+                            <button type="button" data-admin-tab="settings" onclick="adminSetTab('settings')" class="admin-tab-btn admin-nav-btn shrink-0 bg-zinc-900/60 text-zinc-400 border border-white/5 hover:bg-zinc-800 hover:text-zinc-100">
+                                <span class="admin-nav-icon"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"></path></svg></span>
+                                <span class="min-w-0 text-left"><span class="block text-[11px] font-extrabold tracking-tight">Pengaturan AI</span><span class="admin-nav-desc block text-[9px] font-medium text-zinc-500 mt-0.5">Kunci default</span></span>
+                            </button>
+                        </nav>
+                        <div class="hidden lg:block mt-5 rounded-2xl border border-amber-500/15 bg-gradient-to-br from-amber-500/10 to-transparent p-3.5">
+                            <p class="text-[9px] font-black uppercase tracking-[0.2em] text-amber-300">Admin Mode</p>
+                            <p class="text-[10px] leading-relaxed text-zinc-500 mt-1.5">Akses penuh ke pengguna, proyek, dan pengaturan AI.</p>
+                        </div>
+                    </div>
+                </aside>
 
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Pengguna</p>
-                        <p id="adminStatUsers" class="text-2xl font-extrabold text-white mt-1">—</p>
-                        <p id="adminStatUsersSub" class="text-[11px] text-zinc-500 mt-0.5">Memuat...</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Proyek</p>
-                        <p id="adminStatProjects" class="text-2xl font-extrabold text-white mt-1">—</p>
-                        <p id="adminStatProjectsSub" class="text-[11px] text-zinc-500 mt-0.5">Memuat...</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Scene</p>
-                        <p id="adminStatScenes" class="text-2xl font-extrabold text-white mt-1">—</p>
-                        <p id="adminStatScenesSub" class="text-[11px] text-zinc-500 mt-0.5">Total naskah</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Aktivitas</p>
-                        <p id="adminStatRecent" class="text-2xl font-extrabold text-white mt-1">—</p>
-                        <p id="adminStatRecentSub" class="text-[11px] text-zinc-500 mt-0.5">7 hari terakhir</p>
-                    </div>
-                </div>
+                <div class="flex-1 min-w-0 min-h-0 overflow-y-auto">
+                    <div class="p-3 sm:p-6 pb-10 space-y-4 sm:space-y-5 max-w-[1400px] mx-auto">
+                        <div id="adminAlert" class="hidden rounded-xl border px-4 py-3 text-xs font-semibold"></div>
 
-                <div class="flex items-center gap-2 overflow-x-auto pb-1">
-                    <button type="button" data-admin-tab="overview" onclick="adminSetTab('overview')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Ringkasan</button>
-                    <button type="button" data-admin-tab="users" onclick="adminSetTab('users')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Pengguna</button>
-                    <button type="button" data-admin-tab="projects" onclick="adminSetTab('projects')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Proyek</button>
-                    <button type="button" data-admin-tab="logs" onclick="adminSetTab('logs')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Log Admin</button>
-                    <button type="button" data-admin-tab="settings" onclick="adminSetTab('settings')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Pengaturan AI</button>
-                </div>
-
-                <section id="adminOverviewTab" class="space-y-4">
-                    <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                        <div class="flex items-center justify-between gap-3 mb-3">
-                            <div>
-                                <h3 class="text-sm font-bold text-white">Proyek Terbaru</h3>
-                                <p class="text-[11px] text-zinc-500">Data cloud dari seluruh pengguna</p>
+                        <div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
+                            <div class="admin-stat-card">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-zinc-500 font-black">Pengguna</p>
+                                        <p id="adminStatUsers" class="text-2xl sm:text-3xl font-black text-white mt-1.5 tabular-nums">—</p>
+                                        <p id="adminStatUsersSub" class="text-[10px] text-zinc-500 mt-1 truncate">Memuat...</p>
+                                    </div>
+                                    <span class="admin-stat-icon bg-amber-500/10 border-amber-500/20 text-amber-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 10a4 4 0 100-8 4 4 0 000 8zM23 20v-2a4 4 0 00-3-3.87M16 2.13a4 4 0 010 7.75"></path></svg></span>
+                                </div>
                             </div>
-                            <button type="button" onclick="adminSetTab('projects')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-[11px] font-bold border border-zinc-700 transition">Lihat semua</button>
+                            <div class="admin-stat-card">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-zinc-500 font-black">Proyek</p>
+                                        <p id="adminStatProjects" class="text-2xl sm:text-3xl font-black text-white mt-1.5 tabular-nums">—</p>
+                                        <p id="adminStatProjectsSub" class="text-[10px] text-zinc-500 mt-1 truncate">Memuat...</p>
+                                    </div>
+                                    <span class="admin-stat-icon bg-sky-500/10 border-sky-500/20 text-sky-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path></svg></span>
+                                </div>
+                            </div>
+                            <div class="admin-stat-card">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-zinc-500 font-black">Scene</p>
+                                        <p id="adminStatScenes" class="text-2xl sm:text-3xl font-black text-white mt-1.5 tabular-nums">—</p>
+                                        <p id="adminStatScenesSub" class="text-[10px] text-zinc-500 mt-1 truncate">Total naskah</p>
+                                    </div>
+                                    <span class="admin-stat-icon bg-violet-500/10 border-violet-500/20 text-violet-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"></path></svg></span>
+                                </div>
+                            </div>
+                            <div class="admin-stat-card">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-zinc-500 font-black">Aktivitas</p>
+                                        <p id="adminStatRecent" class="text-2xl sm:text-3xl font-black text-white mt-1.5 tabular-nums">—</p>
+                                        <p id="adminStatRecentSub" class="text-[10px] text-zinc-500 mt-1 truncate">7 hari terakhir</p>
+                                    </div>
+                                    <span class="admin-stat-icon bg-emerald-500/10 border-emerald-500/20 text-emerald-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h4l3-8 4 16 3-8h4"></path></svg></span>
+                                </div>
+                            </div>
                         </div>
-                        <div id="adminRecentProjects" class="space-y-2"></div>
-                    </div>
-                    <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800">
-                        <h3 class="text-sm font-bold text-white">Status Layanan</h3>
-                        <div class="grid sm:grid-cols-2 gap-2 mt-3 text-xs">
-                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Firebase Auth</span><span id="adminAuthStatus" class="font-bold text-zinc-300">—</span></div>
-                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Firestore</span><span id="adminDbStatus" class="font-bold text-zinc-300">—</span></div>
-                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Admin</span><span id="adminAccountStatus" class="font-bold text-zinc-300 break-all text-right">—</span></div>
-                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Sinkron terakhir</span><span id="adminLastSync" class="font-bold text-zinc-300 text-right">—</span></div>
-                        </div>
-                    </div>
-                </section>
 
-                <section id="adminUsersTab" class="hidden space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                        <div>
-                            <h3 class="text-sm font-bold text-white">Cari Pengguna</h3>
-                            <p class="text-[11px] text-zinc-500">Cari berdasarkan email atau UID, lalu atur API key dan durasi paket.</p>
-                        </div>
-                        <div class="flex items-center gap-2 w-full sm:w-auto">
-                            <input id="adminUserSearch" type="search" oninput="renderAdminUsers()" onkeydown="if(event.key==='Enter'){event.preventDefault();adminSearchUser();}" placeholder="Email atau UID pengguna..." class="w-full sm:w-72 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-500 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2.5 outline-none transition">
-                            <button type="button" onclick="adminSearchUser()" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Cari</button>
-                        </div>
-                    </div>
-                    <p id="adminUserSearchMeta" class="text-[11px] text-zinc-500"></p>
-                    <div id="adminUsersList" class="space-y-2"></div>
-                </section>
+                        <section id="adminOverviewTab" class="space-y-3 sm:space-y-4">
+                            <div class="grid xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-3 sm:gap-4">
+                                <div class="admin-card p-4 sm:p-5">
+                                    <div class="flex items-start justify-between gap-3 mb-3">
+                                        <div class="flex items-start gap-3">
+                                            <span class="admin-stat-icon bg-amber-500/10 border-amber-500/20 text-amber-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"></path></svg></span>
+                                            <div>
+                                                <p class="admin-eyebrow">Overview</p>
+                                                <h3 class="text-sm font-black text-white">Proyek Terbaru</h3>
+                                                <p class="text-[11px] text-zinc-500 mt-0.5">Data cloud dari seluruh pengguna</p>
+                                            </div>
+                                        </div>
+                                        <button type="button" onclick="adminSetTab('projects')" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-950/70 hover:bg-zinc-800 text-amber-300 text-[11px] font-bold border border-white/10 transition">Lihat semua <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                                    </div>
+                                    <div id="adminRecentProjects" class="space-y-2"></div>
+                                </div>
+                                <div class="admin-card p-4 sm:p-5">
+                                    <div class="flex items-start gap-3 mb-3">
+                                        <span class="admin-stat-icon bg-emerald-500/10 border-emerald-500/20 text-emerald-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h4l3-8 4 16 3-8h4"></path></svg></span>
+                                        <div>
+                                            <p class="admin-eyebrow">System</p>
+                                            <h3 class="text-sm font-black text-white">Status Layanan</h3>
+                                            <p class="text-[11px] text-zinc-500 mt-0.5">Koneksi dan sinkronisasi</p>
+                                        </div>
+                                    </div>
+                                    <div class="space-y-2 text-xs">
+                                        <div class="admin-service-row"><span class="text-zinc-500">Firebase Auth</span><span id="adminAuthStatus" class="font-bold text-zinc-300">—</span></div>
+                                        <div class="admin-service-row"><span class="text-zinc-500">Firestore</span><span id="adminDbStatus" class="font-bold text-zinc-300">—</span></div>
+                                        <div class="admin-service-row"><span class="text-zinc-500">Admin</span><span id="adminAccountStatus" class="font-bold text-zinc-300 break-all text-right">—</span></div>
+                                        <div class="admin-service-row"><span class="text-zinc-500">Sinkron terakhir</span><span id="adminLastSync" class="font-bold text-zinc-300 text-right">—</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
 
-                <section id="adminProjectsTab" class="hidden space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-sm font-bold text-white">Semua Proyek</h3>
-                            <p class="text-[11px] text-zinc-500">Proyek cloud dari seluruh pengguna</p>
-                        </div>
-                        <input id="adminProjectSearch" type="search" oninput="renderAdminProjects()" placeholder="Cari judul atau email..." class="w-full sm:w-72 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-500 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2.5 outline-none transition">
-                    </div>
-                    <div id="adminProjectsList" class="space-y-2"></div>
-                </section>
+                        <section id="adminUsersTab" class="hidden space-y-3">
+                            <div class="admin-card p-4 sm:p-5">
+                                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                                    <div class="flex items-start gap-3">
+                                        <span class="admin-stat-icon bg-sky-500/10 border-sky-500/20 text-sky-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 10a4 4 0 100-8 4 4 0 000 8zM23 20v-2a4 4 0 00-3-3.87M16 2.13a4 4 0 010 7.75"></path></svg></span>
+                                        <div>
+                                            <p class="admin-eyebrow">Kelola</p>
+                                            <h3 class="text-base font-black text-white">Cari Pengguna</h3>
+                                            <p class="text-[11px] text-zinc-500 mt-0.5">Cari berdasarkan email atau UID, lalu atur API key dan durasi paket.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 w-full lg:w-auto">
+                                        <div class="relative flex-1 lg:w-72">
+                                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"></path></svg>
+                                            <input id="adminUserSearch" type="search" oninput="renderAdminUsers()" onkeydown="if(event.key==='Enter'){event.preventDefault();adminSearchUser();}" placeholder="Email atau UID pengguna..." class="admin-input w-full pl-9 pr-3 py-2.5 text-xs text-zinc-100 placeholder-zinc-500">
+                                        </div>
+                                        <button type="button" onclick="adminSearchUser()" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold shadow-lg shadow-amber-500/15 transition">Cari</button>
+                                    </div>
+                                </div>
+                                <p id="adminUserSearchMeta" class="text-[11px] text-zinc-500 mt-3"></p>
+                            </div>
+                            <div id="adminUsersList" class="space-y-2"></div>
+                        </section>
 
-                <section id="adminLogsTab" class="hidden space-y-3">
-                    <div>
-                        <h3 class="text-sm font-bold text-white">Log Admin</h3>
-                        <p class="text-[11px] text-zinc-500">Catatan tindakan admin terbaru</p>
-                    </div>
-                    <div id="adminLogsList" class="space-y-2"></div>
-                </section>
+                        <section id="adminProjectsTab" class="hidden space-y-3">
+                            <div class="admin-card p-4 sm:p-5">
+                                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                                    <div class="flex items-start gap-3">
+                                        <span class="admin-stat-icon bg-violet-500/10 border-violet-500/20 text-violet-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path></svg></span>
+                                        <div>
+                                            <p class="admin-eyebrow">Konten</p>
+                                            <h3 class="text-base font-black text-white">Semua Proyek</h3>
+                                            <p class="text-[11px] text-zinc-500 mt-0.5">Proyek cloud dari seluruh pengguna</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative w-full lg:w-72">
+                                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"></path></svg>
+                                        <input id="adminProjectSearch" type="search" oninput="renderAdminProjects()" placeholder="Cari judul atau email..." class="admin-input w-full pl-9 pr-3 py-2.5 text-xs text-zinc-100 placeholder-zinc-500">
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="adminProjectsList" class="space-y-2"></div>
+                        </section>
 
-                <section id="adminSettingsTab" class="hidden space-y-3">
-                    <div>
-                        <h3 class="text-sm font-bold text-white">Pengaturan AI</h3>
-                        <p class="text-[11px] text-zinc-500">API key default untuk generate naskah dan chat ALTO.</p>
+                        <section id="adminLogsTab" class="hidden space-y-3">
+                            <div class="admin-card p-4 sm:p-5">
+                                <div class="flex items-start gap-3">
+                                    <span class="admin-stat-icon bg-orange-500/10 border-orange-500/20 text-orange-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"></path></svg></span>
+                                    <div>
+                                        <p class="admin-eyebrow">Audit</p>
+                                        <h3 class="text-base font-black text-white">Log Admin</h3>
+                                        <p class="text-[11px] text-zinc-500 mt-0.5">Catatan tindakan admin terbaru</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="adminLogsList" class="space-y-2"></div>
+                        </section>
+
+                        <section id="adminSettingsTab" class="hidden space-y-3">
+                            <div class="admin-card p-4 sm:p-5">
+                                <div class="flex items-start gap-3">
+                                    <span class="admin-stat-icon bg-amber-500/10 border-amber-500/20 text-amber-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"></path></svg></span>
+                                    <div>
+                                        <p class="admin-eyebrow">Konfigurasi</p>
+                                        <h3 class="text-base font-black text-white">Pengaturan AI</h3>
+                                        <p class="text-[11px] text-zinc-500 mt-0.5">API key default untuk generate naskah dan chat ALTO.</p>
+                                    </div>
+                                </div>
+                                <div class="mt-4 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[11px] text-zinc-500">Sumber: <strong id="adminDefaultKeySource" class="text-zinc-300">—</strong></span>
+                                        <span id="adminDefaultKeyPreview" class="text-[11px] font-mono text-zinc-400">—</span>
+                                    </div>
+                                    <div id="adminDefaultKeyStatus" class="p-3.5 rounded-xl bg-zinc-950/70 border border-white/5 text-xs text-zinc-300"></div>
+                                    <div>
+                                        <label for="adminDefaultGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kunci AI Default (Naskah &amp; Chat)</label>
+                                        <input id="adminDefaultGeminiKeyInput" type="password" placeholder="Masukkan kunci..." autocomplete="off" class="admin-input w-full text-sm text-zinc-100 p-3">
+                                        <p class="text-[11px] text-zinc-500 mt-1.5">Dipakai untuk generate naskah dan chat ALTO. Key gambar/video tetap diatur per pengguna di tab Pengguna.</p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <button type="button" onclick="adminDeleteDefaultGeminiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-white/5 transition">Hapus Key Default</button>
+                                        <button type="button" onclick="adminSaveDefaultGeminiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold shadow-lg shadow-amber-500/15 transition">SIMPAN KEY DEFAULT</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
                     </div>
-                    <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] text-zinc-500">Sumber: <strong id="adminDefaultKeySource" class="text-zinc-300">—</strong></span>
-                            <span id="adminDefaultKeyPreview" class="text-[11px] font-mono text-zinc-400">—</span>
-                        </div>
-                        <div id="adminDefaultKeyStatus" class="p-3.5 rounded-xl bg-zinc-950/70 border border-zinc-800 text-xs text-zinc-300"></div>
-                        <div>
-                            <label for="adminDefaultGeminiKeyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kunci AI Default (Naskah &amp; Chat)</label>
-                            <input id="adminDefaultGeminiKeyInput" type="password" placeholder="Masukkan kunci..." autocomplete="off" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-amber-500 text-sm text-zinc-100 p-3 outline-none transition">
-                            <p class="text-[11px] text-zinc-500 mt-1.5">Dipakai untuk generate naskah dan chat ALTO. Key gambar/video tetap diatur per pengguna di tab Pengguna.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <button type="button" onclick="adminDeleteDefaultGeminiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-800 transition">Hapus Key Default</button>
-                            <button type="button" onclick="adminSaveDefaultGeminiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">SIMPAN KEY DEFAULT</button>
-                        </div>
-                    </div>
-                </section>
+                </div>
             </div>
         </main>
     </div>
@@ -5836,11 +6150,12 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             });
             document.querySelectorAll('[data-admin-tab]').forEach(btn => {
                 const active = btn.getAttribute('data-admin-tab') === next;
-                btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ' + (
+                btn.className = 'admin-tab-btn admin-nav-btn shrink-0 ' + (
                     active
-                        ? 'bg-amber-500 text-zinc-950'
-                        : 'bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800'
+                        ? 'is-active bg-amber-500 text-zinc-950 border border-amber-400/40 shadow-lg shadow-amber-500/20'
+                        : 'bg-zinc-900/60 text-zinc-400 border border-white/5 hover:bg-zinc-800 hover:text-zinc-100'
                 );
+                btn.setAttribute('aria-current', active ? 'page' : 'false');
             });
             if (next === 'users') renderAdminUsers();
             if (next === 'projects') renderAdminProjects();

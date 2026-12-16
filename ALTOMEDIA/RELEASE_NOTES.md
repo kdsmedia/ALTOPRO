@@ -64,6 +64,10 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 
 ## Admin Panel
 
+- Tampilan Admin Panel dirombak lebih modern: header glass, aksen amber, dan latar gradien halus.
+- Menu admin memakai sidebar vertikal di desktop dan grid lima tombol rapi di layar kecil.
+- Tombol aksi header diringkas dan ditata ulang: **Muat Ulang**, **Mode Pengguna**, **Profil Admin**, **Logout**, dan **X**.
+- Kartu statistik memakai ikon berwarna, kartu konten seragam, dan kolom pencarian yang lebih jelas.
 - Login Google dengan **`appsidhanie@gmail.com`** otomatis membuka Admin Panel.
 - Admin dapat beralih ke **Mode Pengguna** untuk tetap menghasilkan naskah,
   gambar, dan video seperti pengguna biasa.
