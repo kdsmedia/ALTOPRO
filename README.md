@@ -8,7 +8,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | --- | --- |
 | Nama aplikasi | **ALTOPRO** |
 | Package name / applicationId | **com.altomedia.cineprompt** |
-| Version name / code | 1.0.32 / 33 |
+| Version name / code | 1.1.0 / 34 |
 | Min SDK / Target SDK | 24 / 36 |
 | Keystore | `ALTOPRO-upload.jks` (disimpan di luar repo) |
 | Key alias | `altopro-upload` |
@@ -16,7 +16,7 @@ Aplikasi Android (WebView) untuk CinePrompt AI — studio pembuat naskah, visual
 | Subject sertifikat | `CN=ALTOMEDIA, OU=Mobile, O=ALTOMEDIA, L=Jakarta, ST=DKI Jakarta, C=ID` |
 | SHA-256 sertifikat | `BF:02:4A:CE:F6:CE:E4:75:6B:BA:B8:89:E5:45:28:97:C7:1B:96:E5:7A:31:83:52:6E:E3:FF:1E:1E:BD:EF:F2` |
 
-APK release bertanda tangan: `dist/playstore/ALTOPRO-1.0.32-release.apk`.
+APK release bertanda tangan: `dist/playstore/ALTOPRO-1.1.0-release.apk`.
 
 > **Peringatan keamanan:** key lama (`ALTOMEDIA.jks`) dan password-nya pernah
 > masuk ke riwayat repo publik. Key itu sudah dipensiunkan dan tidak dipakai
@@ -164,7 +164,7 @@ app/google-services.json           # Konfigurasi Firebase Auth/Firestore
 apikeys.properties                 # Key naskah bawaan (lokal, tidak di-commit)
 keystore.properties                # Kredensial signing (lokal, tidak di-commit)
 ../ALTOPRO-secure/                 # Upload key baru (di luar repo)
-dist/playstore/ALTOPRO-1.0.32-release.apk # Hasil build lokal (tidak di-commit)
+dist/playstore/ALTOPRO-1.1.0-release.apk # Hasil build lokal (tidak di-commit)
 dist/playstore/                    # Paket rilis Play Store (tidak di-commit)
 ALTOMEDIA/                         # Salinan paket rilis yang di-commit ke repo
 ```
@@ -189,7 +189,7 @@ Prasyarat: JDK 17+ dan Android SDK dengan `platforms;android-36` serta
 ./gradlew assembleRelease
 ```
 
-Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.0.32-release.apk`
+Hasil build: `app/build/outputs/apk/release/ALTOPRO-1.1.0-release.apk`
 
 `apikeys.properties` bersifat opsional. Tanpa file itu, build tetap berjalan
 tetapi key naskah bawaan kosong dan pengguna harus mengisi Gemini API Key
@@ -225,6 +225,33 @@ keyPassword=<password aman>
 - Di browser, login Google memakai `signInWithPopup`. Di aplikasi Android,
   tombol login diarahkan ke Credential Manager native; fallback popup hanya
   dipakai bila bridge native tidak tersedia.
+
+## Admin Panel
+
+- Login dengan akun Google **`appsidhanie@gmail.com`** otomatis membuka
+  **Admin Panel** setelah autentikasi berhasil.
+- Admin dapat menekan **Mode Pengguna** untuk menutup panel dan memakai
+  aplikasi seperti pengguna biasa, termasuk generate naskah, gambar, dan video.
+  Tombol perisai di header membuka panel kembali.
+- Panel menampilkan ringkasan pengguna, proyek, jumlah scene, aktivitas tujuh
+  hari terakhir, daftar pengguna, semua proyek cloud, detail scene, dan log
+  tindakan admin.
+- Admin dapat menghapus proyek cloud atau seluruh data Firestore pengguna.
+  Akun Google pengguna tidak dihapus.
+- Pengecekan email di JavaScript hanya untuk tampilan. Akses data tetap
+  ditegakkan oleh `firestore.rules`; tanpa aturan itu, admin tidak bisa membaca
+  proyek pengguna lain.
+- Terapkan aturan dari root repo:
+
+  ```bash
+  firebase deploy --only firestore:rules
+  ```
+
+- Di versi web single HTML, isi `window.CINEPROMPT_FIREBASE_CONFIG` dengan
+  konfigurasi Firebase project `cineprompt-8a29c` agar login Google dan Admin
+  Panel aktif.
+- Email admin dapat diubah lewat `window.CINEPROMPT_ADMIN_EMAILS`, tetapi
+  `firestore.rules` juga harus diperbarui agar cocok.
 - Render gambar memakai model Gemini image terbaru (`gemini-3.1-flash-image`,
   dengan fallback `gemini-3-pro-image`, `gemini-3.1-flash-lite-image`, dan
   `gemini-2.5-flash-image`). Isi Gemini API Key lewat ikon gembok di header;

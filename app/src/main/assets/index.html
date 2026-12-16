@@ -90,6 +90,9 @@
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
                     <span id="googleAuthBtnLabel" class="hidden">Login Google</span>
                 </button>
+                <button id="adminPanelBtn" type="button" onclick="openAdminPanel()" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition items-center justify-center" title="Buka Admin Panel" aria-label="Buka Admin Panel">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 4v5c0 4.418-2.986 8.166-7 9-4.014-.834-7-4.582-7-9V7l7-4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path></svg>
+                </button>
                 <button type="button" onclick="toggleHistoryModal(true)" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/80 transition flex items-center justify-center" title="Proyek tersimpan" aria-label="Proyek tersimpan">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span id="savedCountBadge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-bold leading-4 text-center">0</span>
@@ -670,8 +673,134 @@
         </div>
     </section>
 
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="fixed inset-0 z-[70] hidden flex-col bg-zinc-950 text-zinc-100" style="position:fixed;inset:0;z-index:70;display:none;flex-direction:column;">
+        <header class="shrink-0 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l7 4v5c0 4.418-2.986 8.166-7 9-4.014-.834-7-4.582-7-9V7l7-4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-extrabold text-white">Admin Panel</h2>
+                        <p id="adminHeaderSubtitle" class="text-[11px] text-zinc-400 truncate">ALTOPRO / CinePrompt AI</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="refreshAdminData()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition">Muat Ulang</button>
+                    <button type="button" onclick="switchToUserMode()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold transition">Mode Pengguna</button>
+                    <button type="button" onclick="adminSignOut()" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold border border-rose-500/30 transition">Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto">
+            <div class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+                <div id="adminAlert" class="hidden rounded-xl border px-4 py-3 text-xs font-semibold"></div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Pengguna</p>
+                        <p id="adminStatUsers" class="text-2xl font-extrabold text-white mt-1">—</p>
+                        <p id="adminStatUsersSub" class="text-[11px] text-zinc-500 mt-0.5">Memuat...</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Proyek</p>
+                        <p id="adminStatProjects" class="text-2xl font-extrabold text-white mt-1">—</p>
+                        <p id="adminStatProjectsSub" class="text-[11px] text-zinc-500 mt-0.5">Memuat...</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Scene</p>
+                        <p id="adminStatScenes" class="text-2xl font-extrabold text-white mt-1">—</p>
+                        <p id="adminStatScenesSub" class="text-[11px] text-zinc-500 mt-0.5">Total naskah</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                        <p class="text-[10px] uppercase tracking-wide text-zinc-500 font-bold">Aktivitas</p>
+                        <p id="adminStatRecent" class="text-2xl font-extrabold text-white mt-1">—</p>
+                        <p id="adminStatRecentSub" class="text-[11px] text-zinc-500 mt-0.5">7 hari terakhir</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <button type="button" data-admin-tab="overview" onclick="adminSetTab('overview')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Ringkasan</button>
+                    <button type="button" data-admin-tab="users" onclick="adminSetTab('users')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Pengguna</button>
+                    <button type="button" data-admin-tab="projects" onclick="adminSetTab('projects')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Proyek</button>
+                    <button type="button" data-admin-tab="logs" onclick="adminSetTab('logs')" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0">Log Admin</button>
+                </div>
+
+                <section id="adminOverviewTab" class="space-y-4">
+                    <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Proyek Terbaru</h3>
+                                <p class="text-[11px] text-zinc-500">Data cloud dari seluruh pengguna</p>
+                            </div>
+                            <button type="button" onclick="adminSetTab('projects')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-[11px] font-bold border border-zinc-700 transition">Lihat semua</button>
+                        </div>
+                        <div id="adminRecentProjects" class="space-y-2"></div>
+                    </div>
+                    <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                        <h3 class="text-sm font-bold text-white">Status Layanan</h3>
+                        <div class="grid sm:grid-cols-2 gap-2 mt-3 text-xs">
+                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Firebase Auth</span><span id="adminAuthStatus" class="font-bold text-zinc-300">—</span></div>
+                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Firestore</span><span id="adminDbStatus" class="font-bold text-zinc-300">—</span></div>
+                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Admin</span><span id="adminAccountStatus" class="font-bold text-zinc-300 break-all text-right">—</span></div>
+                            <div class="flex items-center justify-between gap-2 rounded-xl bg-zinc-950/60 border border-zinc-800 px-3 py-2"><span class="text-zinc-500">Sinkron terakhir</span><span id="adminLastSync" class="font-bold text-zinc-300 text-right">—</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="adminUsersTab" class="hidden space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Pengguna</h3>
+                            <p class="text-[11px] text-zinc-500">Daftar akun yang tercatat di Firestore</p>
+                        </div>
+                        <input id="adminUserSearch" type="search" oninput="renderAdminUsers()" placeholder="Cari email atau UID..." class="w-full sm:w-72 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-500 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2.5 outline-none transition">
+                    </div>
+                    <div id="adminUsersList" class="space-y-2"></div>
+                </section>
+
+                <section id="adminProjectsTab" class="hidden space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Semua Proyek</h3>
+                            <p class="text-[11px] text-zinc-500">Proyek cloud dari seluruh pengguna</p>
+                        </div>
+                        <input id="adminProjectSearch" type="search" oninput="renderAdminProjects()" placeholder="Cari judul atau email..." class="w-full sm:w-72 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-amber-500 text-xs text-zinc-100 placeholder-zinc-500 px-3 py-2.5 outline-none transition">
+                    </div>
+                    <div id="adminProjectsList" class="space-y-2"></div>
+                </section>
+
+                <section id="adminLogsTab" class="hidden space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Log Admin</h3>
+                        <p class="text-[11px] text-zinc-500">Catatan tindakan admin terbaru</p>
+                    </div>
+                    <div id="adminLogsList" class="space-y-2"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Project Detail -->
+    <div id="adminDetailModal" class="fixed inset-0 z-[80] hidden items-start justify-center bg-black/80 backdrop-blur-sm p-4 pt-16 pb-24" style="position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;padding-top:64px;padding-bottom:96px;">
+        <div class="w-full max-w-2xl rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden flex flex-col" style="max-height:calc(100vh - 160px);">
+            <div class="p-5 border-b border-zinc-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 id="adminDetailTitle" class="text-lg font-bold text-white break-words">Detail Proyek</h3>
+                    <p id="adminDetailSubtitle" class="text-xs text-zinc-400 break-words">—</p>
+                </div>
+                <button type="button" onclick="toggleAdminDetail(false)" class="p-2 shrink-0 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white transition" aria-label="Tutup detail">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="adminDetailBody" class="p-5 overflow-y-auto text-sm text-zinc-300 leading-relaxed space-y-3"></div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
-    <div id="toastContainer" class="fixed bottom-5 left-3 right-3 z-50 space-y-2 pointer-events-none sm:left-auto sm:right-5 sm:w-full sm:max-w-sm"></div>
+    <div id="toastContainer" class="fixed bottom-5 left-3 right-3 z-[100] space-y-2 pointer-events-none sm:left-auto sm:right-5 sm:w-full sm:max-w-sm" style="z-index:100"></div>
 
     <!-- Main Application Script -->
     <script>
@@ -703,6 +832,21 @@
         let progressLabelValue = 'Menyiapkan produksi...';
         let uploadedCastPhotos = [];
         let savedProjects = [];
+        const ADMIN_EMAILS = Array.isArray(window.CINEPROMPT_ADMIN_EMAILS) && window.CINEPROMPT_ADMIN_EMAILS.length
+            ? window.CINEPROMPT_ADMIN_EMAILS.map(email => String(email).trim().toLowerCase()).filter(Boolean)
+            : ['appsidhanie@gmail.com'];
+        window.CINEPROMPT_ADMIN_EMAILS = ADMIN_EMAILS;
+        let currentAuthUser = null;
+        let adminState = {
+            users: [],
+            projects: [],
+            logs: [],
+            loadedAt: null,
+            loading: false,
+            tab: 'overview',
+            userMode: false,
+            lastAuthUid: null
+        };
         let currentThumbnailDataUrl = "";
         let sceneImageStore = {};
         let sceneVideoStore = {};
@@ -1148,7 +1292,7 @@
         function getAppVersion() {
             if (window.CINEPROMPT_APP_VERSION) return String(window.CINEPROMPT_APP_VERSION);
             const match = String(navigator.userAgent || '').match(/ALTOPRO\/([\d.]+)/);
-            return match ? match[1] : '1.0.32';
+            return match ? match[1] : '1.1.0';
         }
 
         const rewardAdWaiters = new Map();
@@ -4675,6 +4819,434 @@ STRICT CONTINUITY & LOCKING RULES (DO NOT CHANGE CLOTHES, HOUSE SHAPE, COLORS, O
         }
 
         // =========================================================================
+        // 11b. ADMIN PANEL
+        // =========================================================================
+        function isAdminEmail(email) {
+            return ADMIN_EMAILS.includes(String(email || '').trim().toLowerCase());
+        }
+
+        function isCurrentUserAdmin() {
+            return isAdminEmail(currentAuthUser?.email);
+        }
+
+        function adminDateValue(value) {
+            if (!value) return null;
+            if (typeof value.toDate === 'function') return value.toDate();
+            if (typeof value.seconds === 'number') return new Date(value.seconds * 1000);
+            const parsed = new Date(value);
+            return Number.isNaN(parsed.getTime()) ? null : parsed;
+        }
+
+        function formatAdminDate(value) {
+            const date = adminDateValue(value);
+            return date ? date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+        }
+
+        function adminProjectOwner(project) {
+            if (project?.ownerEmail) return project.ownerEmail;
+            const owner = adminState.users.find(user => user.uid === project?.ownerUid);
+            if (owner?.email) return owner.email;
+            return project?.ownerUid ? `UID ${String(project.ownerUid).slice(0, 10)}…` : 'Tidak diketahui';
+        }
+
+        function adminShowAlert(message, type = 'info') {
+            const el = document.getElementById('adminAlert');
+            if (!el) return;
+            el.className = 'rounded-xl border px-4 py-3 text-xs font-semibold ' + (
+                type === 'error'
+                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                    : type === 'success'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                        : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+            );
+            el.textContent = message;
+            el.classList.toggle('hidden', !message);
+        }
+
+        function handleAuthUserChanged(user) {
+            const previousUid = adminState.lastAuthUid;
+            currentAuthUser = user ? {
+                uid: user.uid || '',
+                email: user.email || '',
+                displayName: user.displayName || '',
+                photoURL: user.photoURL || '',
+                isAnonymous: Boolean(user.isAnonymous)
+            } : null;
+            adminState.lastAuthUid = currentAuthUser?.uid || null;
+            const admin = isCurrentUserAdmin();
+            const btn = document.getElementById('adminPanelBtn');
+            if (btn) {
+                btn.classList.toggle('hidden', !admin);
+                btn.style.display = admin ? 'inline-flex' : 'none';
+            }
+            const subtitle = document.getElementById('adminHeaderSubtitle');
+            if (subtitle) subtitle.textContent = currentAuthUser?.email || 'ALTOPRO / CinePrompt AI';
+            if (!admin) {
+                adminState.userMode = false;
+                closeAdminPanel();
+                return;
+            }
+            if (previousUid !== currentAuthUser.uid) {
+                adminState.userMode = false;
+            }
+            if (!adminState.userMode) {
+                setTimeout(() => {
+                    if (isCurrentUserAdmin() && !adminState.userMode) openAdminPanel();
+                }, 250);
+            }
+        }
+
+        function openAdminPanel() {
+            if (!isCurrentUserAdmin()) {
+                showToast('Admin Panel hanya tersedia untuk akun admin.', 'error');
+                return;
+            }
+            const panel = document.getElementById('adminPanel');
+            if (!panel) return;
+            adminState.userMode = false;
+            panel.classList.remove('hidden');
+            panel.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            adminSetTab(adminState.tab || 'overview');
+            refreshAdminData();
+        }
+
+        function closeAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            if (panel) {
+                panel.classList.add('hidden');
+                panel.style.display = 'none';
+            }
+            document.body.style.overflow = '';
+        }
+
+        function switchToUserMode() {
+            if (!isCurrentUserAdmin()) return;
+            adminState.userMode = true;
+            closeAdminPanel();
+            showToast('Mode pengguna aktif. Anda tetap bisa generate seperti pengguna lain.', 'info');
+        }
+
+        function adminSignOut() {
+            closeAdminPanel();
+            if (window.cloudStorageBridge && typeof window.cloudStorageBridge.toggleGoogleSignIn === 'function') {
+                window.cloudStorageBridge.toggleGoogleSignIn();
+            }
+        }
+
+        function adminSetTab(tab) {
+            const allowed = ['overview', 'users', 'projects', 'logs'];
+            const next = allowed.includes(tab) ? tab : 'overview';
+            adminState.tab = next;
+            allowed.forEach(name => {
+                const section = document.getElementById(`admin${name.charAt(0).toUpperCase()}${name.slice(1)}Tab`);
+                if (section) section.classList.toggle('hidden', name !== next);
+            });
+            document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+                const active = btn.getAttribute('data-admin-tab') === next;
+                btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ' + (
+                    active
+                        ? 'bg-amber-500 text-zinc-950'
+                        : 'bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800'
+                );
+            });
+            if (next === 'users') renderAdminUsers();
+            if (next === 'projects') renderAdminProjects();
+            if (next === 'logs') renderAdminLogs();
+        }
+
+        async function refreshAdminData() {
+            if (!isCurrentUserAdmin()) return;
+            const bridge = window.cloudStorageBridge;
+            if (!bridge || typeof bridge.listAllProjects !== 'function') {
+                adminShowAlert('Firebase belum siap. Login Google dan konfigurasi Firebase diperlukan.', 'error');
+                return;
+            }
+            if (typeof bridge.isFirestoreReady === 'function' && !bridge.isFirestoreReady()) {
+                adminShowAlert('Firestore belum dikonfigurasi. Isi CINEPROMPT_FIREBASE_CONFIG terlebih dahulu.', 'error');
+                renderAdminData();
+                return;
+            }
+            adminState.loading = true;
+            adminShowAlert('Memuat data admin...', 'info');
+            try {
+                const [users, projects, logs] = await Promise.all([
+                    bridge.listAdminUsers(),
+                    bridge.listAllProjects(),
+                    bridge.listAdminLogs().catch(() => [])
+                ]);
+                adminState.users = Array.isArray(users) ? users : [];
+                adminState.projects = Array.isArray(projects) ? projects : [];
+                adminState.logs = Array.isArray(logs) ? logs : [];
+                adminState.loadedAt = new Date();
+                adminShowAlert('', 'info');
+            } catch (err) {
+                adminShowAlert(err?.message || 'Gagal memuat data admin.', 'error');
+            } finally {
+                adminState.loading = false;
+                renderAdminData();
+            }
+        }
+
+        function adminMergedUsers() {
+            const map = new Map();
+            adminState.users.forEach(user => {
+                if (user?.uid) map.set(user.uid, { ...user });
+            });
+            adminState.projects.forEach(project => {
+                const uid = project?.ownerUid;
+                if (!uid) return;
+                if (!map.has(uid)) {
+                    map.set(uid, {
+                        uid,
+                        email: project.ownerEmail || '',
+                        displayName: '',
+                        isAnonymous: !project.ownerEmail,
+                        lastSeenAt: project.savedAt || null,
+                        derivedFromProject: true
+                    });
+                }
+            });
+            return [...map.values()].sort((a, b) => {
+                const da = adminDateValue(a.lastSeenAt)?.getTime() || 0;
+                const db = adminDateValue(b.lastSeenAt)?.getTime() || 0;
+                return db - da;
+            });
+        }
+
+        function renderAdminData() {
+            const users = adminMergedUsers();
+            const projects = adminState.projects;
+            const scenes = projects.reduce((total, project) => total + (Array.isArray(project.scenes) ? project.scenes.length : 0), 0);
+            const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const recent = projects.filter(project => {
+                const date = adminDateValue(project.savedAt || project.createdAt);
+                return date && date.getTime() >= weekAgo;
+            }).length;
+
+            const setText = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = String(value);
+            };
+            setText('adminStatUsers', users.length);
+            setText('adminStatUsersSub', users.filter(user => !user.isAnonymous).length + ' akun Google');
+            setText('adminStatProjects', projects.length);
+            setText('adminStatProjectsSub', projects.filter(project => {
+                const date = adminDateValue(project.savedAt);
+                return date && date.getTime() >= weekAgo;
+            }).length + ' baru minggu ini');
+            setText('adminStatScenes', scenes);
+            setText('adminStatScenesSub', 'Total naskah');
+            setText('adminStatRecent', recent);
+            setText('adminStatRecentSub', '7 hari terakhir');
+            setText('adminAuthStatus', currentAuthUser ? 'Aktif' : 'Tidak aktif');
+            setText('adminDbStatus', adminState.loadedAt ? 'Terhubung' : 'Belum tersinkron');
+            setText('adminAccountStatus', currentAuthUser?.email || '—');
+            setText('adminLastSync', adminState.loadedAt ? formatAdminDate(adminState.loadedAt) : '—');
+            const subtitle = document.getElementById('adminHeaderSubtitle');
+            if (subtitle) subtitle.textContent = currentAuthUser?.email || 'ALTOPRO / CinePrompt AI';
+
+            renderAdminRecentProjects();
+            renderAdminUsers();
+            renderAdminProjects();
+            renderAdminLogs();
+        }
+
+        function adminEmptyState(text) {
+            return `<p class="text-xs text-zinc-500 text-center py-8">${escapeHtmlText(text)}</p>`;
+        }
+
+        function adminProjectCard(project, compact = false) {
+            const title = project?.title || 'Tanpa judul';
+            const owner = adminProjectOwner(project);
+            const sceneCount = Array.isArray(project?.scenes) ? project.scenes.length : 0;
+            const savedAt = formatAdminDate(project?.savedAt || project?.createdAt);
+            const ownerUid = escapeHtmlText(project?.ownerUid || '');
+            const projectId = escapeHtmlText(project?.id || '');
+            if (compact) {
+                return `
+                    <button type="button" onclick="adminShowProjectDetail('${ownerUid}', '${projectId}')" class="w-full text-left p-3 rounded-xl bg-zinc-950/60 hover:bg-zinc-800/80 border border-zinc-800 transition">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">${escapeHtmlText(title)}</p>
+                                <p class="text-[11px] text-zinc-500 truncate">${escapeHtmlText(owner)} • ${sceneCount} scene</p>
+                            </div>
+                            <span class="text-[10px] text-zinc-500 shrink-0">${escapeHtmlText(savedAt)}</span>
+                        </div>
+                    </button>
+                `;
+            }
+            return `
+                <div class="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white break-words">${escapeHtmlText(title)}</p>
+                        <p class="text-[11px] text-zinc-400 break-words mt-0.5">${escapeHtmlText(owner)}</p>
+                        <p class="text-[11px] text-zinc-500 mt-1">${sceneCount} scene • ${escapeHtmlText(project?.dialogueLanguage || 'Bahasa tidak diketahui')} • ${escapeHtmlText(savedAt)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="adminShowProjectDetail('${ownerUid}', '${projectId}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-semibold border border-zinc-700 transition">Detail</button>
+                        <button type="button" onclick="adminDeleteProject('${ownerUid}', '${projectId}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-700 transition">Hapus</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAdminRecentProjects() {
+            const el = document.getElementById('adminRecentProjects');
+            if (!el) return;
+            const recent = [...adminState.projects]
+                .sort((a, b) => (adminDateValue(b.savedAt || b.createdAt)?.getTime() || 0) - (adminDateValue(a.savedAt || a.createdAt)?.getTime() || 0))
+                .slice(0, 5);
+            el.innerHTML = recent.length
+                ? recent.map(project => adminProjectCard(project, true)).join('')
+                : adminEmptyState('Belum ada proyek cloud.');
+        }
+
+        function renderAdminUsers() {
+            const el = document.getElementById('adminUsersList');
+            if (!el) return;
+            const query = String(document.getElementById('adminUserSearch')?.value || '').trim().toLowerCase();
+            const users = adminMergedUsers().filter(user => {
+                if (!query) return true;
+                return `${user.email || ''} ${user.displayName || ''} ${user.uid || ''}`.toLowerCase().includes(query);
+            });
+            if (!users.length) {
+                el.innerHTML = adminEmptyState('Tidak ada pengguna yang cocok.');
+                return;
+            }
+            el.innerHTML = users.map(user => {
+                const projectCount = adminState.projects.filter(project => project.ownerUid === user.uid).length;
+                const label = user.email || (user.isAnonymous ? 'Pengguna anonim' : 'Tanpa email');
+                return `
+                    <div class="p-4 rounded-xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-white break-all">${escapeHtmlText(label)}</p>
+                            <p class="text-[11px] text-zinc-500 break-all mt-0.5">UID: ${escapeHtmlText(user.uid || '—')}</p>
+                            <p class="text-[11px] text-zinc-500 mt-1">${projectCount} proyek • Terakhir aktif: ${escapeHtmlText(formatAdminDate(user.lastSeenAt))}</p>
+                        </div>
+                        <button type="button" onclick="adminDeleteUserData('${escapeHtmlText(user.uid || '')}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold border border-zinc-700 transition shrink-0">Hapus Data</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminProjects() {
+            const el = document.getElementById('adminProjectsList');
+            if (!el) return;
+            const query = String(document.getElementById('adminProjectSearch')?.value || '').trim().toLowerCase();
+            const projects = [...adminState.projects]
+                .filter(project => {
+                    if (!query) return true;
+                    return `${project.title || ''} ${project.ownerEmail || ''} ${project.ownerUid || ''}`.toLowerCase().includes(query);
+                })
+                .sort((a, b) => (adminDateValue(b.savedAt || b.createdAt)?.getTime() || 0) - (adminDateValue(a.savedAt || a.createdAt)?.getTime() || 0));
+            el.innerHTML = projects.length
+                ? projects.map(project => adminProjectCard(project)).join('')
+                : adminEmptyState('Tidak ada proyek yang cocok.');
+        }
+
+        function renderAdminLogs() {
+            const el = document.getElementById('adminLogsList');
+            if (!el) return;
+            const logs = [...adminState.logs]
+                .sort((a, b) => (adminDateValue(b.createdAt)?.getTime() || 0) - (adminDateValue(a.createdAt)?.getTime() || 0))
+                .slice(0, 100);
+            if (!logs.length) {
+                el.innerHTML = adminEmptyState('Belum ada log admin.');
+                return;
+            }
+            const labels = {
+                delete_project: 'Hapus proyek',
+                delete_user_data: 'Hapus data pengguna',
+                admin_login: 'Login admin'
+            };
+            el.innerHTML = logs.map(log => `
+                <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-white">${escapeHtmlText(labels[log.action] || log.action || 'Aksi admin')}</p>
+                            <p class="text-[11px] text-zinc-500 break-all mt-0.5">Target: ${escapeHtmlText(log.target || '—')}</p>
+                        </div>
+                        <span class="text-[10px] text-zinc-500 shrink-0">${escapeHtmlText(formatAdminDate(log.createdAt))}</span>
+                    </div>
+                    ${log.adminEmail ? `<p class="text-[10px] text-zinc-600 mt-1 break-all">Oleh: ${escapeHtmlText(log.adminEmail)}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function adminDeleteProject(ownerUid, projectId) {
+            if (!isCurrentUserAdmin() || !ownerUid || !projectId) return;
+            if (!confirm('Hapus proyek ini dari cloud? Tindakan ini tidak bisa dibatalkan.')) return;
+            try {
+                await window.cloudStorageBridge.adminDeleteProject(ownerUid, projectId);
+                adminState.projects = adminState.projects.filter(project => !(project.ownerUid === ownerUid && project.id === projectId));
+                renderAdminData();
+                showToast('Proyek cloud dihapus.', 'success');
+            } catch (err) {
+                showToast(err?.message || 'Gagal menghapus proyek.', 'error');
+            }
+        }
+
+        async function adminDeleteUserData(uid) {
+            if (!isCurrentUserAdmin() || !uid) return;
+            if (!confirm('Hapus seluruh data Firestore pengguna ini? Akun Google tidak dihapus.')) return;
+            try {
+                await window.cloudStorageBridge.adminDeleteUserData(uid);
+                adminState.users = adminState.users.filter(user => user.uid !== uid);
+                adminState.projects = adminState.projects.filter(project => project.ownerUid !== uid);
+                renderAdminData();
+                showToast('Data pengguna dihapus dari Firestore.', 'success');
+            } catch (err) {
+                showToast(err?.message || 'Gagal menghapus data pengguna.', 'error');
+            }
+        }
+
+        function adminShowProjectDetail(ownerUid, projectId) {
+            if (!isCurrentUserAdmin()) return;
+            const project = adminState.projects.find(item => item.ownerUid === ownerUid && item.id === projectId);
+            if (!project) {
+                showToast('Detail proyek tidak ditemukan.', 'warning');
+                return;
+            }
+            const title = document.getElementById('adminDetailTitle');
+            const subtitle = document.getElementById('adminDetailSubtitle');
+            const body = document.getElementById('adminDetailBody');
+            if (title) title.textContent = project.title || 'Tanpa judul';
+            if (subtitle) subtitle.textContent = `${adminProjectOwner(project)} • ${formatAdminDate(project.savedAt || project.createdAt)}`;
+            const scenes = Array.isArray(project.scenes) ? project.scenes : [];
+            if (body) {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3"><p class="text-zinc-500">Scene</p><p class="font-bold text-white mt-0.5">${scenes.length}</p></div>
+                        <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-3"><p class="text-zinc-500">Bahasa</p><p class="font-bold text-white mt-0.5">${escapeHtmlText(project.dialogueLanguage || '—')}</p></div>
+                    </div>
+                    <div class="space-y-2">
+                        ${scenes.length ? scenes.slice(0, 80).map(scene => `
+                            <div class="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-bold text-amber-300">Scene ${escapeHtmlText(scene.sceneNumber || '—')}</p>
+                                    <p class="text-[10px] text-zinc-500">${escapeHtmlText(scene.locationName || '')}</p>
+                                </div>
+                                <p class="text-[11px] text-zinc-400 mt-1 break-words">${escapeHtmlText(scene.actionDescription || '')}</p>
+                                ${scene.dialog ? `<p class="text-[11px] text-zinc-300 mt-1 break-words">${escapeHtmlText(scene.dialog)}</p>` : ''}
+                            </div>
+                        `).join('') : '<p class="text-xs text-zinc-500">Tidak ada scene.</p>'}
+                        ${scenes.length > 80 ? '<p class="text-[10px] text-zinc-500">Menampilkan 80 scene pertama.</p>' : ''}
+                    </div>
+                `;
+            }
+            toggleAdminDetail(true);
+        }
+
+        function toggleAdminDetail(open) {
+            const modal = document.getElementById('adminDetailModal');
+            if (!modal) return;
+            modal.classList.toggle('hidden', !open);
+            modal.style.display = open ? 'flex' : 'none';
+        }
+
+
+        // =========================================================================
         // 12. CHAT ALTO — ASISTEN CINEPROMPT
         // =========================================================================
         const ALTO_CHAT_STORAGE = 'cineprompt_alto_chat_v1';
@@ -5785,6 +6357,22 @@ ACTIONS:
         window.deleteSavedProject = deleteSavedProject;
         window.handleGoogleAuthAction = handleGoogleAuthAction;
         window.toggleHistoryModal = toggleHistoryModal;
+        window.onAltoAuthUserChanged = handleAuthUserChanged;
+        window.openAdminPanel = openAdminPanel;
+        window.closeAdminPanel = closeAdminPanel;
+        window.switchToUserMode = switchToUserMode;
+        window.adminSignOut = adminSignOut;
+        window.adminSetTab = adminSetTab;
+        window.refreshAdminData = refreshAdminData;
+        window.renderAdminUsers = renderAdminUsers;
+        window.renderAdminProjects = renderAdminProjects;
+        window.renderAdminLogs = renderAdminLogs;
+        window.renderAdminData = renderAdminData;
+        window.adminDeleteProject = adminDeleteProject;
+        window.adminDeleteUserData = adminDeleteUserData;
+        window.adminShowProjectDetail = adminShowProjectDetail;
+        window.toggleAdminDetail = toggleAdminDetail;
+        window.isAdminEmail = isAdminEmail;
         window.safeLocalStorageGet = safeLocalStorageGet;
         window.persistLocalProjects = persistLocalProjects;
         window.updateSavedBadgeAndList = updateSavedBadgeAndList;
@@ -5830,15 +6418,47 @@ ACTIONS:
             setDoc,
             deleteDoc,
             collection,
+            collectionGroup,
+            addDoc,
+            serverTimestamp,
             getDocs,
             onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cineprompt-ai-default';
+        const adminEmails = Array.isArray(window.CINEPROMPT_ADMIN_EMAILS) && window.CINEPROMPT_ADMIN_EMAILS.length
+            ? window.CINEPROMPT_ADMIN_EMAILS.map(email => String(email).trim().toLowerCase()).filter(Boolean)
+            : ['appsidhanie@gmail.com'];
         let auth = null;
         let db = null;
         let currentUser = null;
         let unsubscribeProjects = null;
+        let lastAdminLoginUid = null;
+
+        function isAdminAccount(user) {
+            return Boolean(user && !user.isAnonymous && adminEmails.includes(String(user.email || '').trim().toLowerCase()));
+        }
+
+        function requireAdmin() {
+            if (!isAdminAccount(currentUser)) throw new Error('Akses admin ditolak.');
+            if (!db) throw new Error('Firestore belum dikonfigurasi.');
+        }
+
+        async function logAdminAction(action, target, details = {}) {
+            if (!isAdminAccount(currentUser) || !db) return;
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'adminLogs'), {
+                    action,
+                    target: String(target || ''),
+                    details,
+                    adminEmail: currentUser.email || '',
+                    adminUid: currentUser.uid || '',
+                    createdAt: serverTimestamp()
+                });
+            } catch (err) {
+                console.warn('Gagal menulis log admin:', err);
+            }
+        }
 
         function updateGoogleButtonUI(user) {
             const btn = document.getElementById('googleAuthBtn');
@@ -5930,6 +6550,23 @@ ACTIONS:
                 onAuthStateChanged(auth, (user) => {
                     currentUser = user;
                     updateGoogleButtonUI(user);
+                    if (user && db) {
+                        setDoc(doc(db, 'artifacts', appId, 'users', user.uid), {
+                            uid: user.uid,
+                            email: user.email || '',
+                            displayName: user.displayName || '',
+                            photoURL: user.photoURL || '',
+                            isAnonymous: Boolean(user.isAnonymous),
+                            lastSeenAt: serverTimestamp()
+                        }, { merge: true }).catch(err => console.warn('Gagal menyimpan profil pengguna:', err));
+                    }
+                    if (isAdminAccount(user) && lastAdminLoginUid !== user.uid) {
+                        lastAdminLoginUid = user.uid;
+                        logAdminAction('admin_login', user.email || user.uid);
+                    }
+                    if (typeof window.onAltoAuthUserChanged === 'function') {
+                        window.onAltoAuthUserChanged(user);
+                    }
                     if (user && !user.isAnonymous) {
                         subscribeToUserProjects(user);
                     } else if (unsubscribeProjects) {
@@ -5945,6 +6582,63 @@ ACTIONS:
         window.cloudStorageBridge = {
             isGoogleSignedIn() {
                 return Boolean(currentUser && !currentUser.isAnonymous && db);
+            },
+            isFirestoreReady() {
+                return Boolean(db);
+            },
+            getCurrentUser() {
+                return currentUser ? {
+                    uid: currentUser.uid || '',
+                    email: currentUser.email || '',
+                    displayName: currentUser.displayName || '',
+                    photoURL: currentUser.photoURL || '',
+                    isAnonymous: Boolean(currentUser.isAnonymous)
+                } : null;
+            },
+            isAdmin() {
+                return isAdminAccount(currentUser);
+            },
+            async listAdminUsers() {
+                requireAdmin();
+                const snapshot = await getDocs(collection(db, 'artifacts', appId, 'users'));
+                return snapshot.docs.map(item => ({ uid: item.id, ...item.data() }));
+            },
+            async listAllProjects() {
+                requireAdmin();
+                const snapshot = await getDocs(collectionGroup(db, 'projects'));
+                return snapshot.docs.map(item => {
+                    const data = item.data() || {};
+                    let scenes = data.scenes;
+                    if (typeof scenes === 'string') {
+                        try { scenes = JSON.parse(scenes); } catch (_) { scenes = []; }
+                    }
+                    return {
+                        ...data,
+                        id: item.id,
+                        ownerUid: item.ref.parent.parent?.id || data.ownerUid || '',
+                        ownerEmail: data.ownerEmail || '',
+                        scenes: Array.isArray(scenes) ? scenes : []
+                    };
+                });
+            },
+            async listAdminLogs() {
+                requireAdmin();
+                const snapshot = await getDocs(collection(db, 'artifacts', appId, 'adminLogs'));
+                return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+            },
+            async adminDeleteProject(ownerUid, projectId) {
+                requireAdmin();
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', ownerUid, 'projects', projectId));
+                await logAdminAction('delete_project', projectId, { ownerUid });
+            },
+            async adminDeleteUserData(uid) {
+                requireAdmin();
+                const snapshot = await getDocs(collection(db, 'artifacts', appId, 'users', uid, 'projects'));
+                for (const item of snapshot.docs) {
+                    await deleteDoc(item.ref);
+                }
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', uid)).catch(() => {});
+                await logAdminAction('delete_user_data', uid);
             },
             async toggleGoogleSignIn() {
                 if (!auth) {
@@ -6002,6 +6696,9 @@ ACTIONS:
                     const projectsRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'projects');
                     const snapshot = await getDocs(projectsRef);
                     await Promise.all(snapshot.docs.map(item => deleteDoc(item.ref)));
+                }
+                if (db && currentUser) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid)).catch(() => {});
                 }
                 await deleteUser(currentUser);
             }

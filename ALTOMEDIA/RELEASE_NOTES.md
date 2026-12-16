@@ -1,8 +1,20 @@
-# Release Notes — ALTOPRO 1.0.32 (33)
+# Release Notes — ALTOPRO 1.1.0 (34)
 
 ## Ringkasan
 
-Pipeline video sekarang memakai frame referensi wajib, first-frame lock, gerakan kamera yang diturunkan dari tipe shot, timeline 10 detik, prompt terstruktur, dan quality check lokal. Hasil gelap, beku, atau terdeteksi cut ditolak dan dirender ulang.
+Rilis ini menambahkan Admin Panel untuk akun Google admin, lengkap dengan Mode Pengguna, statistik cloud, daftar pengguna/proyek, detail scene, aksi hapus, dan log admin. Pipeline video tetap memakai frame referensi wajib, first-frame lock, gerakan kamera dari tipe shot, timeline 10 detik, prompt terstruktur, dan quality check lokal.
+
+## Admin Panel
+
+- Login Google dengan **`appsidhanie@gmail.com`** otomatis membuka Admin Panel.
+- Admin dapat beralih ke **Mode Pengguna** untuk tetap menghasilkan naskah,
+  gambar, dan video seperti pengguna biasa.
+- Panel menampilkan statistik pengguna, proyek, scene, aktivitas tujuh hari,
+  daftar pengguna, semua proyek cloud, detail scene, dan log admin.
+- Admin dapat menghapus proyek cloud atau data Firestore pengguna. Akun Google
+  pengguna tidak dihapus.
+- Akses data ditegakkan oleh `firestore.rules`, bukan hanya pengecekan email di
+  JavaScript. Terapkan aturan dengan `firebase deploy --only firestore:rules`.
 
 ## Perubahan
 
@@ -17,13 +29,13 @@ Pipeline video sekarang memakai frame referensi wajib, first-frame lock, gerakan
 - **Metadata video:** durasi, resolusi, status QC, dan jumlah cut ditampilkan setelah render.
 - **Tampilan timeline:** kartu scene menampilkan jendela waktu dialog dan aksi.
 - **Ekspresi per dialog:** `expression` dan `bodyLanguage` tetap wajib dan masuk ke timeline.
-- **Versi:** 1.0.32 / 33.
+- **Versi:** 1.1.0 / 34.
 
 ## Verifikasi build
 
 - `assembleRelease`: sukses.
 - `bundleRelease`: sukses.
-- APK: `versionCode 33`, `versionName 1.0.32`, targetSdk 36.
+- APK: `versionCode 34`, `versionName 1.1.0`, targetSdk 36.
 - APK signature: v2 valid.
 - AAB: signed dan berisi `base/assets/index.html`.
 
