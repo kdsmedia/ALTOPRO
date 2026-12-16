@@ -39,6 +39,9 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 
 ## Chat ALTO & Sinopsis
 
+- Tombol chat ALTO memakai ikon kepala robot dengan animasi bounce dan ring pulse.
+- Balon sapaan **Hai, ALTO disini siap bantu kamu** tampil setelah promo ditutup, bisa ditutup manual, dan muncul lagi saat tombol chat di-hover.
+- Ikon kepala robot juga dipakai di header panel chat ALTO.
 - ALTO memandu wawancara empat pertanyaan untuk film baru.
 - Setelah jawaban cukup, ALTO menyusun sinopsis dan menampilkannya sebagai kartu bacaan di chat.
 - Pengguna dapat membaca sinopsis lengkap sebelum menekan tombol **JADIKAN SINOPSIS**.

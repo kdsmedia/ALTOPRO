@@ -67,6 +67,30 @@
             transform-origin: left center;
             animation: fakeNotificationProgress 5.2s linear forwards;
         }
+        @keyframes altoRobotBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            30% { transform: translateY(-7px) rotate(-3deg); }
+            55% { transform: translateY(-2px) rotate(2deg); }
+            72% { transform: translateY(-4px) rotate(0deg); }
+        }
+        .alto-robot-icon {
+            transform-origin: 50% 70%;
+            animation: altoRobotBounce 1.9s ease-in-out infinite;
+        }
+        @keyframes altoChatPulse {
+            0% { transform: scale(.92); opacity: .7; }
+            75%, 100% { transform: scale(1.38); opacity: 0; }
+        }
+        .alto-chat-pulse {
+            animation: altoChatPulse 2.4s ease-out infinite;
+        }
+        @keyframes altoBubbleIn {
+            from { opacity: 0; transform: translateY(10px) scale(.94); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .alto-chat-bubble {
+            animation: altoBubbleIn .35s cubic-bezier(.2, .8, .2, 1) both;
+        }
         .alto-progress-bar {
             background-size: 200% 100%;
             animation: altoShimmer 1.4s linear infinite;
@@ -82,6 +106,9 @@
             .promo-card,
             .fake-notification,
             .fake-notification-progress,
+            .alto-robot-icon,
+            .alto-chat-pulse,
+            .alto-chat-bubble,
             .animate-spin {
                 animation: none !important;
             }
@@ -807,15 +834,67 @@
         </div>
     </div>
 
+    <!-- Balon Sapaan ALTO -->
+    <div id="altoChatBubble" class="fixed bottom-44 right-5 z-40 hidden w-[min(78vw,250px)]" role="status" aria-live="polite">
+        <div class="alto-chat-bubble relative rounded-2xl border border-amber-400/45 bg-zinc-950/95 px-4 py-3 pr-8 shadow-2xl shadow-amber-500/25 backdrop-blur-xl">
+            <button type="button" onclick="hideAltoChatBubble()" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" aria-label="Tutup sapaan ALTO">×</button>
+            <div class="flex items-start gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <path d="M32 8v6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></path>
+                        <circle cx="32" cy="6" r="3" fill="currentColor"></circle>
+                        <rect x="10" y="15" width="44" height="34" rx="12" stroke="currentColor" stroke-width="3.5"></rect>
+                        <circle cx="24" cy="31" r="3.6" fill="currentColor"></circle>
+                        <circle cx="40" cy="31" r="3.6" fill="currentColor"></circle>
+                        <path d="M25 40c2.4 2.5 11.6 2.5 14 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+                    </svg>
+                </span>
+                <p class="text-[12px] font-extrabold leading-snug text-white">Hai, ALTO disini siap bantu kamu</p>
+            </div>
+            <span class="absolute -bottom-[7px] right-6 w-3.5 h-3.5 rotate-45 border-r border-b border-amber-400/45 bg-zinc-950"></span>
+        </div>
+    </div>
+
     <!-- Tombol Chat ALTO -->
-    <button id="altoChatFab" type="button" onclick="toggleAltoChat()" class="fixed bottom-24 right-5 z-40 bg-transparent border-0 p-2 text-amber-400 hover:text-amber-300 hover:scale-110 active:scale-95 transition drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] focus-visible:outline-none focus-visible:drop-shadow-[0_0_10px_rgba(251,191,36,0.9)]" title="Chat dengan ALTO" aria-label="Buka chat ALTO">
-        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.84L3 21l1.16-3.48A7.93 7.93 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+    <button id="altoChatFab" type="button" onclick="toggleAltoChat()" onmouseenter="showAltoChatBubble(true)" onfocus="showAltoChatBubble(true)" onblur="hideAltoChatBubble()" class="group fixed bottom-24 right-5 z-40 w-16 h-16 rounded-full bg-zinc-950/95 border-2 border-amber-400/60 shadow-[0_0_28px_rgba(245,158,11,0.38)] hover:scale-105 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950" title="Chat dengan ALTO" aria-label="Buka chat ALTO">
+        <span class="alto-chat-pulse absolute inset-0 rounded-full border-2 border-amber-400/60"></span>
+        <span class="absolute inset-0 rounded-full bg-gradient-to-br from-amber-400/20 via-transparent to-orange-600/10"></span>
+        <span class="relative flex items-center justify-center w-full h-full">
+            <svg class="alto-robot-icon w-12 h-12" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="altoRobotGold" x1="12" y1="10" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#fde68a"></stop>
+                        <stop offset="0.5" stop-color="#f59e0b"></stop>
+                        <stop offset="1" stop-color="#ea580c"></stop>
+                    </linearGradient>
+                </defs>
+                <path d="M32 8v7" stroke="url(#altoRobotGold)" stroke-width="3.5" stroke-linecap="round"></path>
+                <circle cx="32" cy="6" r="3.4" fill="#fbbf24"></circle>
+                <rect x="29" y="13" width="6" height="4" rx="2" fill="url(#altoRobotGold)"></rect>
+                <rect x="9" y="15" width="46" height="36" rx="13" fill="#18181b" stroke="url(#altoRobotGold)" stroke-width="3.5"></rect>
+                <rect x="4" y="26" width="6" height="14" rx="3" fill="url(#altoRobotGold)"></rect>
+                <rect x="54" y="26" width="6" height="14" rx="3" fill="url(#altoRobotGold)"></rect>
+                <rect x="16" y="23" width="32" height="16" rx="7" fill="#0c0a09" stroke="url(#altoRobotGold)" stroke-width="1.6" opacity="0.95"></rect>
+                <circle cx="24" cy="31" r="4.2" fill="#fbbf24"></circle>
+                <circle cx="40" cy="31" r="4.2" fill="#fbbf24"></circle>
+                <path d="M25 43c2.4 2.4 11.6 2.4 14 0" stroke="url(#altoRobotGold)" stroke-width="3" stroke-linecap="round"></path>
+                <rect x="26" y="53" width="12" height="4" rx="2" fill="url(#altoRobotGold)"></rect>
+            </svg>
+        </span>
+        <span class="absolute bottom-1 right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-zinc-950"></span>
     </button>
 
     <!-- Panel Chat ALTO -->
     <section id="altoChatPanel" class="fixed inset-0 z-50 hidden flex-col w-full h-full max-h-none min-h-0 rounded-none bg-zinc-900 border-0 shadow-2xl shadow-black/70 ring-1 ring-white/5 overflow-hidden" style="position:fixed;inset:0;width:100%;height:100%;max-height:none;border-radius:0;z-index:50;display:none;">
         <header class="shrink-0 p-4 border-b border-zinc-700/70 flex items-center gap-3 bg-gradient-to-r from-amber-500/15 via-zinc-900 to-zinc-900">
-            <svg class="w-7 h-7 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.84L3 21l1.16-3.48A7.93 7.93 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+            <svg class="w-7 h-7 text-amber-400 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M32 8v6" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></path>
+                <circle cx="32" cy="6" r="3" fill="currentColor"></circle>
+                <rect x="10" y="15" width="44" height="34" rx="12" stroke="currentColor" stroke-width="3.5"></rect>
+                <circle cx="24" cy="31" r="3.6" fill="currentColor"></circle>
+                <circle cx="40" cy="31" r="3.6" fill="currentColor"></circle>
+                <path d="M25 40c2.4 2.5 11.6 2.5 14 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
             <div class="flex-1 min-w-0">
                 <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">ALTO <span id="altoChatStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span></h3>
                 <p id="altoChatStatus" class="text-[11px] text-zinc-400 truncate">Asisten CinePrompt • Online</p>
@@ -6495,6 +6574,7 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
             popup.style.display = 'none';
             document.body.style.overflow = promoPreviousBodyOverflow;
             promoOpen = false;
+            setTimeout(() => showAltoChatBubble(), 600);
         }
 
         function claimPromo() {
@@ -7131,11 +7211,33 @@ ATURAN:
             updateAltoSendState();
         }
 
+        let altoChatBubbleTimer = null;
+
+        function showAltoChatBubble(autoHide = true) {
+            const bubble = document.getElementById('altoChatBubble');
+            if (!bubble || altoChatOpen) return;
+            bubble.classList.remove('hidden');
+            const card = bubble.querySelector('.alto-chat-bubble');
+            if (card) {
+                card.style.animation = 'none';
+                void card.offsetWidth;
+                card.style.animation = '';
+            }
+            clearTimeout(altoChatBubbleTimer);
+            if (autoHide) altoChatBubbleTimer = setTimeout(hideAltoChatBubble, 10000);
+        }
+
+        function hideAltoChatBubble() {
+            clearTimeout(altoChatBubbleTimer);
+            document.getElementById('altoChatBubble')?.classList.add('hidden');
+        }
+
         function toggleAltoChat(open) {
             const panel = document.getElementById('altoChatPanel');
             if (!panel) return;
             const next = typeof open === 'boolean' ? open : !altoChatOpen;
             altoChatOpen = next;
+            if (next) hideAltoChatBubble();
             const fab = document.getElementById('altoChatFab');
             if (fab) fab.classList.toggle('hidden', next);
             document.body.style.overflow = next ? 'hidden' : '';
@@ -7941,6 +8043,9 @@ ACTIONS:
             setTimeout(() => {
                 if (!promoOpen) openPromoPopup();
             }, 700);
+            setTimeout(() => {
+                if (!promoOpen) showAltoChatBubble();
+            }, 1800);
         }
 
         function restorePreferences() {
@@ -8085,6 +8190,8 @@ ACTIONS:
         window.sendAltoSuggestion = sendAltoSuggestion;
         window.showFakePurchaseNotification = showFakePurchaseNotification;
         window.playFakeNotificationSound = playFakeNotificationSound;
+        window.showAltoChatBubble = showAltoChatBubble;
+        window.hideAltoChatBubble = hideAltoChatBubble;
         window.FAKE_NOTIFICATION_USERS = FAKE_NOTIFICATION_USERS;
         window.FAKE_NOTIFICATION_INTERVAL_MS = FAKE_NOTIFICATION_INTERVAL_MS;
 
