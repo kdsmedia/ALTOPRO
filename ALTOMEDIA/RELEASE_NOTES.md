@@ -21,6 +21,9 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 ## Profil & Navigasi
 
 - Tombol **Profil** selalu terlihat di header dan membuka modal profil pengguna.
+- Garis scrollbar pada halaman profil pengguna disembunyikan agar tampilan lebih bersih.
+- Tombol tutup di bagian bawah halaman profil dan modal admin dihapus; penutupan memakai tombol **X** di atas.
+- Panel admin memiliki tombol **X** di header untuk menutup panel tanpa mengubah mode pengguna.
 - Modal profil berisi tiga blok: **Data Profil**, **Daftar Harga Paket**, dan **Tentang & Bantuan**.
 - Foto profil di header dan modal mengikuti foto Akun Google. Jika tidak ada foto atau gagal dimuat, tampil inisial nama.
 - Halaman profil tampil fullscreen dengan konten yang bisa digulir.
