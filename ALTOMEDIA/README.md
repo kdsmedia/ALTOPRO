@@ -1,12 +1,12 @@
-# Paket Rilis Play Store — ALTOPRO 1.1.0 (34)
+# Paket Rilis Play Store — ALTOPRO 1.1.4 (38)
 
 ## Isi paket
 
 | File | Fungsi |
 | --- | --- |
-| `ALTOPRO-1.1.0-release.aab` | **Upload utama ke Play Console** |
-| `ALTOPRO-1.1.0-release.apk` | APK uji langsung (signed) |
-| `ALTOPRO-1.1.0-playstore-package.zip` | Paket lengkap untuk arsip/upload manual |
+| `ALTOPRO-1.1.4-38-release.aab` | **Upload utama ke Play Console** |
+| `ALTOPRO-1.1.4-38-release.apk` | APK uji langsung (signed) |
+| `ALTOPRO-1.1.4-38-playstore-package.zip` | Paket lengkap untuk arsip/upload manual |
 | `PLAY_STORE_LISTING.md` | Metadata, data safety, content rating, blocker |
 | `UPLOAD_GUIDE.md` | Langkah upload Play Console |
 | `PRIVACY_POLICY.md` | Kebijakan privasi (Markdown) |
@@ -17,12 +17,13 @@
 | `graphics/` | Ikon 512 dan feature graphic 1024×500 |
 | `screenshots/` | 7 screenshot ponsel 1170×2532 (5 kandidat store + 2 privasi) |
 | `CHECKSUMS.sha256` | Checksum artefak dan aset |
+| Artefak 1.0.32 / 1.1.0 | Rilis lama di root folder untuk referensi |
 
 ## Langkah cepat
 
 1. Baca `PLAY_STORE_LISTING.md`, terutama bagian **Blocker kebijakan**.
 2. Host `privacy.html` dan `delete-account.html` di HTTPS publik.
-3. Upload `ALTOPRO-1.1.0-release.aab` ke Internal testing.
+3. Upload `ALTOPRO-1.1.4-38-release.aab` ke Internal testing.
 4. Lengkapi store listing, data safety, content rating, dan app content.
 5. Uji dari Play, lalu promosikan ke production.
 

@@ -1,8 +1,41 @@
-# Release Notes — ALTOPRO 1.1.0 (34)
+# Release Notes — ALTOPRO 1.1.4 (38)
 
 ## Ringkasan
 
-Rilis ini menambahkan Admin Panel untuk akun Google admin, lengkap dengan Mode Pengguna, statistik cloud, daftar pengguna/proyek, detail scene, aksi hapus, dan log admin. Pipeline video tetap memakai frame referensi wajib, first-frame lock, gerakan kamera dari tipe shot, timeline 10 detik, prompt terstruktur, dan quality check lokal.
+Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan jenis film, alur cerita, jumlah dan nama pemeran, serta detail alur, lalu menyusun sinopsis. Sinopsis tampil sebagai kartu bacaan di chat; tombol **JADIKAN SINOPSIS** baru mengisi kolom Ide Cerita / Sinopsis setelah pengguna membacanya. ALTO tidak menjalankan generator naskah; naskah hanya dibuat lewat tombol **HASILKAN NASKAH** agar rewarded ad tetap diputar. Generate naskah dan chat ALTO tetap memakai API key Gemini default meskipun paket API key pengguna sudah habis. Rilis ini juga memperbaiki alur izin notifikasi dan akses ke halaman pengaturan notifikasi.
+
+## Profil & Navigasi
+
+- Tombol **Profil** selalu terlihat di header dan membuka modal profil pengguna.
+- Menu ikon gembok API key manual di header dihapus.
+- Status paket dan pilihan mesin dibuka dari **Profil → Lihat Paket & Mesin**.
+- Tombol **Pengaturan Notifikasi** tersedia di modal profil.
+
+## Izin & Notifikasi
+
+- Izin `POST_NOTIFICATIONS` diminta lewat dialog sistem saat pertama membuka aplikasi di Android 13+.
+- Notification channel dibuat saat aplikasi dibuka, bukan hanya saat generate latar belakang, sehingga halaman pengaturan notifikasi tersedia lebih awal.
+- Jika izin pernah ditolak, aplikasi menampilkan alasan singkat sebelum meminta ulang.
+- Tombol **Pengaturan Notifikasi** tersedia di Profil dan membuka halaman notifikasi aplikasi; jika halaman tersebut tidak tersedia, aplikasi membuka App Info sebagai cadangan.
+- Status izin ditampilkan pada tombol: **Aktifkan Izin Notifikasi** atau **Notifikasi Aktif — Buka Pengaturan**.
+
+## Chat ALTO & Sinopsis
+
+- ALTO memandu wawancara empat pertanyaan untuk film baru.
+- Setelah jawaban cukup, ALTO menyusun sinopsis dan menampilkannya sebagai kartu bacaan di chat.
+- Pengguna dapat membaca sinopsis lengkap sebelum menekan tombol **JADIKAN SINOPSIS**.
+- Tombol tersebut mengisi kolom Ide Cerita / Sinopsis, menutup chat, dan menggulir ke form.
+- ALTO tidak menjalankan generator naskah dari chat. Generate naskah hanya dilakukan saat pengguna mengklik tombol **HASILKAN NASKAH**, sehingga rewarded ad pada tombol tetap diputar.
+- Chat ALTO dan generate naskah tidak diblokir saat paket API key habis; keduanya memakai key Gemini default.
+- Paket API key tetap diperlukan untuk generate gambar dan video.
+
+## Paket API Key & Profil
+
+- Input API key manual di halaman utama dihapus untuk pengguna biasa.
+- Admin mengisi API key Gemini/Grok dan durasi paket pada akun pengguna dari Admin Panel.
+- Hitungan mundur berjalan otomatis; API key berhenti dipakai saat paket kedaluwarsa dan pengguna diminta memperpanjang.
+- Profil pengguna dan admin menampilkan status paket serta tombol **Logout**.
+- Aturan Firestore baru: pengguna hanya dapat membaca `private/apiKeys`; penulisan hanya admin.
 
 ## Admin Panel
 
@@ -29,15 +62,18 @@ Rilis ini menambahkan Admin Panel untuk akun Google admin, lengkap dengan Mode P
 - **Metadata video:** durasi, resolusi, status QC, dan jumlah cut ditampilkan setelah render.
 - **Tampilan timeline:** kartu scene menampilkan jendela waktu dialog dan aksi.
 - **Ekspresi per dialog:** `expression` dan `bodyLanguage` tetap wajib dan masuk ke timeline.
-- **Versi:** 1.1.0 / 34.
+- **Generate latar belakang:** foreground service, progres notifikasi, dan hasil sukses/gagal.
+- **Versi:** 1.1.4 / 38.
 
 ## Verifikasi build
 
-- `assembleRelease`: sukses.
-- `bundleRelease`: sukses.
-- APK: `versionCode 34`, `versionName 1.1.0`, targetSdk 36.
+- `assembleDebug`, `assembleRelease`, dan `bundleRelease`: sukses.
+- `lintRelease`: 0 error, 7 warning dependency/ikon yang tidak memblokir.
+- APK: `versionCode 38`, `versionName 1.1.4`, targetSdk 36.
 - APK signature: v2 valid.
 - AAB: signed dan berisi `base/assets/index.html`.
+- `web/index.html` identik byte-per-byte dengan `app/src/main/assets/index.html`.
+- Puppeteer: tombol Pengaturan Notifikasi memanggil bridge native, label status berubah sesuai izin, dan tidak ada page error.
 
 ## Catatan
 
