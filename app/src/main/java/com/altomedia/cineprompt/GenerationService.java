@@ -23,6 +23,7 @@ public class GenerationService extends Service {
     public static final String ACTION_START = "com.altomedia.cineprompt.action.START_GENERATION";
     public static final String ACTION_UPDATE = "com.altomedia.cineprompt.action.UPDATE_GENERATION";
     public static final String ACTION_FINISH = "com.altomedia.cineprompt.action.FINISH_GENERATION";
+    public static final String ACTION_CANCEL = "com.altomedia.cineprompt.action.CANCEL_GENERATION";
 
     public static final String EXTRA_LABEL = "extra_label";
     public static final String EXTRA_SUCCESS = "extra_success";
@@ -77,6 +78,27 @@ public class GenerationService extends Service {
         }
     }
 
+    public static void cancel(Context context) {
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+            manager.cancel(NOTIFICATION_DONE_ID);
+            manager.cancel(NOTIFICATION_PROGRESS_ID);
+        }
+        if (!running) {
+            return;
+        }
+        Intent intent = new Intent(context, GenerationService.class).setAction(ACTION_CANCEL);
+        try {
+            sendToRunningService(context, intent);
+        } catch (RuntimeException e) {
+            running = false;
+            try {
+                context.stopService(new Intent(context, GenerationService.class));
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
     private static void startServiceCompat(Context context, Intent intent) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.startForegroundService(intent);
@@ -109,6 +131,18 @@ public class GenerationService extends Service {
             return START_NOT_STICKY;
         }
         String action = intent.getAction();
+        if (ACTION_CANCEL.equals(action)) {
+            releaseWakeLock();
+            running = false;
+            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                manager.cancel(NOTIFICATION_PROGRESS_ID);
+            }
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
         if (ACTION_FINISH.equals(action)) {
             boolean success = intent.getBooleanExtra(EXTRA_SUCCESS, true);
             String message = intent.getStringExtra(EXTRA_MESSAGE);

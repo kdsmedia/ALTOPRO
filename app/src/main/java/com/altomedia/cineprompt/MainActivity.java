@@ -919,6 +919,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void stopBackgroundGeneration() {
+            if (!APP_HOST.equals(currentHost)) {
+                return;
+            }
+            runOnUiThread(() -> GenerationService.cancel(MainActivity.this));
+        }
+
+        @JavascriptInterface
         public void saveBase64(String dataUrl, String fileName) {
             if (!APP_HOST.equals(currentHost) || dataUrl == null || !dataUrl.startsWith("data:")) {
                 return;

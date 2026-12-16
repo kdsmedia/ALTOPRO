@@ -1527,6 +1527,7 @@
         window.CINEPROMPT_ADMIN_EMAILS = ADMIN_EMAILS;
         let currentAuthUser = null;
         let activeBackgroundTasks = 0;
+        let userSessionEnding = false;
         let adminState = {
             users: [],
             projects: [],
@@ -2033,6 +2034,7 @@
         }
 
         function startBackgroundTask(label) {
+            if (userSessionEnding) return;
             activeBackgroundTasks += 1;
             const text = activeBackgroundTasks > 1
                 ? `${label} • ${activeBackgroundTasks} proses berjalan`
@@ -2056,6 +2058,7 @@
         }
 
         function finishBackgroundTask(success, message) {
+            if (userSessionEnding) return;
             activeBackgroundTasks = Math.max(0, activeBackgroundTasks - 1);
             if (activeBackgroundTasks > 0) {
                 updateBackgroundTask(`${activeBackgroundTasks} proses generate masih berjalan...`);
@@ -2297,6 +2300,68 @@
         function clearLocalAppData() {
             [CINEPROMPT_STORAGE.projects, CINEPROMPT_STORAGE.preferences, ALTO_CHAT_STORAGE]
                 .forEach(key => localStorage.removeItem(key));
+        }
+
+        function stopUserActivities() {
+            userSessionEnding = true;
+            try {
+                if (window.AltoNative && typeof window.AltoNative.stopBackgroundGeneration === 'function') {
+                    window.AltoNative.stopBackgroundGeneration();
+                }
+            } catch (_) {}
+            activeBackgroundTasks = 0;
+            if (progressHideTimer) {
+                clearTimeout(progressHideTimer);
+                progressHideTimer = null;
+            }
+            if (typeof stopProgressTicker === 'function') stopProgressTicker();
+            if (typeof setGenerateButtonBusy === 'function') setGenerateButtonBusy(false);
+            if (typeof hideProgress === 'function') hideProgress();
+        }
+
+        function clearUserSessionData() {
+            stopUserActivities();
+            try { localStorage.clear(); } catch (_) {}
+            try { sessionStorage.clear(); } catch (_) {}
+
+            currentAuthUser = null;
+            userApiKeyData = null;
+            userApiKeyLoading = false;
+            userApiKeyExpiryNotified = false;
+            savedProjects = [];
+            currentGeneratedData = null;
+            uploadedCastPhotos = [];
+            currentThumbnailDataUrl = '';
+            sceneImageStore = {};
+            sceneVideoStore = {};
+            sceneVideoMetaStore = {};
+            sceneVideoGenerating = {};
+            locationAnchorStore = {};
+            characterAnchorStore = {};
+            imageRenderQueue = [];
+            isProcessingQueue = false;
+            altoChatMessages = [];
+            altoAttachments = [];
+            altoFilmInterview = null;
+            altoChatBusy = false;
+            altoStreamingBubble = null;
+            if (typeof altoChatBubbleTimer !== 'undefined' && altoChatBubbleTimer) {
+                clearTimeout(altoChatBubbleTimer);
+                altoChatBubbleTimer = null;
+            }
+            adminState.users = [];
+            adminState.projects = [];
+            adminState.logs = [];
+            adminState.apiKeys = [];
+            adminState.apiKeyTargetUid = '';
+            adminState.defaultScriptKey = '';
+            adminState.defaultScriptKeyUpdatedAt = null;
+            adminState.defaultScriptKeyUpdatedBy = '';
+            adminState.loadedAt = null;
+            adminState.loading = false;
+            adminState.tab = 'overview';
+            adminState.userMode = false;
+            adminState.lastAuthUid = null;
         }
 
         async function confirmDeleteAccount() {
@@ -2759,8 +2824,8 @@
             }
             const isBiblePrompt = /Buat Master Production Bible untuk film berikut/i.test(promptText);
             const modelFallbacks = isBiblePrompt
-                ? ['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
-                : ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+                ? ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']
+                : ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
             const payload = {
                 contents: [{ role: 'user', parts: [{ text: promptText }] }],
                 generationConfig: {
@@ -4474,6 +4539,7 @@ Kembalikan HANYA JSON dengan bentuk:
         }
 
         async function generateMovieScenes(showAd = true) {
+            if (userSessionEnding) return;
             const genBtn = document.getElementById('generateBtn');
             if (genBtn?.disabled) return;
             if (!requireGenerationAccess('membuat naskah', { requirePackage: false })) return;
@@ -4492,6 +4558,7 @@ Kembalikan HANYA JSON dengan bentuk:
             } finally {
                 if (genBtn) genBtn.disabled = false;
             }
+            if (userSessionEnding) return;
 
             const safeStory = sanitizeForAISafety(rawStory);
             const durationMinutes = parseInt(document.getElementById('durationSelect')?.value || '3', 10);
@@ -5127,7 +5194,12 @@ INSTRUKSI TIAP SCENE:
                     showToast(`Berhasil membuat "${currentGeneratedData.title}" (${blueprint.episodesCount} Episode, ${allScenes.length} Scene)!`, 'success');
                 }
             } catch (err) {
+                console.error('[CinePrompt] Generate naskah gagal:', err);
                 backgroundMessage = stripProviderNames(err.message) || 'Terjadi kesalahan saat membuat naskah film.';
+                if (/RESOURCE_EXHAUSTED|quota|rate limit|API Error \(429\)/i.test(backgroundMessage)) {
+                    backgroundMessage = 'Kuota AI sedang penuh. Tunggu beberapa saat lalu coba lagi, atau hubungi Admin ALTOPRO.';
+                }
+                if (backgroundMessage.length > 280) backgroundMessage = backgroundMessage.slice(0, 280) + '…';
                 hideProgress();
                 showToast(backgroundMessage, 'error');
             } finally {
@@ -6098,22 +6170,31 @@ SAFETY RULE: 100% PG general audience safe, no weapons, no violence, natural emo
         }
 
         async function logoutCurrentAccount() {
-            if (!currentAuthUser || currentAuthUser.isAnonymous) {
+            const bridge = window.cloudStorageBridge;
+            const signedIn = Boolean(
+                (currentAuthUser && !currentAuthUser.isAnonymous)
+                || (bridge && typeof bridge.isGoogleSignedIn === 'function' && bridge.isGoogleSignedIn())
+            );
+            if (!signedIn) {
                 showToast('Anda belum login dengan Akun Google.', 'info');
                 return;
             }
-            const bridge = window.cloudStorageBridge;
+            stopUserActivities();
             try {
                 if (bridge && typeof bridge.signOutAccount === 'function') {
                     await bridge.signOutAccount();
                 } else if (bridge && typeof bridge.toggleGoogleSignIn === 'function') {
                     await bridge.toggleGoogleSignIn();
+                } else {
+                    throw new Error('Layanan akun Google belum siap.');
                 }
-                applyUserApiKeyData(null);
+                clearUserSessionData();
                 closeProfileModal();
                 closeAdminPanel();
-                showToast('Anda telah logout.', 'info');
+                showToast('Anda telah logout. Semua data sesi dihapus.', 'info');
+                setTimeout(() => window.location.reload(), 500);
             } catch (err) {
+                userSessionEnding = false;
                 showToast(err?.message || 'Gagal logout.', 'error');
             }
         }
@@ -7357,7 +7438,7 @@ ATURAN:
                 },
                 required: ['title', 'synopsis']
             };
-            const models = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+            const models = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
             const failures = [];
             for (const model of models) {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
@@ -8736,6 +8817,8 @@ set_story(value), set_genre(value), set_country(value), set_language(value), set
         window.reportAiContent = reportAiContent;
         window.confirmDeleteAccount = confirmDeleteAccount;
         window.clearLocalAppData = clearLocalAppData;
+        window.clearUserSessionData = clearUserSessionData;
+        window.stopUserActivities = stopUserActivities;
         window.fillExampleStory = fillExampleStory;
         window.updateDurationEpisodePreview = updateDurationEpisodePreview;
         window.toggleCustomLanguageInput = toggleCustomLanguageInput;
@@ -9155,10 +9238,18 @@ set_story(value), set_genre(value), set_country(value), set_language(value), set
                 if (!auth) throw new Error('Firebase Auth belum siap.');
                 if (!currentUser || currentUser.isAnonymous) return;
                 await signOut(auth);
+                if (unsubscribeProjects) {
+                    unsubscribeProjects();
+                    unsubscribeProjects = null;
+                }
+                if (unsubscribeApiKeys) {
+                    unsubscribeApiKeys();
+                    unsubscribeApiKeys = null;
+                }
+                if (typeof window.clearUserSessionData === 'function') {
+                    window.clearUserSessionData();
+                }
                 await signInAnonymously(auth).catch(() => {});
-                if (typeof savedProjects !== 'undefined') savedProjects = [];
-                if (window.persistLocalProjects) window.persistLocalProjects([]);
-                if (window.updateSavedBadgeAndList) window.updateSavedBadgeAndList([]);
             },
             async listAdminUsers() {
                 requireAdmin();
@@ -9211,11 +9302,20 @@ set_story(value), set_genre(value), set_country(value), set_language(value), set
                 try {
                     if (currentUser && !currentUser.isAnonymous) {
                         await signOut(auth);
+                        if (unsubscribeProjects) {
+                            unsubscribeProjects();
+                            unsubscribeProjects = null;
+                        }
+                        if (unsubscribeApiKeys) {
+                            unsubscribeApiKeys();
+                            unsubscribeApiKeys = null;
+                        }
+                                if (typeof window.clearUserSessionData === 'function') {
+                            window.clearUserSessionData();
+                        }
                         await signInAnonymously(auth).catch(() => {});
-                        if (typeof savedProjects !== 'undefined') savedProjects = [];
-                        if (window.persistLocalProjects) window.persistLocalProjects([]);
-                        if (window.updateSavedBadgeAndList) window.updateSavedBadgeAndList([]);
                         if (window.showToast) window.showToast('Anda telah keluar dari Akun Google.', 'info');
+                        setTimeout(() => window.location.reload(), 500);
                     } else {
                         if (window.AltoNative && typeof window.AltoNative.signInWithGoogle === 'function') {
                             window.AltoNative.signInWithGoogle();
