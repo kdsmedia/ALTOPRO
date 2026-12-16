@@ -44,7 +44,12 @@ Rilis ini menambahkan wawancara film interaktif di chat ALTO: ALTO menanyakan je
 
 - Tombol chat ALTO memakai ikon kepala robot dengan animasi bounce dan ring pulse.
 - Balon sapaan **Hai, ALTO disini siap bantu kamu** tampil setelah promo ditutup, bisa ditutup manual, dan muncul lagi saat tombol chat di-hover.
-- Ikon kepala robot juga dipakai di header panel chat ALTO.
+- Ikon kepala robot juga dipakai di header panel chat ALTO, avatar balasan, dan indikator ALTO mengetik.
+- Balasan ALTO memakai streaming dan model cepat, sehingga teks mulai muncul tanpa menunggu jawaban selesai.
+- Pertanyaan umum tentang paket, bantuan, sapaan, dan ucapan terima kasih dijawab langsung tanpa menunggu mesin AI.
+- ALTO sesekali menawarkan paket **ALTOPRO Premium** dengan kartu harga dan tombol **Lihat Paket** serta **Chat Admin**.
+- Jika ALTO tidak bisa menyelesaikan masalah, chat menampilkan kartu **Butuh bantuan Admin?** dengan tombol **Chat WhatsApp Admin**.
+- Tombol **WhatsApp Admin** juga tersedia di header chat ALTO agar pengguna bisa langsung menghubungi Admin.
 - ALTO memandu wawancara empat pertanyaan untuk film baru.
 - Setelah jawaban cukup, ALTO menyusun sinopsis dan menampilkannya sebagai kartu bacaan di chat.
 - Pengguna dapat membaca sinopsis lengkap sebelum menekan tombol **JADIKAN SINOPSIS**.
